@@ -26,6 +26,10 @@ a verified native Project. Try [changing glass and recovering focus](docs/prescr
 without moving the detector, or [replay a two-lens session](docs/prescriptions.md#replay-a-two-lens-session)
 with a failed edit and a submitted native Project.
 
+[Search OS Lens and import a starting point](docs/lens-sources.md) with
+its publication, original prescription and MIT notice. Compare two
+25.4 mm eyepieces or inspect a separate camera lens family.
+
 ## Run a focus episode
 
 From the repository root with Python 3.12, run the following offline.

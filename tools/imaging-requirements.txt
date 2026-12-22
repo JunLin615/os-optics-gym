@@ -1,0 +1,3 @@
+# Pinned Lens corpus for generated imaging tasks on the G2 Engine stack.
+-r native-requirements.txt
+os-optics-lens @ https://files.pythonhosted.org/packages/7f/fc/792157cd290b3dce7ee1ea18b5e2a39554e113ee568bf676f54bfc0cd681/os_optics_lens-0.3.0-py3-none-any.whl#sha256=1a53b13794bde320da077fd8afdc4da39f9b9489734cae1174e77f8ca0547c6c

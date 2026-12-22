@@ -117,8 +117,9 @@ tolerances. Demonstrate a measurable change in image quality after a valid edit.
 ## G3. Generate imaging design tasks
 
 1. Build a seeded generator from several distinct native lens families.
-   Include a pinned OS Lens search and import path. Record source, revision,
-   configuration, permissions and transformations. Ship only eligible fixtures.
+   [Pinned OS Lens search and import](docs/lens-sources.md) is complete.
+   Four eligible Projects retain source, revision, configuration, permissions
+   and native identity. Record transformations when deriving variants.
 2. Generate repair, refinement and redesign tasks by varying design variables,
    constraints and allowed actions. Verify feasible tasks with a retained
    witness design. Separate unresolved or infeasible cases from verified tasks.
