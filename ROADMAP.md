@@ -1,7 +1,7 @@
 # Gym roadmap
 
-**Active stage G8.** G0 through [G6](docs/reviews/g6.md)
-passed independent audits. Continue directly from G6 through G8–G13.
+**Active stage G9.** G0 through [G6](docs/reviews/g6.md) and
+[G8](docs/reviews/g8.md) passed independent audits. Continue through G13.
 G7 is a separate integration checkpoint. No training stage requires G7,
 an Arena checkout or a competition release.
 
@@ -244,7 +244,8 @@ then keep the integration lock pending and continue independent training work.
    and advances on training outcomes alone. G6 remains regression data.
    Reserve both fresh final families until G13.
 
-Next, independently audit the integrated curriculum and the exit tests below.
+[Independent audit passed](docs/reviews/g8.md). Next, expose the
+brief and charged G4 tools through the G9 conversation interface.
 
 Exit evidence: regenerate the curriculum offline, replay witnesses on the
 fixed optical setup and reject a cross-split derivative. Report success,
