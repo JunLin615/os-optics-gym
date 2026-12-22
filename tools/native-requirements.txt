@@ -1,0 +1,10 @@
+# Optional Python 3.12 development check for Gym's original Project.
+os-optics @ https://files.pythonhosted.org/packages/b9/eb/545a528d6dc18ac5cc60356ca41f87366fc619a35720de2fbc4c0f6782de/os_optics-0.18.0-py3-none-any.whl#sha256=81730c5d3bfbb72ce897260009026469f4dddf665edee5da0e97916001fc88c0
+numpy==2.5.5
+scipy==1.18.1
+shapely==2.2.0
+pydantic==2.14.4
+pydantic-core==2.50.5
+annotated-types==0.8.0
+typing-extensions==4.16.0
+typing-inspection==0.4.5

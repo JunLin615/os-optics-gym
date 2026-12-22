@@ -12,10 +12,10 @@ Ship the following in reviewable PRs. These items form one major stage.
 Follow [AGENTS.md](AGENTS.md) for each PR and for the independent audit at
 the end of the stage.
 
-1. **Run one episode.** Start with a small MIT native OS Project with provenance
-   and notices. Implement reset, a bounded design edit and a step result. Test
-   a rejected edit that preserves the original state, followed by a valid edit
-   and submission. Provide a documented offline command that exercises this path.
+1. **Run one episode. Done.** Run `python -m optics_gym` for the
+   [MIT focus Project](fixtures/focus/README.md). Reset, reject 120 mm without
+   changing the Project, move to 105 mm and submit. The behavior tests exercise
+   both rail limits and recovery. Official integration stays pending.
 2. **Represent decisions.** Version the Gym task, observation, action and
    transition records. Preserve parent and resulting Project identities,
    units, diagnostics, agent and tool versions, seeds and optional Kit node
