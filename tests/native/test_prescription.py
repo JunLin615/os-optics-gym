@@ -1,4 +1,6 @@
 from copy import deepcopy
+from decimal import Decimal
+import math
 import unittest
 
 from optics_gym.imaging.design import edit, lens_model, named, singlet
@@ -63,6 +65,28 @@ class PrescriptionTests(unittest.TestCase):
         self.assertGreater(measure(silica)["spots"][0]["rms_um"], 370)
         self.assertLess(measure(recovered)["spots"][0]["rms_um"], 3)
         self.assertEqual(project["observations"], recovered["observations"])
+
+    def test_zero_curvature_resets_aspheric_shape_to_a_plane(self):
+        flat = surface_action("curvature", 0, "1/mm")
+        expected = edit(singlet(), flat)
+        for action in (surface_action("conic", -1, "1"), surface_action("a4", 5e-5, "mm^-3"),
+                       surface_action("a6", 5e-7, "mm^-5")):
+            with self.subTest(action=action):
+                shaped = edit(singlet(), action)
+                self.assertEqual(edit(shaped, flat), expected)
+
+    def test_fractional_stop_preserves_minimum_gap(self):
+        for z in (0.1 + 0.2, -0.3, math.nextafter(1.0, 2.0)):
+            start = edit(singlet(), {"op": "stop", "element": "stop", "value": z, "unit": "mm"})
+            action = lens_action("gap", 2, after="stop", unit="mm")
+            shifted = edit(start, action)
+            lens = named(shifted["components"], "instance_id", "L1")
+            gap = Decimal(str(lens["nominal_pose"]["position_mm"][2])) - Decimal(str(z))
+            self.assertGreaterEqual(gap, 2)
+            self.assertAlmostEqual(float(gap), 2)
+            self.assertEqual(edit(shifted, action), shifted)
+            with self.assertRaises(ValueError):
+                edit(start, action | {"value": math.nextafter(2.0, 0.0)})
 
     def test_gap_follows_stop_and_is_absolute(self):
         project = edit(singlet(), {"op": "stop", "element": "stop", "value": -1.5, "unit": "mm"})

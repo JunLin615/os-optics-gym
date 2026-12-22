@@ -4,6 +4,7 @@ from copy import deepcopy
 from decimal import Decimal
 from hashlib import sha256
 import json
+import math
 from pathlib import Path
 
 from os_optics.local import EvaluationSession, load_project
@@ -80,7 +81,8 @@ def _surface_edit(model, action):
         if op == "curvature":
             curvature = _number(value, -1 / 15, 1 / 15)
             if not curvature:
-                surface.pop("radius_mm", None)
+                for key in ("radius_mm", "conic", "aspheric_coefficients"):
+                    surface.pop(key, None)
                 return
             require(abs(value) >= 1 / 500, "Nonzero curvature below 1/500 per mm")
             radius = Decimal(str(1 / value))
@@ -107,6 +109,17 @@ def _rear(project, component):
     if component["optical_role"] == "lens":
         model = lens_model(project, component["instance_id"])
         z += Decimal(model["surfaces"][1]["vertex_z_mm"])
+    return z
+
+
+def _placed_z(previous, gap):
+    """Round an absolute float pose inward at a requested gap boundary."""
+    z = float(previous + _number(gap, 2, 30))
+    stored_gap = Decimal(str(z)) - previous
+    if stored_gap < 2:
+        return math.nextafter(z, math.inf)
+    if stored_gap > 30:
+        return math.nextafter(z, -math.inf)
     return z
 
 
@@ -149,8 +162,7 @@ def _apply(project, action, order):
         previous = named(project["components"], "instance_id", action["after"])
         require(order.index(element) > 0 and order[order.index(element) - 1] == action["after"],
                 "Gap must follow the preceding element")
-        z = _rear(project, previous) + _number(value, 2, 30)
-        component["nominal_pose"]["position_mm"][2] = float(z)
+        component["nominal_pose"]["position_mm"][2] = _placed_z(_rear(project, previous), value)
     elif op == "glass":
         _set_glass(project, model, value)
 

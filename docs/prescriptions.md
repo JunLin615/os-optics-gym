@@ -33,8 +33,8 @@ actions also take `surface`, the element's local `S1` or `S2` ID.
 | `op` | `unit` | Meaning and limits on this bench |
 | --- | --- | --- |
 | `radius` | `mm` | Signed radius, magnitude 15–500. Positive centres lie toward +Z. |
-| `curvature` | `1/mm` | Signed reciprocal of a permitted radius. Zero gives a plane. |
-| `conic` | `1` | Conic constant from −3 to 3. |
+| `curvature` | `1/mm` | Signed reciprocal of a permitted radius. Zero resets the surface to a plane, clearing its radius, conic and polynomial terms. |
+| `conic` | `1` | Conic constant from −3 to 3 on a surface with a finite radius. |
 | `a4` | `mm^-3` | Coefficient of the fourth power of radial distance, magnitude at most 5e-5. |
 | `a6` | `mm^-5` | Sixth-order coefficient, magnitude at most 5e-7. |
 | `thickness` | `mm` | Centre thickness 0.5–10. The front vertex stays fixed. |
@@ -46,6 +46,10 @@ The [silica model](../fixtures/singlet/silica.json) uses the Malitson
 Sellmeier coefficients and vacuum convention of the pinned Engine's
 built-in fused silica. Each glass travels with its native Project.
 Unused material definitions are removed on substitution.
+
+Gap requests are checked before conversion to the native absolute pose.
+If rounding would move a boundary gap outside the range, Gym uses the
+adjacent representable position inside the range.
 
 Edits return a detached document. Gym requires unchanged optical order,
 at least 2 mm of axial clearance between elements and before the image
