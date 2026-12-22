@@ -1,6 +1,6 @@
 # Gym roadmap
 
-**Current stage G0. Develop in parallel with Arena.** Start with the first
+**Current stage G1. Develop in parallel with Arena.** Start with the first
 unfinished item below. The [integration lock](integration.lock.json) controls
 official Arena adoption only. A pending lock allows development, tests and
 merges of Gym features. Record upstream gaps in the [handoff](docs/arena-handoff.md)
@@ -8,9 +8,9 @@ and move to the next independent item without polling Arena.
 
 ## G0. Build a replayable offline environment
 
-Ship the following in reviewable PRs. These items form one major stage.
-Follow [AGENTS.md](AGENTS.md) for each PR and for the independent audit at
-the end of the stage.
+**Complete.** The [independent G0 audit](docs/reviews/g0.md) passed on the
+integrated work through #9. It records the stage range, reproduction steps,
+review evidence and remaining limits.
 
 1. **Run one episode. Done.** Run `python -m optics_gym` for the
    [MIT focus Project](fixtures/focus/README.md). Reset, reject 120 mm without
@@ -46,8 +46,8 @@ commands, results and known limits. Resolve blockers before advancing.
 
 ## G1. Prepare training workloads independently
 
-After the G0 audit, build deterministic task variants with ancestry and
-family-level train/evaluation separation. Add batch rollouts using a scripted
+Build deterministic task variants with ancestry and family-level
+train/evaluation separation. Add batch rollouts using a scripted
 policy, reproducible seeds and independent budgets. Export trajectories for
 training with explicit evidence provenance. Keep training-only transformations
 separate from recorded observations. No paid model calls or training jobs
