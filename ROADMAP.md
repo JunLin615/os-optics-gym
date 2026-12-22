@@ -1,8 +1,9 @@
 # Gym roadmap
 
-**Active stage G6.** G0 through [G5](docs/reviews/g5.md) passed independent
-audits. Run a bounded CPU policy update and compare held-out designs.
-Only G7 needs official Arena evidence.
+**G7 pending Arena release evidence.** G0 through [G6](docs/reviews/g6.md)
+passed independent audits. The [handoff](docs/arena-handoff.md) describes
+the required A3 release and independent verification. Keep the official
+lock pending.
 
 | Stage | Deliverable | Acceptance evidence |
 | --- | --- | --- |
@@ -175,6 +176,8 @@ timing metadata. Demonstrate recovery from a failed worker without duplicate
 episodes or contamination of another run.
 
 ## G6. Connect reinforcement learning policies
+
+[Independent checkpoint audit passed](docs/reviews/g6.md).
 
 1. **Step a lens in a batch. Done.** [Refine a real prescription](docs/rl.md)
    with Gymnasium and the pinned Stable-Baselines3 adapter. Track action
