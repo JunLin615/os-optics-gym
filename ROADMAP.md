@@ -1,8 +1,8 @@
 # Gym roadmap
 
-**Active stage G2.** G0 and G1 passed independent audits. Start with a
-real refracting lens and a radius edit. Continue through G6 without waiting
-for an Arena release. Only G7 needs official Arena evidence.
+**Active stage G3.** G0 through [G2](docs/reviews/g2.md) passed independent
+audits. Generate imaging tasks from distinct lens families. Continue through
+G6 without waiting for an Arena release. Only G7 needs official Arena evidence.
 
 | Stage | Deliverable | Acceptance evidence |
 | --- | --- | --- |
@@ -94,6 +94,8 @@ order, reject family leakage and verify export and re-import without a model
 provider. Obtain an independent stage audit. G1 has no Arena release dependency.
 
 ## G2. Edit real lens prescriptions
+
+[Independent checkpoint audit passed](docs/reviews/g2.md).
 
 1. **Edit a real radius. Done.** [Replay the N-BK7 singlet](fixtures/singlet/README.md)
    from 60 to 52 mm front radius. Both native Projects retrace on the fixed
