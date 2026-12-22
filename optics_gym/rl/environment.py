@@ -93,6 +93,7 @@ class Refinement(gym.Env):
             with localcontext(prescription_context()):
                 self._agent = Agent(self._task, calls=CALLS, work=WORK, policy=VERSION, seed=self._task.seed)
                 brief = self._call("inspect")["result"]["brief"]
+                self._brief = brief
                 face = first_curve(brief["initial"])
                 self._initial = self._current = 1 / float(face["radius_mm"])
                 self._targets = [bend(face, p / 100) for p in PERCENT]
@@ -153,13 +154,19 @@ class Refinement(gym.Env):
         if action != SUBMIT:
             self._history[action] = 0. if error else after
         info = self._info(previous)
-        info.update(error=error, valid_action=error is None)
+        info.update(error=error, valid_action=error is None,
+                    control={"op": "submit"} if action == SUBMIT else deepcopy(target))
         terminated = info["terminal"] == "submission"
         truncated = info["terminal"] == "exhaustion"
         terms = self._weights.terms(before, after, success=terminated and self._reading["meets"],
                                     invalid=error is not None, cost=info["cost"])
         info["reward_terms"] = terms
         return self._observe(), float(sum(terms.values())), terminated, truncated, info
+
+    def brief(self):
+        """Detach the public native starting point for the experiment record."""
+        require(self._agent is not None, "Environment closed")
+        return deepcopy(self._brief)
 
     def transcript(self):
         """Return a detached, completed G4 session for the trusted harness."""
