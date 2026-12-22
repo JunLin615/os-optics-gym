@@ -1,0 +1,40 @@
+# Offline decision records
+
+A client can inspect an observation, serialize an action, and give it to an
+episode. This example uses the [green focus task](../fixtures/focus/README.md).
+
+```python
+from optics_gym import Action, Episode, Transition
+
+env = Episode(seed=37, agent_version="bench@2")
+before = env.observe()
+action = Action("move_lens", before.identity, z_mm=105)
+result = env.step(Action.from_json(action.to_json()))
+assert Transition.from_json(result.to_json()) == result
+assert result.before.project_sha256 != result.observation.project_sha256
+```
+
+Each record has a versioned Gym schema and an exact field set. Use
+`to_dict()` for detached JSON values and `to_json()` for deterministic text.
+The decoder rejects missing, extra or duplicate keys and inconsistent types.
+
+| Record | Meaning |
+| --- | --- |
+| `gym.task.v1` | Task name, starting Project identity, inclusive rail limits and millimetre unit. |
+| `gym.run.v1` | Agent and tool versions, optional model version, nonnegative 63-bit seed and reset index. |
+| `gym.observation.v1` | Task, run, decision index, Project identity, lens and screen coordinates, beam radius limit and optional Kit node. The radius limit is a target. |
+| `gym.action.v1` | Exact expected observation identity, either `move_lens` with absolute integer `z_mm` or `submit`, and an optional external Kit node for a successful edit. |
+| `gym.transition.v1` | Before and resulting observations, action, acceptance, diagnostic and optional terminal reason. |
+
+Gym hashes the ASCII bytes of compact, key-sorted JSON using SHA-256, escaping
+non-ASCII characters and disallowing non-finite numbers. The Project identity
+covers the entire native document. It differs from the fixture file checksum
+and the OS runtime's own hashes. An action binds the full observation. A
+rejected move preserves the Project but advances the index. Reusing that
+action or sending one after reset raises `ValueError` before a decision.
+
+Kit references are optional labels provided by a client. A rejected edit
+keeps its parent node. A successful edit without a supplied child leaves
+the new node unknown. No Kit session, model call or account is needed.
+Use public identifiers only. Keep credentials and private sessions out of
+records. These local records do not establish official evaluation identity.

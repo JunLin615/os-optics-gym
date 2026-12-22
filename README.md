@@ -26,6 +26,8 @@ episode. Official Arena integration is pending.
 
 - [Constitution](CONSTITUTION.md) defines the boundary between training and judging.
 - [Roadmap](ROADMAP.md) lists the work available now and the Arena prerequisite.
+- The [decision guide](docs/decisions.md) shows how to bind actions to observations,
+  inspect Project lineage and serialize a transition.
 - [Arena handoff](docs/arena-handoff.md) maps the planning evidence to Gym decisions
   and lists what an independent reviewer must still verify.
 - [Integration lock](integration.lock.json) records the dependency state.

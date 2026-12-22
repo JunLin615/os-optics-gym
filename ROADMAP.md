@@ -16,10 +16,10 @@ the end of the stage.
    [MIT focus Project](fixtures/focus/README.md). Reset, reject 120 mm without
    changing the Project, move to 105 mm and submit. The behavior tests exercise
    both rail limits and recovery. Official integration stays pending.
-2. **Represent decisions.** Version the Gym task, observation, action and
-   transition records. Preserve parent and resulting Project identities,
-   units, diagnostics, agent and tool versions, seeds and optional Kit node
-   references. Round-trip a real example and reject malformed or stale input.
+2. **Represent decisions. Done.** [Versioned records](docs/decisions.md)
+   preserve Project identities, units, diagnostics, versions, seeds and
+   optional Kit links. `tests/test_records.py` exercises real round trips and
+   rejects malformed and stale decisions, including retries after reset.
 3. **Account for resources.** Charge attempts including failures, enforce
    budgets and distinguish submission, exhaustion and unrecoverable errors.
    Test exact limits, repeated reset, isolation between episodes and attempts
