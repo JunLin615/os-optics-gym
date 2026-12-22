@@ -49,8 +49,10 @@ commands, results and known limits. Resolve blockers before advancing.
 1. **Generate task variants. Done.** [Two native families](docs/workloads.md)
    have separate train and evaluation assignments. Verify the ancestry,
    full starting range, replay and leakage failures in `tests/test_variants.py`.
-2. **Run batches.** Use a scripted policy with reproducible seeds and
-   independent budgets.
+2. **Run batches. Done.** `python -m optics_gym.batch` runs a
+   [scripted search](docs/workloads.md#scripted-search) with independent
+   budgets. `tests/test_batch.py` verifies order independence, exact policy
+   replay and failure on inconsistent trajectories and recording identities.
 3. **Export training trajectories.** Include explicit evidence provenance
    and keep training transformations separate from recorded observations.
 

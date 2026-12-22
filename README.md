@@ -53,6 +53,19 @@ and a separate red two-lens evaluation layout. The same 105 mm move that
 meets the green target misses the red one. Both families have recorded
 local simulations, a fixed split and replayable ancestry.
 
+## Run a scripted search
+
+```sh
+python -m optics_gym.batch --save searches.json
+python -m optics_gym.batch --reverse
+python -m optics_gym.batch --replay searches.json
+```
+
+Compare the six runs and their batch hash. The [search policy](docs/workloads.md#scripted-search)
+uses the beam radii it has observed so far. It reserves attempts to
+recover a better position and submit. Add `--split train` to run only
+the training family, or `--seed 1` to try another exploration order.
+
 ## Start here
 
 - [Constitution](CONSTITUTION.md) defines the boundary between training and judging.
