@@ -47,7 +47,9 @@ choosing how many workers to use.
 
 [Step a real lens with Gymnasium](docs/rl.md) or run a pair of training
 tasks in Stable-Baselines3. Compare a charged refusal, a successful edit
-and the remeasured submission on the same detector.
+and the remeasured submission on the same detector. [Export an A2C
+rollout](docs/rl.md#export-and-check-a-rollout) and check it against fresh
+actions and measurements before using any training data.
 
 ## Run a focus episode
 

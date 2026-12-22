@@ -143,3 +143,78 @@ for its final state and `infos[i]["TimeLimit.truncated"]` for exhaustion.
 Here the first lane submits immediately. The second retains six calls
 and six work units. Held-out families are refused at batch construction.
 Use a separate single environment for evaluation.
+
+## Export and check a rollout
+
+Run the pinned [Stable-Baselines3 A2C](https://stable-baselines3.readthedocs.io/en/v2.7.1/modules/a2c.html)
+policy locally on CPU. The collector samples a categorical action from
+all 23 choices. It can attempt masked edits. It collects four vector
+steps with two training lanes and performs no optimizer step.
+
+```sh
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1
+rl_python() {
+  uv run --offline --no-project --python 3.12 --with-requirements tools/rl-requirements.txt python "$@"
+}
+OUT=$(mktemp -d)
+PYTHONHASHSEED=37 rl_python -m optics_gym.rl.rollout --seed 17 --save "$OUT/train.json"
+PYTHONHASHSEED=707 rl_python -m optics_gym.rl.rollout --seed 17 --replay "$OUT/train.json"
+```
+
+The file must be new. Both invocations should print the same initial
+tensor and rollout digests. The policy seed controls initialization
+and sampling. It does not select the tasks. These were the sampled
+indices with seed 17 on Python 3.12.16 and the pinned Linux wheels.
+
+| Lane | Task | Indices | Boundary |
+| --- | --- | --- | --- |
+| 0 | Ramsden, seed 0 | 18, 16, 6, 9 | Four probes, truncated |
+| 1 | Huygens, seed 1 | 4, 0, 7, 10 | Submitted after one probe, reset, then two probes |
+
+The second lane's last episode is still open at the collection horizon.
+The first lane resets after truncation even on the last vector step.
+All reset readings and costs are retained, including that unused reset.
+
+### Read the training file
+
+`gym.a2c-rollout.v1` is a local experiment record. Its header binds
+the two trusted tasks to Lens records and permissions, MIT notice,
+optical recipe, runtime versions, adapter hashes, training weights,
+policy settings and initial tensor identity. `briefs` contains the
+public starting native Projects and constraints. Keep them with
+the header. Generation witnesses are excluded.
+
+- `initial[lane]` records reset. In `steps[time][lane]`, only `input`
+  is a network observation. SB3 stores it in float32, including the
+  mask. Keep the action, sampled natural log probability, value,
+  episode start, results, rewards and targets outside the input.
+- `parent` identifies the Project and Kit node at decision time.
+  `info.control` records the submitted command or signed edit with
+  units. The resulting reading includes both new identities.
+  `after` is the actual next observation, including the last observation
+  of a finished episode. `reset` holds the subsequent reset information
+  if the lane restarted. It belongs to the next episode.
+- `reward` is the raw float32 vector reward. `buffer_reward` includes
+  SB3's correction for a time limit. On the last Ramsden step, the
+  critic estimated 0.5170514 at the final observation. The trainer
+  used −0.0484691 + 0.99 × 0.5170514 ≈ 0.4634117. Submission receives
+  no continuation value. A still-open lane uses its last observation
+  to estimate the remaining return. `advantage` and `target_return`
+  are the trainer's targets. None of these affect the measured spots.
+
+### Ingestion boundary
+
+Use `checked_batch(record, seed=17)` from `optics_gym.rl.rollout` as a
+context manager. It checks the training selection first, builds a fresh
+policy and two new optical sessions, resamples and compares the entire
+canonical record. Only then can the caller access the regenerated
+on-policy buffer. Replacing a training observation with evaluation
+data, adding an outcome to an input or changing a sample fails.
+The file never supplies executable code, task selection or model weights.
+
+This strict check targets the same pinned runtime and machine. It is
+stricter than the optical replay tolerance because small value changes
+can change the sampled policy update. Use the commands in a dedicated
+CPU process. The collector uses the pinned SB3 setup hook and callback
+fields and temporarily controls random generators and CPU thread count.
+Recheck the API and numerical results before changing versions.

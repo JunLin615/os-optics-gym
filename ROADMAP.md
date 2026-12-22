@@ -180,9 +180,10 @@ episodes or contamination of another run.
    with Gymnasium and the pinned Stable-Baselines3 adapter. Track action
    validity, spot readings, termination, truncation, costs and reward
    components. Verify that each finished lane resets independently.
-2. Support policy rollouts and offline trajectory export. Retain policy and
-   environment versions, action provenance and sampling information needed
-   by the chosen trainer. Keep held-out data and future outcomes out of inputs.
+2. **Export policy rollouts. Done.** [Replay a seeded A2C batch](docs/rl.md#export-and-check-a-rollout).
+   Bind the policy, environment, sampled actions, trainer targets and
+   optical lineage. The ingest check rejects held-out data and future
+   outcomes inserted into policy inputs.
 3. Demonstrate a small, bounded CPU policy update on training tasks. Save and
    reload the policy. Compare against a scripted baseline on separate families
    under equal budgets. Report success, physical quality, invalid actions and
