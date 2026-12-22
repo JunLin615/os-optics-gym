@@ -1,10 +1,36 @@
 # Gym roadmap
 
-**G0 and G1 passed independent audits.** The offline items below are complete.
-The next listed milestone is [official Arena adoption](#official-arena-adoption).
-The [integration lock](integration.lock.json) controls official adoption only.
-A pending lock allows development, tests and merges of independent Gym features.
-Record upstream gaps in the [handoff](docs/arena-handoff.md) without polling Arena.
+**Active stage G2.** G0 and G1 passed independent audits. Start with a
+real refracting lens and a radius edit. Continue through G6 without waiting
+for an Arena release. Only G7 needs official Arena evidence.
+
+| Stage | Deliverable | Acceptance evidence |
+| --- | --- | --- |
+| G2 | Lens design actions | Edit and retrace a native prescription |
+| G3 | Imaging task generation | Regenerate feasible briefs and disjoint families |
+| G4 | Multi-step agent tools | Recover, compare branches and submit a Project |
+| G5 | Parallel simulation | Reproduce serial results and measure throughput |
+| G6 | RL interfaces | Run a local policy update and evaluate on held-out tasks |
+| G7 | Official Arena adoption | Reproduce an archived score from a locked release |
+
+### How to advance
+
+- Ship reviewable changes under [AGENTS.md](AGENTS.md). Run the existing
+  regression suite and add behavior tests. At each stage boundary obtain a
+  separate independent audit, record evidence under `docs/reviews/`, resolve
+  findings and obtain verification. After a pass, advance autonomously.
+- For G2–G6 use native OS Projects, redistributable fixtures with notices and
+  pinned public OS APIs. Record exact development inputs separately from the
+  [official integration lock](integration.lock.json). Keep old replay fixtures
+  working. Do not depend on sibling checkouts or follow upstream branches.
+- Compute local measurements with Engine and Kit. Identify their provenance,
+  validity and precision. Keep training rewards separate from optical evidence.
+  Arena owns OSDES, eligibility and official scores. Never implement a second
+  judge. Record upstream gaps in the [handoff](docs/arena-handoff.md) with a
+  reproducer, then take the next independent item without polling Arena.
+- Keep the offline examples usable without model credentials. Include a small
+  live OS calculation in the development verification for physics changes.
+  No paid services or large training runs are required.
 
 ## G0. Build a replayable offline environment
 
@@ -67,7 +93,91 @@ Exit evidence: replay a batch offline, demonstrate reproducibility across run
 order, reject family leakage and verify export and re-import without a model
 provider. Obtain an independent stage audit. G1 has no Arena release dependency.
 
-## Official Arena adoption
+## G2. Edit real lens prescriptions
+
+1. Add a small native refracting lens with real glass and a fixed observation
+   plane. Change one surface radius in millimetres. Recompute an image metric
+   with the pinned Engine and retain the original and edited Projects.
+2. Support curvature, centre thickness, air gaps, glass substitution, stop
+   placement and aspheric terms. Validate units, bounds and references.
+   Preserve the task's source, detector and observables across edits.
+3. Insert and remove elements. Track stable element identities, reject
+   invalid geometry atomically and record failed attempts against the budget.
+   Distinguish an invalid edit from an unavailable physical measurement.
+
+Exit evidence: replay a multi-element design session with a failed edit,
+recovery, material change and topology change. Reload the submitted Project
+in a fresh Engine session and match the recorded measurements within stated
+tolerances. Demonstrate a measurable change in image quality after a valid edit.
+
+## G3. Generate imaging design tasks
+
+1. Build a seeded generator from several distinct native lens families.
+   Include a pinned OS Lens search and import path. Record source, revision,
+   configuration, permissions and transformations. Ship only eligible fixtures.
+2. Generate repair, refinement and redesign tasks by varying design variables,
+   constraints and allowed actions. Verify feasible tasks with a retained
+   witness design. Separate unresolved or infeasible cases from verified tasks.
+3. Vary field, wavelength and aperture where supported. Record difficulty
+   evidence from a reproducible baseline. Assign splits by source and optical
+   family before generating variants. Keep witnesses out of policy inputs.
+
+Exit evidence: regenerate the same task set from fixed inputs, re-evaluate
+witnesses and reject a leaked family and a broken witness. Demonstrate both
+a multi-field imaging task and a structural repair task.
+
+## G4. Run a tool-using optical agent
+
+1. Expose a versioned Python and JSON interface for inspection, retrieval,
+   edits, measurement, branching, comparison, rollback and submission.
+   Give agents machine-readable errors and only information available at
+   decision time. Preserve parent links and Kit node IDs where available.
+2. Invoke bounded Kit optimization and seeded tolerance analysis. Account
+   for work inside tool calls, including failures. Record settings, inputs,
+   compensators and results so a policy can compare performance and robustness.
+3. Run a scripted agent through retrieval, competing branches, a failed call,
+   recovery and a final choice. Reuse this interface for later policies.
+
+Exit evidence: replay the session without a model, verify branch isolation
+and budget accounting, and independently remeasure the submitted design.
+Reject stale actions and attempts to change the task through an edit.
+
+## G5. Scale simulation and replay
+
+1. Establish a serial baseline on a fixed mix of G3 and G4 workloads.
+   Add bounded process parallelism, explicit seed assignment, cancellation,
+   checkpointing and restart. Isolate each episode's mutable state.
+2. Reuse compiled OS state or cached results where safe. Invalidate on changes
+   to physical inputs, task, runtime, sampling or seed. Preserve logical
+   policy budgets across cache hits and worker counts.
+3. Benchmark cold and warm execution with documented hardware, worker count,
+   throughput, latency distribution, peak memory and failure rate. Publish
+   measured bottlenecks and trade-offs. Keep CI workloads small.
+
+Exit evidence: compare serial, parallel, shuffled and interrupted runs.
+Match decisions and physical outputs within declared tolerances, excluding
+timing metadata. Demonstrate recovery from a failed worker without duplicate
+episodes or contamination of another run.
+
+## G6. Connect reinforcement learning policies
+
+1. Provide a documented reset/step interface and an adapter to a pinned RL
+   framework. Represent action validity, observations, termination, truncation,
+   reward components and tool costs explicitly. Exercise batched episodes.
+2. Support policy rollouts and offline trajectory export. Retain policy and
+   environment versions, action provenance and sampling information needed
+   by the chosen trainer. Keep held-out data and future outcomes out of inputs.
+3. Demonstrate a small, bounded CPU policy update on training tasks. Save and
+   reload the policy. Compare against a scripted baseline on separate families
+   under equal budgets. Report success, physical quality, invalid actions and
+   evaluation cost, including negative results.
+
+Exit evidence: reproduce a local rollout, update and held-out evaluation
+without an Arena checkout or hosted model. Verify that changing reward weights
+cannot modify the measured optics. Reject evaluation records at training
+ingest. Document the remaining limitations before the independent G6 audit.
+
+## G7. Official Arena adoption
 
 This work can proceed when [Arena A3](https://github.com/JunLin615/os-optics-arena/blob/c3cfd242714eb2b4a6acf3a755720b4d89d8e5b6/ROADMAP.md)
 has passed its independent audit and the release includes a versioned task,
@@ -80,4 +190,10 @@ Gym verification of an archived ranked entry before activating the lock.
 Adopt the immutable release and update its validator in one dedicated PR.
 Verify every constraint, component and total within the stated precision.
 Reject modified artifacts. Preserve historical replay and rollback.
-Until this evidence exists, continue all ready independent work.
+Exercise the released evaluator through the same Gym environment used at G6.
+Keep its official result immutable under changes to rewards and policy budgets.
+
+Exit evidence: the independent G7 audit reproduces an archived ranked entry
+offline and verifies the negative example, provenance and rollback. If Arena
+has not released the required evidence, finish all independent G2–G6 work
+and leave a precise handoff. Keep the integration lock pending.
