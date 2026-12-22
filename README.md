@@ -70,7 +70,9 @@ let Kit fit a permitted radius. Replay the conversation and trace
 the submitted Project without a model.
 [Run a scripted client](docs/conversations.md#search-from-the-public-brief)
 to compare three branches and check every decision against the
-observations available when it was made.
+observations available when it was made. [Export verified training
+turns and render one for Qwen](docs/training-conversations.md)
+without downloading model weights.
 
 ## Run a focus episode
 
