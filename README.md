@@ -6,8 +6,8 @@ on native Projects and learn from the same engineering measurements used by
 [OS Optics Arena](https://github.com/JunLin615/os-optics-arena).
 
 Offline episodes, prescription editing, generated tasks, multi-step
-agent tools and parallel simulation have passed [independent audits](docs/reviews/g5.md).
-Development now moves to local reinforcement learning.
+agent tools, parallel simulation and a local CPU policy experiment
+have passed [independent audits through G6](docs/reviews/g6.md).
 See the [roadmap](ROADMAP.md).
 Only official score adoption at G7 requires an Arena release.
 
