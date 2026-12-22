@@ -239,9 +239,12 @@ then keep the integration lock pending and continue independent training work.
    spacer correction and a missing lens](docs/curriculum.md#check-a-spacer-and-replace-a-missing-lens).
    Seeded lessons retain a private retraceable witness. Keep failed
    attempts unresolved and report them separately in the baseline study.
-3. Assign source families to training, validation and final evaluation before
-   deriving variants. Reserve fresh families for final tests. Use the published
-   G6 cases for regression. Set progression rules from training outcomes only.
+3. **Partition and progression. Done.** The [baseline study](docs/curriculum.md#replay-the-search-and-choose-a-level)
+   separates families before generation, reports unresolved witnesses
+   and advances on training outcomes alone. G6 remains regression data.
+   Reserve both fresh final families until G13.
+
+Next, independently audit the integrated curriculum and the exit tests below.
 
 Exit evidence: regenerate the curriculum offline, replay witnesses on the
 fixed optical setup and reject a cross-split derivative. Report success,

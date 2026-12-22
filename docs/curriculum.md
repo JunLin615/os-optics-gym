@@ -164,3 +164,72 @@ with 3–5, tightens the spot limit to 6 µm. At seed 3 the objective's
 4.559 µm witness qualifies. The relay witness measures 8.106 µm.
 It stays unresolved, with actions and readings available for diagnosis.
 A failed witness does not establish that a solution is impossible.
+
+## Replay the search and choose a level
+
+The example training run starts at focus, advances to coupled
+adjustments, then stops at the first repeat. It reads no validation
+result. Check the complete baseline separately, including repairs,
+with the same four seeds (0–3) for every family. The following
+commands use cached wheels and new private files.
+
+```sh
+run_curriculum() {
+    uv run --offline --no-project --python 3.12 --with-requirements tools/agent-requirements.txt python -m optics_gym.curriculum "$@"
+}
+run_curriculum --split train --train-from focus
+mkdir -p runs
+for part in train validation
+do
+    run_curriculum --split "$part" --save "runs/$part.json"
+    run_curriculum --split "$part" --replay "runs/$part.json"
+done
+```
+
+The study retains each native brief, original notice, hidden witness,
+trial parent, attempted edit and measured outcome. Keep these files
+out of policy inputs. Replay rebuilds the caller-selected split and
+levels from source, reruns the search and compares every record, with
+the same 0.00001 µm tolerance inside Engine readings. Only a fresh run
+can supply the next training level. A switch from validation to
+training fails even if the file's split label is changed.
+
+### Decision rule
+
+The [G3 search](imaging-tasks.md#reproduce-task-difficulty) sees the
+detached public brief. Starting at L1, it probes ±10% curvature and
+may fit one further trial to squared worst-field RMS. It makes no
+change when the lens count is wrong. Preserve its original trial and
+choice in `legacy_search`. Use `result.met` on the actual chosen
+Project to include the spacer constraint. Count one unit per edit
+attempt, including refusals, and one per two-field measurement,
+including unavailable results. Private generation, replay and checks
+are outside this policy budget.
+
+Advance after all admitted training cases at a level pass, with at
+least one admitted case from every training family. Otherwise repeat
+that level. A perfect repair level completes the sequence. Unresolved
+witnesses consume no policy work and appear separately. A run without
+an available selection counts as a miss and contributes no RMS. The
+validation panel gives diagnostics only. G6 data stays in regression.
+
+### Baseline results
+
+All 34 admitted briefs had available readings. The next two columns
+after unresolved show the mean and maximum of the selected designs'
+worst-field geometric RMS radii, in µm. Each brief counts once.
+
+| Split | Level | Met / admitted | Unresolved | Mean (µm) | Max (µm) | Edits | Measurements | Work |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Train | Focus | 8/8 | 0 | 2.287 | 3.047 | 24 | 32 | 56 |
+| Train | Coupled | 0/7 | 1 | 2.089 | 3.026 | 21 | 28 | 49 |
+| Train | Repair | 0/8 | 0 | 1,244.011 | 1,536.656 | 0 | 8 | 8 |
+| Validation | Focus | 4/4 | 0 | 4.030 | 4.466 | 12 | 16 | 28 |
+| Validation | Coupled | 0/3 | 1 | 4.009 | 4.192 | 9 | 12 | 21 |
+| Validation | Repair | 0/4 | 0 | 423.572 | 696.481 | 0 | 4 | 4 |
+
+Every coupled choice meets the optical limit but leaves the spacer
+1.75 mm above its upper bound. At repair the single-surface search
+leaves the starting Project intact. These are diagnostics on three
+source designs. Variants of one source share a prescription and do
+not constitute independent evidence of performance on unseen families.
