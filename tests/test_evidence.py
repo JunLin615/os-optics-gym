@@ -1,5 +1,7 @@
+from contextlib import redirect_stderr, redirect_stdout
 from dataclasses import FrozenInstanceError, replace
 from hashlib import sha256
+from io import StringIO
 import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -7,6 +9,7 @@ import unittest
 from unittest.mock import patch
 
 from optics_gym import Episode, Evidence, Trajectory, recorded, training_feedback
+from optics_gym.__main__ import main
 from optics_gym.evidence import READINGS, READINGS_SHA256
 from optics_gym.project import FIXTURE_SHA256
 
@@ -72,6 +75,25 @@ class EvidenceTests(unittest.TestCase):
             with patch("optics_gym.evidence.READINGS", altered):
                 with self.assertRaisesRegex(ValueError, "recording changed"):
                     recorded(observation)
+
+    def test_cli_reports_invalid_recording_without_a_reward_or_traceback(self):
+        with TemporaryDirectory() as directory:
+            broken = Path(directory) / "invalid.json"
+            broken.write_bytes(b"{}")
+            trace = Path(directory) / "episode.json"
+            trace.write_text(focus()[0].to_json(), encoding="utf-8")
+            for options in ([], ["--replay", str(trace)]):
+                out, err = StringIO(), StringIO()
+                with (patch("optics_gym.evidence.READINGS", broken),
+                      patch("sys.argv", ["optics_gym", *options]),
+                      redirect_stderr(err), redirect_stdout(out),
+                      self.assertRaises(SystemExit) as exit_status):
+                    main()
+                self.assertEqual(exit_status.exception.code, 2)
+                self.assertIn("recording changed", err.getvalue())
+                self.assertNotIn("Traceback", err.getvalue())
+                self.assertNotIn("Training reward", out.getvalue())
+                self.assertNotIn("Verified", out.getvalue())
 
     def test_missing_evidence_has_no_value_or_reward(self):
         env = Episode()

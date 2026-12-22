@@ -55,17 +55,18 @@ def main():
         parser.error("Use separate Project and trajectory files")
     try:
         if args.replay:
-            saved = Trajectory.from_json(args.replay.read_text(encoding="utf-8"))
-            episode = saved.replay(expected_sha256=args.expected_sha256)
-            print(f"Verified {len(saved.steps)} decisions.")
+            trajectory = Trajectory.from_json(args.replay.read_text(encoding="utf-8"))
+            episode = trajectory.replay(expected_sha256=args.expected_sha256)
         else:
             episode = example(args)
+            trajectory = Trajectory(episode.history)
+        show_reading(trajectory.steps[0].before)
+        evidence = show_reading(episode.observe())
+        feedback = training_feedback(trajectory, evidence)
     except (OSError, ValueError) as error:
         parser.error(str(error))
-    trajectory = Trajectory(episode.history)
-    show_reading(trajectory.steps[0].before)
-    evidence = show_reading(episode.observe())
-    feedback = training_feedback(trajectory, evidence)
+    if args.replay:
+        print(f"Verified {len(trajectory.steps)} decisions.")
     print(f"Project: {episode.observe().project_sha256}")
     print(f"Trajectory: {trajectory.identity}")
     print(f"Training reward: {feedback.reward} (attempt cost {feedback.attempt_cost}).")
