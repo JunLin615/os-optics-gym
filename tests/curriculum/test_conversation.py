@@ -78,6 +78,27 @@ class ConversationTests(unittest.TestCase):
         self.assertAlmostEqual(peak(actual), 8.10629331, delta=1e-5)
         self.assertTrue(satisfied(fresh["conversation"]["messages"][0]["content"]["brief"], submitted, actual))
 
+    def test_rejected_schema_label_is_an_action_not_an_engine_reading(self):
+        options = dict(policy="recovery", calls=3, work=3)
+        with Conversation(RELAY, "train", **options) as session:
+            bad = call(session, "edit", action={"schema": "gym.imaging.v1"})
+            self.assertEqual(bad["error"], "invalid_edit")
+            self.assertEqual(bad["cost"], {"calls": 1, "work": 1})
+            self.assertTrue(call(session, "edit", action=RADIUS)["ok"])
+            self.assertTrue(call(session, "submit")["result"]["meets"])
+            saved = json.loads(canonical(session.finish()))
+        self.assertEqual(replay(saved, RELAY, "train", **options), saved)
+        # Keep the Engine tolerance in the actual tool reply.
+        spot = saved["conversation"]["messages"][-1]["content"]["result"]["evidence"]["spots"][0]
+        original = spot["rms_um"]
+        spot["rms_um"] = original + 0.9e-5
+        fresh = replay(saved, RELAY, "train", **options)
+        result = fresh["conversation"]["messages"][-1]["content"]["result"]
+        self.assertEqual(result["evidence"]["spots"][0]["rms_um"], original)
+        spot["rms_um"] = original + 1.1e-5
+        with self.assertRaisesRegex(ValueError, "Measured spot changed"):
+            replay(saved, RELAY, "train", **options)
+
     def test_tool_ids_replies_costs_and_terminal_design_are_bound(self):
         options = dict(policy="fault-check", calls=2, work=2)
         with Conversation(RELAY, "train", **options) as session:

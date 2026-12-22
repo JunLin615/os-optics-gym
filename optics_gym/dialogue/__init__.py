@@ -76,10 +76,15 @@ def replay(saved, spec, split, *, expected_sha256=None, **options):
     require(expected_sha256 is None or digest(saved) == expected_sha256, "Unexpected dialogue")
     messages = saved["conversation"].get("messages")
     require(type(messages) is list and len(messages) % 2 == 1, "Incomplete exchange")
+    checked = list(messages)
     with Conversation(spec, split, **options) as session:
         for i in range(1, len(messages), 2):
             reply = session.step(messages[i])
+            # Only a tool can issue imaging evidence. A refused argument may
+            # itself contain a schema label and must remain ordinary input.
             compare(messages[i + 1], reply)
+            checked[i + 1] = reply
         fresh = session.finish()
-    compare(saved, fresh)
+    record = saved | {"conversation": saved["conversation"] | {"messages": checked}}
+    require(canonical(record) == canonical(fresh), "Conversation or submission changed")
     return fresh
