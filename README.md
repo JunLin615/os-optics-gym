@@ -28,7 +28,8 @@ with a failed edit and a submitted native Project.
 
 [Search OS Lens and import a starting point](docs/lens-sources.md) with
 its publication, original prescription and MIT notice. Compare two
-25.4 mm eyepieces or inspect a separate camera lens family.
+25.4 mm eyepieces or [repair a missing element](docs/imaging-tasks.md)
+in a multi-field camera task.
 
 ## Run a focus episode
 
