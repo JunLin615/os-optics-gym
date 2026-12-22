@@ -28,6 +28,13 @@ def expect(condition, code):
         raise Refused(code)
 
 
+def _bounded_depth(value, depth=0):
+    if not isinstance(value, (list, dict)):
+        return True
+    children = value.values() if isinstance(value, dict) else value
+    return depth < 16 and all(_bounded_depth(v, depth + 1) for v in children)
+
+
 def request(observation, tool, **arguments):
     return {"schema": CALL, "cursor": observation["cursor"], "tool": tool, "args": arguments}
 
@@ -99,6 +106,8 @@ class Agent:
         try:
             command = json.loads(canonical(command), object_pairs_hook=unique_fields)
         except (TypeError, ValueError, RecursionError):
+            return self._error("invalid_json")
+        if not _bounded_depth(command):
             return self._error("invalid_json")
         if (type(command) is not dict or command.keys() != {"schema", "cursor", "tool", "args"}
                 or command["schema"] != CALL or type(command["tool"]) is not str

@@ -40,8 +40,9 @@ class History:
         path = self.workspace / "candidate.json"
         path.write_text(canonical(project), encoding="utf-8")
         parents = [] if parent is None else [parent]
-        result = tree.commit(path, branch=self.active, parents=parents,
-                             expect_head=parent or "none", **self._options)
+        # Kit moves the named ref during commit. Stage on a private ref so a
+        # failed verification cannot advance a branch visible to the policy.
+        result = tree.commit(path, branch="proposed", parents=parents, **self._options)
         node = result["node_id"]
         info = tree.show(node, **self._options)
         require(info["verification"]["ok"] and info["identity"]["parents"] == parents
@@ -49,6 +50,7 @@ class History:
                 "Kit failed to preserve Project and parent")
         require(node not in self._documents or digest(self._documents[node]) == digest(project),
                 "Ambiguous Kit Project")
+        tree.set_ref(self.active, node, expect=parent or "none", **self._options)
         self._documents[node] = deepcopy(project)
         self.branches[self.active] = node
         return {"parent": parent, **self.identity(node)}

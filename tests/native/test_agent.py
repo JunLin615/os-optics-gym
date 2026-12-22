@@ -46,6 +46,33 @@ class AgentTests(unittest.TestCase):
             self.assertNotIn("witness", canonical(history))
             self.assertEqual(agent.call("submit")["error"], "closed")
 
+    def test_reject_deep_requests_before_charging_and_export_afterwards(self):
+        with Agent(RAMSDEN, calls=2) as agent:
+            action = 0
+            for _ in range(600):
+                action = [action]
+            initial = agent.observe()
+            cmd = request(initial, "edit", action=action)
+            for response in (agent.dispatch(cmd), json.loads(agent.dispatch_json(canonical(cmd)))):
+                self.assertEqual(response["error"], "invalid_json")
+                self.assertEqual(response["cost"], {"calls": 0, "work": 0})
+                self.assertEqual(response["observation"], initial)
+            agent.call("edit", action=POWER)
+            self.assertTrue(agent.call("submit")["ok"])
+            self.assertEqual(json.loads(canonical(agent.finish()))["terminal"], "submission")
+
+    def test_failed_verification_keeps_the_real_kit_branch_at_its_parent(self):
+        with Agent(RAMSDEN) as agent:
+            root = agent.observe()["kit_node"]
+            with patch("optics_gym.imaging.history.tree.show", side_effect=OSError("unreadable child")):
+                response = agent.call("edit", action=POWER)
+            self.assertEqual(response["error"], "tool_failure")
+            self.assertEqual(response["cost"], {"calls": 1, "work": 1})
+            self.assertEqual(response["observation"]["kit_node"], root)
+            self.assertEqual(tree.resolve("b0", workspace=agent._tree.workspace, requirement=None), root)
+            self.assertEqual(agent.finish()["terminal"], "unrecoverable_error")
+            self.assertIsNone(agent.finish()["submitted"])
+
     def test_competing_kit_branches_and_fresh_submission(self):
         with Agent(RAMSDEN) as agent:
             opts = {"workspace": agent._tree.workspace, "requirement": None}

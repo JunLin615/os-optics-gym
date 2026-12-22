@@ -63,6 +63,9 @@ observation), `tool` and `args` (object). A `gym.tool-response.v1` has
 The latter identifies the public brief, current Kit node and Project,
 branch tips, remaining budget, cursor and terminal reason. Each charged
 call advances the cursor, including inspections and failed edits.
+Commands may contain at most 16 nested objects or arrays, including the
+envelope. Identical sessions share deterministic cursors. They check
+decision order and do not authenticate clients.
 
 | Tool | Arguments | Effect | Work units |
 | --- | --- | --- | --- |
@@ -76,8 +79,9 @@ call advances the cursor, including inspections and failed edits.
 | rollback | `kit_node` | Point only the active branch at an ancestor or its current node. | 0 |
 | submit | none | Retrace, freeze the current Project and end the session. | 1 |
 
-Kit commits have explicit parents. The branch points to a verified native
-object. Gym also retains the exact edited JSON since Kit normalizes the
+Kit commits have explicit parents. Gym stages a candidate on a private
+Kit ref, checks the native object and parent, then moves the active tip
+only if it still points to the expected parent. Gym also retains the exact edited JSON since Kit normalizes the
 payload. The same inserted element ID cannot be allocated twice in an
 episode, even on different branches. Rollback can restore the original
 element. A fork shares its parent's recorded evidence until it changes
