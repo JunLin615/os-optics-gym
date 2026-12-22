@@ -274,3 +274,6 @@ with the **Policy identity** printed by the trusted update. This is the
 digest of the whole canonical record, distinct from the tensor hashes
 above. Keep that value separately. Computing it from an untrusted file
 cannot verify its origin.
+
+[Compare the two actors with a scripted search](policy-comparison.md)
+on separate lens families before interpreting the update.
