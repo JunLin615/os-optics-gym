@@ -10,6 +10,20 @@ Development now moves to real lens edits, generated imaging tasks, agent
 tools, parallel simulation and RL adapters. See the [G2–G7 roadmap](ROADMAP.md).
 Only official score adoption at G7 requires an Arena release.
 
+## Edit a real lens
+
+Change the [N-BK7 singlet](fixtures/singlet/README.md) front surface
+from 60 to 52 mm radius. Retrace both native Projects offline after
+caching the pinned development wheels.
+
+```sh
+uv run --no-project --python 3.12 --with-requirements tools/native-requirements.txt python -m optics_gym.imaging
+```
+
+The image plane stays fixed. The local OS geometric RMS spot radius
+improves from 153.96 to 14.21 µm. Add `--output edited.json` to save
+a verified native Project.
+
 ## Run a focus episode
 
 From the repository root with Python 3.12, run the following offline.

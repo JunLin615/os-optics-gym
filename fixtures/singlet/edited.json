@@ -1,0 +1,201 @@
+{
+  "schema": "opensci.project",
+  "project_schema_version": "2.0",
+  "design_intent": "OPTICAL_SYSTEM",
+  "components": [
+    {
+      "instance_id": "axis",
+      "optical_role": "source",
+      "custom_part": {
+        "custom_part_key": "axis",
+        "description": "axis"
+      },
+      "nominal_pose": {
+        "position_mm": [
+          0,
+          0,
+          -5
+        ],
+        "quaternion_wxyz": [
+          1,
+          0,
+          0,
+          0
+        ]
+      },
+      "source_model": {
+        "model_kind": "GAUSSIAN_BEAM",
+        "wavelength_nm": 550,
+        "power_w": 0.001,
+        "waist_radius_mm": 1.0,
+        "waist_position_mm": 0.0,
+        "m2": 1,
+        "polarization": {
+          "kind": "LINEAR",
+          "angle_deg": 0
+        }
+      }
+    },
+    {
+      "instance_id": "stop",
+      "optical_role": "aperture",
+      "custom_part": {
+        "custom_part_key": "stop",
+        "description": "stop"
+      },
+      "nominal_pose": {
+        "position_mm": [
+          0,
+          0,
+          0
+        ],
+        "quaternion_wxyz": [
+          1,
+          0,
+          0,
+          0
+        ]
+      },
+      "optical_model_id": "stop"
+    },
+    {
+      "instance_id": "L1",
+      "optical_role": "lens",
+      "custom_part": {
+        "custom_part_key": "L1",
+        "description": "L1"
+      },
+      "nominal_pose": {
+        "position_mm": [
+          0,
+          0,
+          4
+        ],
+        "quaternion_wxyz": [
+          1,
+          0,
+          0,
+          0
+        ]
+      },
+      "optical_model_id": "L1"
+    }
+  ],
+  "optical_models": [
+    {
+      "model_id": "stop",
+      "model": {
+        "model_kind": "APERTURE_STOP",
+        "model_version": "1",
+        "opening_radius_mm": "3",
+        "edge_radius_mm": "6",
+        "plane_z_mm": "0",
+        "status": "SPECIFIED"
+      }
+    },
+    {
+      "model_id": "L1",
+      "model": {
+        "model_kind": "SURFACE_SEQUENCE",
+        "model_version": "2",
+        "fidelity": "SURFACE_PRESCRIPTION",
+        "surfaces": [
+          {
+            "surface_id": "S1",
+            "vertex_z_mm": "0",
+            "radius_mm": "52",
+            "clear_radius_mm": "6",
+            "traced": "TRANSMITTED",
+            "status": "SPECIFIED"
+          },
+          {
+            "surface_id": "S2",
+            "vertex_z_mm": "4",
+            "radius_mm": "-50",
+            "clear_radius_mm": "6",
+            "traced": "TRANSMITTED",
+            "status": "SPECIFIED"
+          }
+        ],
+        "media": [
+          "N-BK7"
+        ],
+        "edge_radius_mm": "6",
+        "valid_band_nm": {
+          "min_nm": "450",
+          "max_nm": "700",
+          "status": "SPECIFIED"
+        },
+        "approximations": [
+          "EDGE_AS_OPAQUE_RIM",
+          "GHOST_REFLECTIONS_NOT_TRACED",
+          "IDEAL_SURFACE_FIGURE",
+          "NOMINAL_PRESCRIPTION"
+        ],
+        "status": "SPECIFIED"
+      }
+    }
+  ],
+  "model_materials": [
+    {
+      "material_id": "N-BK7",
+      "display_name": "N-BK7",
+      "dispersion": {
+        "kind": "SELLMEIER",
+        "b": [
+          "1.03961212",
+          "0.231792344",
+          "1.01046945"
+        ],
+        "c_um2": [
+          "0.00600069867",
+          "0.0200179144",
+          "103.560653"
+        ]
+      },
+      "valid_band_nm": {
+        "min_nm": "300.086",
+        "max_nm": "2500.67",
+        "status": "SPECIFIED"
+      },
+      "basis": "N-BK7 Sellmeier coefficients from os-optics 0.18.0, optics/materials/library.py.",
+      "index_reference": {
+        "wavelength": "AIR",
+        "index": "RELATIVE_TO_AIR",
+        "reference_air": {
+          "model": "EDLEN_1953_OPTICSTUDIO",
+          "temperature_c": "20",
+          "pressure_pa": "101325"
+        },
+        "source_band_nm": [
+          "300",
+          "2500"
+        ],
+        "stated_by": "SOURCE_TEXT",
+        "basis": "Schott catalog convention. Wavelength and index relative to air."
+      }
+    }
+  ],
+  "observations": [
+    {
+      "observation_id": "image",
+      "pose": {
+        "position_mm": [
+          0,
+          0,
+          56
+        ],
+        "quaternion_wxyz": [
+          1,
+          0,
+          0,
+          0
+        ]
+      },
+      "aperture": {
+        "shape": "circle",
+        "radius_mm": 8
+      }
+    }
+  ]
+}
