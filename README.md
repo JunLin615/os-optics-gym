@@ -8,8 +8,9 @@ on native Projects and learn from the same engineering measurements used by
 Offline episodes, prescription editing, generated tasks, multi-step
 agent tools, parallel simulation and a local CPU policy experiment
 have passed [independent audits through G6](docs/reviews/g6.md).
-See the [roadmap](ROADMAP.md).
-Only official score adoption at G7 requires an Arena release.
+The [training roadmap](ROADMAP.md) continues from G6 to G8–G13 with
+native lens tasks, tool calls, hybrid search and language model training.
+G7 tracks official score adoption separately and awaits an Arena release.
 
 ## Edit a real lens
 
