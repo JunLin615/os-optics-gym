@@ -97,3 +97,52 @@ record retains the measurements but supplies no policy brief. For example,
 The spot fails the Engine convergence check. This does not prove
 infeasibility. All constraints are local Gym exercises and no Arena score
 is produced.
+
+## Reproduce task difficulty
+
+Use a new file for each split. The private study contains all transforms,
+native witness Projects, MIT notice, measurements and baseline trials.
+Keep it in the harness. Do not give it to a policy or use it as a training
+export.
+
+```sh
+uv run --offline --no-project --python 3.12 --with-requirements tools/imaging-requirements.txt python -m optics_gym.imaging.study --split train --save train-study.json
+uv run --offline --no-project --python 3.12 --with-requirements tools/imaging-requirements.txt python -m optics_gym.imaging.study --split train --replay train-study.json
+```
+
+Repeat with `--split evaluation` and another filename. Each source gets
+refinement, repair and redesign in order with three consecutive seeds
+beginning at `--seed` (default 0). Supply the same selection on replay.
+Gym regenerates the tasks and legal witnesses, retraces the baseline and
+checks each exact action, parent, selection, cost and success flag. Only
+spot radii use the documented replay tolerance. The printed digest identifies
+the complete saved study.
+
+The baseline sees only a fresh public brief. It measures the start and
+applies any required material substitution. On a design with the required
+lens count it samples the first curved face of L1 at 90% and 110% of its
+current signed curvature. It fits a quadratic to the squared worst-field
+RMS radii at those two points and the centre. For a convex fit with all
+three readings, it tries the vertex, limited to ±25% of initial curvature.
+Each change is relative to the same parent. The baseline chooses a
+successful trial first, then lowest measured worst-field radius, then
+earliest trial. It cannot add missing glass elements.
+
+### Measured default results
+
+Each entry shows initial → selected worst-field RMS radius in µm on
+Engine 0.18.0. The runs used four measurements for refinement, one for
+structural repair and five for redesign per source, excluding feasibility
+checks. The baseline met both fields and all constraints in 4/6 tasks per
+split. It failed every repair. The witnesses met all 12 briefs.
+
+| Split and source | Refine | Repair | Redesign |
+| --- | --- | --- | --- |
+| train · ramsden | 301.08 → 5.55 | 515.32 unchanged | 82.32 → 3.84 |
+| train · huygens | 104.35 → 5.23 | 498.47 unchanged | 83.49 → 3.80 |
+| evaluation · triplet | 267.33 → 7.49 | 1081.04 unchanged | 69.66 → 5.45 |
+| evaluation · four | 294.78 → 4.09 | 116.66 unchanged | 55.57 → 3.58 |
+
+These results measure difficulty for this particular search. Condition
+and task type co-vary at one starting seed. Change the starting seed to
+exercise different combinations before drawing conclusions.
