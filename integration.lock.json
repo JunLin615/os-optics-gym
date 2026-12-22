@@ -1,0 +1,11 @@
+{
+  "schema": "os-optics-gym.integration.v1",
+  "repository": "https://github.com/JunLin615/os-optics-arena",
+  "planning_revision": "c3cfd242714eb2b4a6acf3a755720b4d89d8e5b6",
+  "status": "pending",
+  "prerequisite": "A3",
+  "release_revision": null,
+  "bundle_sha256": null,
+  "runtime_lock_sha256": null,
+  "fixtures": []
+}
