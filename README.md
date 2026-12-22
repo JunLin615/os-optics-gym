@@ -66,6 +66,20 @@ uses the beam radii it has observed so far. It reserves attempts to
 recover a better position and submit. Add `--split train` to run only
 the training family, or `--seed 1` to try another exploration order.
 
+## Export decisions for training
+
+```sh
+python -m optics_gym.batch --split train --save train.json
+python -m optics_gym.training --export train.json --output decisions.json
+python -m optics_gym.training --verify decisions.json
+```
+
+This produces 12 examples from three scripted episodes. Verification
+replays the actions and checks the recorded measurements, source identities
+and training labels. Mixed and evaluation batches are refused. See
+[reading an example](docs/workloads.md#training-export) for the Python API.
+All commands run offline without training a model.
+
 ## Start here
 
 - [Constitution](CONSTITUTION.md) defines the boundary between training and judging.

@@ -93,3 +93,48 @@ This catches valid manual edits that the recorded policy would never choose.
 Provide a separately retained digest via `expected_sha256` or the CLI's
 `--expected-sha256` to detect replacement by another valid batch, including
 removal of an entire episode. A mixed batch supports comparison only.
+
+## Training export
+
+Use [the three export commands](../README.md#export-decisions-for-training)
+with new output paths. Pass `--expected-sha256` with an independently saved
+input identity to verify the batch on export or the training set on import.
+To compare feedback settings, export the same batch to another file with
+`--target-bonus 20 --cost-per-attempt 3`.
+
+```python
+from optics_gym import Rollout, TrainingSet, Variant, run_batch
+
+task = Variant.create("green-focus", 0)
+batch = run_batch([Rollout(task, seed=0, attempt_limit=3)])
+data = TrainingSet(batch)
+restored = TrainingSet.from_json(data.to_json(), expected_sha256=data.identity)
+first, recovery, submission = restored.examples()
+assert len(recovery.history) == 2
+before, probe = recovery.history
+assert probe[1].beam_radius_mm > before[1].beam_radius_mm
+assert recovery.target.z_mm == before[0].lens_z_mm
+assert submission.episode_reward == -3
+```
+
+For supervised examples, feed only `history` to the policy. It contains
+ordered pairs of observations and raw evidence through the current decision.
+Keep the action target, episode reward and trajectory identity outside
+the input. The recovery above returns to the smaller spot but misses the
+optical target. Retaining failures makes budget trade-offs visible.
+
+`gym.training.v1` contains the complete source batch and three sections.
+
+| Section | Contents |
+| --- | --- |
+| `recordings` | Each training family's recording digest, native metadata, runtime and requirements identities and MIT notice. |
+| `measurements` | Only visited Projects, keyed by full Project hash, with local OS evidence, native Project hash and Engine input hash. |
+| `training` | The [training rule](decisions.md#measurements-and-feedback), weights and outcomes keyed by trajectory identity. |
+
+Export checks the split before writing and replays the scripted policy.
+It rejects the entire batch if any trajectory comes from an evaluation
+family or carries unverified client metadata. Re-import repeats these checks,
+rebuilds each section from the pinned local sources and compares the full
+canonical document. Changing weights affects only `training` and the outer
+hash. Keep the source checkout for verification. No Engine installation,
+provider, live session or official Arena report is required.
