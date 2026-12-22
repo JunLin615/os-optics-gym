@@ -26,7 +26,9 @@ uv run --no-project --python 3.12 --with-requirements tools/imaging-requirements
 ```
 
 Use the development PR template. Autonomous maintainers follow the
-[isolated review procedure](AGENTS.md). Outside contributors may submit a PR
+[isolated review procedure](AGENTS.md). Apply the
+[merge criteria](AGENTS.md#what-blocks-a-merge) to distinguish demonstrated
+defects from optional improvements. Outside contributors may submit a PR
 without their own review agent. The maintainer handling the merge is responsible
 for obtaining the review. New contributions use the [MIT License](LICENSE).
 Preserve applicable copyright and permission notices.
