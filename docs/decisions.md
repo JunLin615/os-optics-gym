@@ -92,3 +92,39 @@ An embedded checksum detects accidental changes. A coherent rewrite can
 produce a different valid episode, such as a rejected move to 121 mm in
 place of 120 mm. Retain the original identity independently and supply it
 as `--expected-sha256` or `expected_sha256` to detect that substitution.
+
+## Measurements and feedback
+
+Call `recorded(observation)` to inspect the local simulation at any step.
+An agent can compare beam radii before committing to a design. Save the
+evidence separately from a trajectory and reuse it across reward settings.
+
+```python
+from optics_gym import Episode, Evidence, Trajectory, recorded, training_feedback
+
+env = Episode()
+initial = recorded(env.observe())
+env.move_lens(105)
+env.submit()
+trace = Trajectory(env.history)
+raw = recorded(env.observe()).to_json()
+reading = Evidence.from_json(raw)
+reading.check_observation(env.observe())
+assert reading.beam_radius_mm < initial.beam_radius_mm
+assert training_feedback(trace, reading, target_bonus=20, cost_per_attempt=3).reward == 14
+assert reading.to_json() == raw
+```
+
+`gym.evidence.v1` binds a measurement to the full Project and the
+[recording](../fixtures/focus/README.md). The decoder accepts matching
+`local_os` data or an explicit `unavailable` record. An unknown design
+gets a null radius and assessment, without guessing from the lens position.
+An altered source file or a fabricated measurement fails validation.
+Official `arena_evidence` is always null. There is no official score.
+
+`training_feedback` replays the trajectory and checks the final design
+against the evidence. By default a submitted `MET` result earns 10 points
+and each attempt costs one. Missing measurements leave the reward unknown
+while preserving cost. Training weights are nonnegative integers. Feedback
+references the evidence and trajectory by identity. It cannot write back to
+either record or influence an official run.

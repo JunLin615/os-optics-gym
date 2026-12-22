@@ -19,6 +19,13 @@ The wheel SHA-256 is
 The local Engine reported radii of about 0.07568 mm at 100 mm and 0.01129 mm
 at 105 mm. These are simulations on this model. Neither is an Arena score.
 
+[Recorded readings](readings.json) cover all 16 rail positions. Each sample
+links the Gym Project identity to the native Project and Engine input hashes.
+The local `spot` target is met at 104, 105 and 106 mm. `UNMET` denotes a
+valid simulated radius above the target. The recording includes the build,
+numerical configuration and SHA-256 of the pinned requirements file.
+Gym verifies the recording's bytes before accepting a reading.
+
 To reproduce this optional development check from the repository root,
 use the [pinned inputs](../../tools/native-requirements.txt). First use
 may download wheels. The Gym episode and tests use only Python 3.12.
@@ -26,3 +33,7 @@ may download wheels. The Gym episode and tests use only Python 3.12.
 ```sh
 uv run --no-project --python 3.12 --with-requirements tools/native-requirements.txt python -m tools.verify_native
 ```
+
+The check requires identical metadata, input hashes and assessments, and
+allows an absolute difference of 1e-12 mm for the simulated radius. Append
+`--dump` to print the fresh simulation data instead of comparing it.

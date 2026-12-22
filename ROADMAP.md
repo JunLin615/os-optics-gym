@@ -28,9 +28,10 @@ the end of the stage.
    a complete episode and compare it with `python -m optics_gym --direct`.
    `tests/test_replay.py` checks every transition and covers missing,
    reordered and altered steps, including a fabricated Project digest.
-5. **Separate evidence from rewards.** Accept recorded observations through
-   a Gym-owned interface. Keep unavailable measurements explicit. Test that
-   changing a training reward or resource penalty cannot change judge evidence.
+5. **Separate evidence from rewards. Done.** [Inspect local OS readings](docs/decisions.md#measurements-and-feedback)
+   and vary the training weights. `tests/test_evidence.py` verifies the
+   pinned simulations, unavailable measurements and immutable evidence.
+   Arena evidence remains unavailable.
 
 Use deterministic local fixtures or explicitly pinned OS development inputs
 with source identities. Label synthetic observations as test data. Keep them
