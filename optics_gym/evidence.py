@@ -5,16 +5,19 @@ import hashlib
 import json
 import math
 
-from .project import FIXTURE
+from .project import FAMILIES, FOCUS, family_by_name
 from .records import Observation, Record, require, sha256, unique_fields
-
-READINGS = FIXTURE.with_name("readings.json")
-READINGS_SHA256 = "c9f1a19d69c934b1a3967faebafac8d07f53ff8a342eda8e435d02566191859b"
+from .variants import variant_for_task
 
 
-def _lookup(project_sha256):
-    data = READINGS.read_bytes()
-    require(hashlib.sha256(data).hexdigest() == READINGS_SHA256, "Local OS recording changed")
+def _family(observation):
+    variant = variant_for_task(observation.task)
+    return FOCUS if variant is None else family_by_name(variant.family)
+
+
+def _lookup(family, project_sha256):
+    data = family.readings.read_bytes()
+    require(hashlib.sha256(data).hexdigest() == family.recording_sha256, "Local OS recording changed")
     recording = json.loads(data, object_pairs_hook=unique_fields)
     for sample in recording["samples"]:
         if sample["project_sha256"] == project_sha256:
@@ -40,11 +43,12 @@ class Evidence(Record):
             require(self.recording_sha256 is None and self.beam_radius_mm is None
                     and self.assessment is None, "Unavailable measurements must be null")
             return
-        require(self.source == "local_os" and sha256(self.recording_sha256)
-                and self.recording_sha256 == READINGS_SHA256, "Unknown evidence source")
+        require(self.source == "local_os" and sha256(self.recording_sha256), "Unknown evidence source")
+        family = next((f for f in FAMILIES if f.recording_sha256 == self.recording_sha256), None)
+        require(family is not None, "Unknown recording")
         require(type(self.beam_radius_mm) is float and math.isfinite(self.beam_radius_mm)
                 and type(self.assessment) is str, "Expected a local OS measurement")
-        _, sample = _lookup(self.project_sha256)
+        _, sample = _lookup(family, self.project_sha256)
         require(sample is not None and sample["beam_radius_mm"] == self.beam_radius_mm
                 and sample["assessment"] == self.assessment, "Measurement disagrees with local OS recording")
 
@@ -52,7 +56,9 @@ class Evidence(Record):
         require(type(observation) is Observation and self.project_sha256 == observation.project_sha256,
                 "Evidence belongs to a different Project")
         if self.source == "local_os":
-            recording, sample = _lookup(self.project_sha256)
+            family = _family(observation)
+            require(self.recording_sha256 == family.recording_sha256, "Wrong recording for this family")
+            recording, sample = _lookup(family, self.project_sha256)
             require(observation.lens_z_mm == sample["lens_z_mm"]
                     and observation.screen_z_mm == recording["screen_z_mm"]
                     and observation.max_beam_radius_mm == recording["max_beam_radius_mm"],
@@ -63,9 +69,10 @@ def recorded(observation: Observation) -> Evidence:
     """Look up a native design by full content hash, without interpolation."""
     require(type(observation) is Observation, "Expected an observation")
     key = observation.project_sha256
-    _, sample = _lookup(key)
+    family = _family(observation)
+    _, sample = _lookup(family, key)
     if sample is None:
         return Evidence(key, "unavailable", None, None, None)
-    evidence = Evidence(key, "local_os", READINGS_SHA256, sample["beam_radius_mm"], sample["assessment"])
+    evidence = Evidence(key, "local_os", family.recording_sha256, sample["beam_radius_mm"], sample["assessment"])
     evidence.check_observation(observation)
     return evidence

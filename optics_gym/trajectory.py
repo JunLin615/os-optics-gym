@@ -5,6 +5,7 @@ import json
 
 from .episode import Episode
 from .records import Transition, canonical, digest, require, sha256, unique_fields
+from .variants import variant_for_task
 
 
 @dataclass(frozen=True)
@@ -58,6 +59,7 @@ class Trajectory:
         start = self.steps[0].before
         run = start.run
         env = Episode(
+            variant=variant_for_task(start.task),
             attempt_limit=start.remaining_attempts, seed=run.seed, agent_version=run.agent_version,
             model_version=run.model_version, kit_node=start.kit_node, reset_index=run.reset_index,
         )

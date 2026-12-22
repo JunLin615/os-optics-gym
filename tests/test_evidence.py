@@ -6,12 +6,11 @@ import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
-from unittest.mock import patch
+from unittest.mock import PropertyMock, patch
 
 from optics_gym import Episode, Evidence, Trajectory, recorded, training_feedback
 from optics_gym.__main__ import main
-from optics_gym.evidence import READINGS, READINGS_SHA256
-from optics_gym.project import FIXTURE_SHA256
+from optics_gym.project import FOCUS, Family
 
 
 def focus(*, recovery=False, attempts=4):
@@ -26,8 +25,8 @@ def focus(*, recovery=False, attempts=4):
 
 class EvidenceTests(unittest.TestCase):
     def test_all_detents_match_the_local_os_recording(self):
-        data = json.loads(READINGS.read_bytes())
-        self.assertEqual(data["fixture_sha256"], FIXTURE_SHA256)
+        data = json.loads(FOCUS.readings.read_bytes())
+        self.assertEqual(data["fixture_sha256"], FOCUS.fixture_sha256)
         pins = Path(__file__).resolve().parents[1] / "tools" / "native-requirements.txt"
         self.assertEqual(data["requirements_sha256"], sha256(pins.read_bytes()).hexdigest())
         self.assertEqual([s["lens_z_mm"] for s in data["samples"]], list(range(95, 111)))
@@ -37,7 +36,7 @@ class EvidenceTests(unittest.TestCase):
             observation = env.move_lens(position).observation
             evidence = recorded(observation)
             self.assertEqual(evidence.source, "local_os")
-            self.assertEqual(evidence.recording_sha256, READINGS_SHA256)
+            self.assertEqual(evidence.recording_sha256, FOCUS.recording_sha256)
             self.assertEqual(evidence.project_sha256, sample["project_sha256"])
             self.assertEqual(evidence.beam_radius_mm, sample["beam_radius_mm"])
             self.assertEqual(evidence.assessment, "MET" if 104 <= position <= 106 else "UNMET")
@@ -71,8 +70,8 @@ class EvidenceTests(unittest.TestCase):
                 Evidence.from_dict(initial.to_dict() | {key: value})
         with TemporaryDirectory() as directory:
             altered = Path(directory) / "readings.json"
-            altered.write_bytes(READINGS.read_bytes().replace(b"UNMET", b"MET"))
-            with patch("optics_gym.evidence.READINGS", altered):
+            altered.write_bytes(FOCUS.readings.read_bytes().replace(b"UNMET", b"MET"))
+            with patch.object(Family, "readings", new_callable=PropertyMock, return_value=altered):
                 with self.assertRaisesRegex(ValueError, "recording changed"):
                     recorded(observation)
 
@@ -84,7 +83,7 @@ class EvidenceTests(unittest.TestCase):
             trace.write_text(focus()[0].to_json(), encoding="utf-8")
             for options in ([], ["--replay", str(trace)]):
                 out, err = StringIO(), StringIO()
-                with (patch("optics_gym.evidence.READINGS", broken),
+                with (patch.object(Family, "readings", new_callable=PropertyMock, return_value=broken),
                       patch("sys.argv", ["optics_gym", *options]),
                       redirect_stderr(err), redirect_stdout(out),
                       self.assertRaises(SystemExit) as exit_status):

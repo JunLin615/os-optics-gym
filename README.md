@@ -46,6 +46,13 @@ to change the training weights while keeping the evidence intact.
 The episode needs no downloads, model or service. Submission ends a local
 episode. Official Arena integration is pending.
 
+## Try a different design
+
+Generate [task variants](docs/workloads.md) from the green training bench
+and a separate red two-lens evaluation layout. The same 105 mm move that
+meets the green target misses the red one. Both families have recorded
+local simulations, a fixed split and replayable ancestry.
+
 ## Start here
 
 - [Constitution](CONSTITUTION.md) defines the boundary between training and judging.

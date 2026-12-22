@@ -1,0 +1,142 @@
+{
+  "schema": "gym.local-os.v1",
+  "fixture_sha256": "45bec01d5b0a5c3fe35c8d763c47ac7a1701d5647ff7d211163995b328133f56",
+  "requirements_sha256": "2a37a6e42c537c71384a2af7cf7ff81802c9f8f0376d3f93921e2e7b2fce2c05",
+  "engine_build_id": "0.18.0+cd16114a0476ab78",
+  "engine_schema_version": "1.13.0",
+  "numerical_config_version": "1.7.0",
+  "target_id": "spot",
+  "observation_id": "screen",
+  "screen_z_mm": 163,
+  "max_beam_radius_mm": 0.017,
+  "samples": [
+    {
+      "lens_z_mm": 95,
+      "project_sha256": "6b9f94a9e85a1ee5f4764de774a1848d86c40ded0bb5323252dfcb464539c819",
+      "os_project_hash": "e4b4cf67d10fbbfca33e34486798f155d4983a290ced3fca8c4d2b3390362214",
+      "engine_input_hash": "eee01fd090b691a0c5c94747e509a48862e5925cf397f4a81b51bdfe20260686",
+      "beam_radius_mm": 0.0691499101152169,
+      "assessment": "UNMET"
+    },
+    {
+      "lens_z_mm": 96,
+      "project_sha256": "3d86d5c9531ce183dc22c30dc0d37c5846a98001023cbdd45aca179d02ad4aa1",
+      "os_project_hash": "35bd84d3eb2b1159ce4f3ee369e1ec810a9fe794e77dd2d566416864c27e3505",
+      "engine_input_hash": "af7333df5299923de6544a20d00a0658cc9235e47311639105f08fad4fdb17d4",
+      "beam_radius_mm": 0.05739304408082985,
+      "assessment": "UNMET"
+    },
+    {
+      "lens_z_mm": 97,
+      "project_sha256": "0890c5a905df1ed1e397e67df8515e92d70596d394ace73fc7cf4260a62bf583",
+      "os_project_hash": "64e4385b3071b94f8211dfae93fa7306ec219c6cabf35dfdc9e555866603d8d8",
+      "engine_input_hash": "27a95342a4775b515b360275c7941115ef895d76ed15b8eff9ae1d0f18ff0e28",
+      "beam_radius_mm": 0.045089827421314524,
+      "assessment": "UNMET"
+    },
+    {
+      "lens_z_mm": 98,
+      "project_sha256": "02206547e199b314dbf973dc38d8b2bb44cb7f9102874a7ce435b8721e3bc36b",
+      "os_project_hash": "990288728ba958b9e44da6aa8158018001c4046e92bdc0e0a504808ce4afc607",
+      "engine_input_hash": "841b2be3134c6348430127ecbe33f7073e351e8b472ee3289d1ee0bef5d8b8c9",
+      "beam_radius_mm": 0.032342579752331735,
+      "assessment": "UNMET"
+    },
+    {
+      "lens_z_mm": 99,
+      "project_sha256": "be6bad8827ccc638fd359c25e66ed96116e5f968264feac4015f1d33784e0804",
+      "os_project_hash": "6823c8913cf1a202d3e56070b2e3fab471d6879ef46a94dbff7cac0e7c6a8522",
+      "engine_input_hash": "20c29f4817e6be4b51201cefc3305ca637e0c14dac11c459f73ddb235fd04e8c",
+      "beam_radius_mm": 0.019547425877196076,
+      "assessment": "UNMET"
+    },
+    {
+      "lens_z_mm": 100,
+      "project_sha256": "6e9f3ca7d79e5f6a616673adab74dae2c3cb5e0e152343aa1f0642c29c59216f",
+      "os_project_hash": "0e0638e90cb74a251cc13d53ad4bd762340109349ad1f82abb4c1df1f8380b2a",
+      "engine_input_hash": "8920ec80c361ab98cef7ed1ca887a3b833b4a77deff024d00fc78bd3f4a8ab29",
+      "beam_radius_mm": 0.009639114856899183,
+      "assessment": "MET"
+    },
+    {
+      "lens_z_mm": 101,
+      "project_sha256": "f48ed4115b6e6f22e78db2eedf343f4c8bac78f296604cfc228af27ceedd2242",
+      "os_project_hash": "55d6ca152f84dcac600d7fb563aba0c745886dd71bd70aa7e9b9d9a970a17d1a",
+      "engine_input_hash": "0a0b0cca84ed3ac2930e4a68f73c34415d868a558cb3b4f58c3ca3d5e3658bd6",
+      "beam_radius_mm": 0.01524688711447516,
+      "assessment": "MET"
+    },
+    {
+      "lens_z_mm": 102,
+      "project_sha256": "06ca7f38ea16911efd54a89da4d17c08db6575242a62a7ccd4ef9b12d9df6de7",
+      "os_project_hash": "f70f17cc0033782f12248c0e36c7acc08725911baea3887ddfb9a52ef7847165",
+      "engine_input_hash": "0f9225569dc2f7c3e176eb2a79488d7cbeba44c6fc1a082488e99a6152090d07",
+      "beam_radius_mm": 0.02927646285178289,
+      "assessment": "UNMET"
+    },
+    {
+      "lens_z_mm": 103,
+      "project_sha256": "3e5ba579f5176e606ef35b4e7dc91855c1ff9d5f9baa62ef536960dd8faa19a2",
+      "os_project_hash": "55850df88d9812ab2aabc68f286c5ff253541b5ef4bcee82ba608d38e97a0aab",
+      "engine_input_hash": "9667535dc149074f230e8a0b01501fb28e6157ca0558c85f43a90b1c0754b5ff",
+      "beam_radius_mm": 0.045005991200084486,
+      "assessment": "UNMET"
+    },
+    {
+      "lens_z_mm": 104,
+      "project_sha256": "05fbd5045c6fc0beb71e72cf1a1af3ddc13bd94ccbb2808c0d4b563b398c2253",
+      "os_project_hash": "50c57294233a7e7bd309c3c062cb9c54bc1f16bde05cca999dcc96700c46f262",
+      "engine_input_hash": "c0af74dc35f92091ce4dd9c8af7d0852cf6f7f0ecd5d1f9470758b6c154ea6fb",
+      "beam_radius_mm": 0.061634392164681244,
+      "assessment": "UNMET"
+    },
+    {
+      "lens_z_mm": 105,
+      "project_sha256": "984c19aee26c071c7e26e8a67c56343ac92115b026bbf3d81b7a8d30e883264b",
+      "os_project_hash": "b4cf3067fde7066129ac31a46f75d034f1016d25c809897417f51cd7a45c747b",
+      "engine_input_hash": "b6beb7059b8c123b8883dad15785af8be922c3553c12ab0a62fcce1b128bb41d",
+      "beam_radius_mm": 0.07899548418398802,
+      "assessment": "UNMET"
+    },
+    {
+      "lens_z_mm": 106,
+      "project_sha256": "3bc7f51c3822b4e0518197ae9a2a6f9d88dae603a89e5f59f8d145f262ad7d45",
+      "os_project_hash": "ba0d567f24dd042e52aba46390f513037f5dd2c353de21482a93b0a967d34832",
+      "engine_input_hash": "21daff010d8f0e3fa2a634ea19eb669ad04a6dea3c76a0aa4c0d96789fc5f508",
+      "beam_radius_mm": 0.09703480433514342,
+      "assessment": "UNMET"
+    },
+    {
+      "lens_z_mm": 107,
+      "project_sha256": "8af6c4343e884d937d8b184d419fba2eaa3f3cd178c8ac4a15cf375c95e3df4f",
+      "os_project_hash": "f55bd86decbb5547504527d4ee961406575b8e9fc0143ca3c0806a5f3fb07994",
+      "engine_input_hash": "a571b2a2f82442e51afa55bfc2874d3830ff81863af5e64233aa6bd90f627fa6",
+      "beam_radius_mm": 0.11572942184193971,
+      "assessment": "UNMET"
+    },
+    {
+      "lens_z_mm": 108,
+      "project_sha256": "d31284d34940b444a2255d9ccb1d7716910d97d95dc13a177ab19ec8fdc52658",
+      "os_project_hash": "883b9a99dd94c4634c4c59998b58c0c9b9d7cada3ae50c498858193f000bb747",
+      "engine_input_hash": "83e6aeec521d3be586c15d7a88a00ee91c9b86ce1a51836e9360d36a1c517ba0",
+      "beam_radius_mm": 0.13506804154474356,
+      "assessment": "UNMET"
+    },
+    {
+      "lens_z_mm": 109,
+      "project_sha256": "cdf21d5da07d972c71c2c261e69263c280575ced3be4fc3617e2d77ea0ff5306",
+      "os_project_hash": "047868471efcf4494cbcc3d69584bf142b086c393f09546046030959ab56c56e",
+      "engine_input_hash": "66f880c8541cf939c5c1ad47cbc501deb21481fec5e1fc606893b82c280a839c",
+      "beam_radius_mm": 0.15504446668217114,
+      "assessment": "UNMET"
+    },
+    {
+      "lens_z_mm": 110,
+      "project_sha256": "34a1190aab77f24c1e55411aa29dabc1d4ee8bb269e370d6d3bd979c89e2e32e",
+      "os_project_hash": "845df3101be0d125da1cd8aa91425729b9bc6b4e61017cb13f9932e89c345a5b",
+      "engine_input_hash": "4d28574f9141ed3db99747e7872a7e6aa9f80728f562a6a80202bb00960e2a57",
+      "beam_radius_mm": 0.1756550193841029,
+      "assessment": "UNMET"
+    }
+  ]
+}

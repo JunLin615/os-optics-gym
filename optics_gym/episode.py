@@ -5,21 +5,21 @@ from dataclasses import replace
 import json
 from pathlib import Path
 
-from .project import lens_position, load_project
-from .records import Action, Observation, Run, Task, Transition, digest, integer
+from .project import lens_position
+from .records import Action, Observation, Run, Transition, digest, integer
+from .variants import Variant, starting_state
 
-MIN_Z_MM = 95
-MAX_Z_MM = 110
 TOOL_VERSION = "gym-rail@2"
 
 
 class Episode:
     def __init__(self, *, attempt_limit=4, seed=0, agent_version="scripted@1",
-                 model_version=None, kit_node=None, reset_index=0):
+                 model_version=None, kit_node=None, reset_index=0, variant: Variant | None = None):
         if not integer(attempt_limit, minimum=1):
             raise ValueError("Expected a positive integer attempt limit")
         self._limit = attempt_limit
         self._initial_node = kit_node
+        self._variant = variant
         self._start(Run(agent_version, model_version, TOOL_VERSION, seed, reset_index))
 
     def reset(self) -> Observation:
@@ -27,11 +27,9 @@ class Episode:
         return self._start(replace(previous, reset_index=previous.reset_index + 1))
 
     def _start(self, run: Run) -> Observation:
-        project = load_project()
-        project_id = digest(project)
-        task = Task("green-focus", project_id, MIN_Z_MM, MAX_Z_MM)
+        task, project = starting_state(self._variant)
         observation = Observation(
-            task, run, 0, self._limit, project_id, lens_position(project)[2],
+            task, run, 0, self._limit, task.initial_project_sha256, lens_position(project)[2],
             project["observations"][0]["pose"]["position_mm"][2],
             project["targets"][0]["maximum"], self._initial_node,
         )
