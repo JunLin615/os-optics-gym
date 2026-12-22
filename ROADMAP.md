@@ -102,9 +102,10 @@ provider. Obtain an independent stage audit. G1 has no Arena release dependency.
    to curvature, centre thickness, air gaps, glass, stop location and aspheres.
    The native tests verify the source and detector stay fixed, check physical
    intersections and demonstrate recovery after glass substitution.
-3. Insert and remove elements. Track stable element identities, reject
-   invalid geometry atomically and record failed attempts against the budget.
-   Distinguish an invalid edit from an unavailable physical measurement.
+3. **Change topology. Done.** [Replay a two-lens session](docs/prescriptions.md#replay-a-two-lens-session).
+   Insert and remove elements with stable identities. A failed edit costs
+   an attempt and leaves the Project unchanged. Missing measurements have
+   a separate outcome. CI reloads and remeasures the submitted Project.
 
 Exit evidence: replay a multi-element design session with a failed edit,
 recovery, material change and topology change. Reload the submitted Project

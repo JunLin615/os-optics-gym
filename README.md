@@ -23,7 +23,8 @@ uv run --no-project --python 3.12 --with-requirements tools/native-requirements.
 The image plane stays fixed. The local OS geometric RMS spot radius
 improves from 153.96 to 14.21 µm. Add `--output edited.json` to save
 a verified native Project. Try [changing glass and recovering focus](docs/prescriptions.md)
-without moving the detector.
+without moving the detector, or [replay a two-lens session](docs/prescriptions.md#replay-a-two-lens-session)
+with a failed edit and a submitted native Project.
 
 ## Run a focus episode
 
