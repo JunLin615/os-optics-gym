@@ -35,6 +35,8 @@ to see where a single-surface search fails. Use the [agent tools](docs/agent-too
 to try competing designs in a local Kit tree. [Optimize a radius and test
 its tolerance](docs/agent-tools.md#optimize-one-radius-and-test-the-margin)
 to see a candidate pass a small beam test and miss a full-aperture goal.
+[Replay a scripted agent](docs/agent-tools.md#replay-a-design-decision)
+that compares a scaled eyepiece against the search and submits its choice.
 
 ## Run a focus episode
 
