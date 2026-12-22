@@ -66,6 +66,12 @@ creates its own temporary Kit tree with single-worker studies. The
 parent alone publishes results. Use Python's `if __name__ == "__main__":`
 guard when starting a process pool in a script.
 
+Use the installed recipes unchanged. Spawned processes import the
+installed field profiles and layouts independently. A parent-only
+override of a module variable can put results for a different field
+in the cache. Such overrides are unsupported. Select a different
+field with the task seed.
+
 Serial execution, workers and replay use the same private 28-digit
 decimal context with round-half-to-even. This keeps prescription text
 and native identities independent of caller precision. The caller's
