@@ -43,7 +43,7 @@ class DecisionTests(unittest.TestCase):
         self.assertEqual(before.project_sha256, digest(env.project))
         self.assertEqual(before.task.unit, "mm")
         self.assertEqual(before.run.seed, 37)
-        self.assertEqual(before.run.tool_version, "gym-rail@1")
+        self.assertEqual(before.run.tool_version, "gym-rail@2")
         self.assertEqual(before.run.model_version, "local@1")
         self.assertEqual(before.run.agent_version, "bench@2")
         rejected = env.move_lens(120)
@@ -78,7 +78,7 @@ class DecisionTests(unittest.TestCase):
     def test_closed_records_and_nested_validation(self):
         step = Episode().move_lens(105)
         mutations = [
-            ("", "schema", "gym.transition.v2"),
+            ("", "schema", "gym.transition.v1"),
             ("", "accepted", 1),
             ("", "diagnostic", "outside_rail"),
             ("", "terminal_reason", "submission"),

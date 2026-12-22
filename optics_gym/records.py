@@ -112,10 +112,11 @@ class Run(Record):
 
 @dataclass(frozen=True)
 class Observation(Record):
-    schema = "gym.observation.v1"
+    schema = "gym.observation.v2"
     task: Task
     run: Run
     index: int
+    remaining_attempts: int
     project_sha256: str
     lens_z_mm: int
     screen_z_mm: int
@@ -125,6 +126,8 @@ class Observation(Record):
     def __post_init__(self):
         require(type(self.task) is Task and type(self.run) is Run, "Invalid context")
         require(integer(self.index, minimum=0), "Invalid decision index")
+        require(integer(self.remaining_attempts, minimum=0)
+                and integer(self.index + self.remaining_attempts, minimum=1), "Invalid attempt budget")
         require(sha256(self.project_sha256), "Invalid Project identity")
         if self.index == 0:
             require(self.project_sha256 == self.task.initial_project_sha256, "Wrong starting Project")
@@ -161,7 +164,7 @@ class Action(Record):
 
 @dataclass(frozen=True)
 class Transition(Record):
-    schema = "gym.transition.v1"
+    schema = "gym.transition.v2"
     before: Observation
     action: Action
     observation: Observation
@@ -176,18 +179,21 @@ class Transition(Record):
         self.action.check_parent(before)
         require(after.index == before.index + 1 and after.task == before.task and after.run == before.run,
                 "Discontinuous transition")
+        require(after.remaining_attempts == before.remaining_attempts - 1, "Incorrect attempt charge")
         require((before.screen_z_mm, before.max_beam_radius_mm)
                 == (after.screen_z_mm, after.max_beam_radius_mm), "Observation target changed")
         require(type(self.accepted) is bool, "Expected boolean acceptance")
         require(type(self.diagnostic) is str, "Expected a string diagnostic")
         require(self.terminal_reason is None or type(self.terminal_reason) is str, "Invalid terminal reason")
         if self.action.kind == "submit":
-            require(self.accepted and self.diagnostic == "submitted" and self.terminal_reason == "submission",
-                    "Invalid submission")
+            expected = ("submitted", "submission") if self.accepted else (
+                "project_write_failed", "unrecoverable_error"
+            )
+            require((self.diagnostic, self.terminal_reason) == expected, "Invalid submission")
         else:
             require(self.accepted == (before.task.min_z_mm <= self.action.z_mm <= before.task.max_z_mm),
                     "Outcome contradicts the rail limits")
-            require(self.terminal_reason is None and
+            require(self.terminal_reason == ("exhaustion" if after.remaining_attempts == 0 else None) and
                     self.diagnostic == ("lens_position_set" if self.accepted else "outside_rail"),
                     "Invalid edit outcome")
         if self.accepted and self.action.kind == "move_lens":
