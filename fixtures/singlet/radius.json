@@ -1,0 +1,79 @@
+{
+  "action": {
+    "op": "radius",
+    "element": "L1",
+    "surface": "S1",
+    "unit": "mm",
+    "value": 52
+  },
+  "before": {
+    "schema": "gym.imaging.v1",
+    "project_sha256": "08aa3ec9dda07b05a809f6febc3c9369ba7ddce08ae462176e5884c86ec4ac61",
+    "os_project_hash": "a295db79a3d60a9182c64348724297410f1801b1180fab1a5575ca87989546ae",
+    "engine_input_hash": "fef2f020c294a512d1ca5e51b416dbff9c0cbe7c7c89b5325664b5a16c79d7b9",
+    "engine_build": "0.18.0+cd16114a0476ab78",
+    "analysis_version": "1.2",
+    "requirements_sha256": "2a37a6e42c537c71384a2af7cf7ff81802c9f8f0376d3f93921e2e7b2fce2c05",
+    "observation": "image",
+    "request": {
+      "launch_grid": 40,
+      "launch_radius_beam_radii": 3.1,
+      "diffraction": false,
+      "convergence": true,
+      "reference": "CENTROID"
+    },
+    "complete": true,
+    "issues": [
+      "BULK_LOSS_NOT_ESTABLISHED"
+    ],
+    "spots": [
+      {
+        "source": "axis",
+        "wavelength_nm": 550.0,
+        "state": "KNOWN",
+        "pupil": "APERTURE",
+        "rays_arrived": [
+          1176,
+          4708
+        ],
+        "converged": true,
+        "rms_um": 153.958101
+      }
+    ]
+  },
+  "after": {
+    "schema": "gym.imaging.v1",
+    "project_sha256": "b70f7d54dd3dd1f228657dda733213db2154d7a2c217f151a5e5ac98fe1000fb",
+    "os_project_hash": "c89cbf468b4f70431ff921a79d1f7d90ee3819d13df5b878023e3e10bc438c50",
+    "engine_input_hash": "4e6027db807e5bfb72811b0931f22667fd597b46d10f11a97800734a4d892276",
+    "engine_build": "0.18.0+cd16114a0476ab78",
+    "analysis_version": "1.2",
+    "requirements_sha256": "2a37a6e42c537c71384a2af7cf7ff81802c9f8f0376d3f93921e2e7b2fce2c05",
+    "observation": "image",
+    "request": {
+      "launch_grid": 40,
+      "launch_radius_beam_radii": 3.1,
+      "diffraction": false,
+      "convergence": true,
+      "reference": "CENTROID"
+    },
+    "complete": true,
+    "issues": [
+      "BULK_LOSS_NOT_ESTABLISHED"
+    ],
+    "spots": [
+      {
+        "source": "axis",
+        "wavelength_nm": 550.0,
+        "state": "KNOWN",
+        "pupil": "APERTURE",
+        "rays_arrived": [
+          1176,
+          4708
+        ],
+        "converged": true,
+        "rms_um": 14.2118818
+      }
+    ]
+  }
+}

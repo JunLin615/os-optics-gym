@@ -18,6 +18,13 @@ to see the cases tested in memory. Each new executable feature
 must add its own behavior tests to CI. Keep test inputs redistributable,
 deterministic and small. Never commit credentials or local run directories.
 
+For imaging changes, also run the native behavior suite on the pinned
+development inputs. Use `--offline` after caching the wheels.
+
+```sh
+uv run --no-project --python 3.12 --with-requirements tools/native-requirements.txt python -m unittest discover -s tests/native -v
+```
+
 Use the development PR template. Autonomous maintainers follow the
 [isolated review procedure](AGENTS.md). Outside contributors may submit a PR
 without their own review agent. The maintainer handling the merge is responsible

@@ -95,9 +95,9 @@ provider. Obtain an independent stage audit. G1 has no Arena release dependency.
 
 ## G2. Edit real lens prescriptions
 
-1. Add a small native refracting lens with real glass and a fixed observation
-   plane. Change one surface radius in millimetres. Recompute an image metric
-   with the pinned Engine and retain the original and edited Projects.
+1. **Edit a real radius. Done.** [Replay the N-BK7 singlet](fixtures/singlet/README.md)
+   from 60 to 52 mm front radius. Both native Projects retrace on the fixed
+   image plane with the pinned Engine. CI verifies spot change and provenance.
 2. Support curvature, centre thickness, air gaps, glass substitution, stop
    placement and aspheric terms. Validate units, bounds and references.
    Preserve the task's source, detector and observables across edits.
