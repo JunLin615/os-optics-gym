@@ -162,9 +162,10 @@ Reject stale actions and attempts to change the task through an edit.
 2. **Reuse complete results. Done.** [Cache optical episodes](docs/simulation.md#reuse-a-complete-simulation)
    by native inputs, recipe, runtime and seeds. Cache hits preserve every
    decision and logical cost. Fresh replay bypasses the cache.
-3. Benchmark cold and warm execution with documented hardware, worker count,
-   throughput, latency distribution, peak memory and failure rate. Publish
-   measured bottlenecks and trade-offs. Keep CI workloads small.
+3. **Benchmark simulation. Done.** [Compare cold and warm runs](docs/simulation.md#measure-throughput-and-latency)
+   on the same four jobs. Reproduce the Linux measurements or inspect
+   the raw samples, throughput, latency, peak memory and failure rates.
+   CI checks accounting and a single cold and warm case.
 
 Exit evidence: compare serial, parallel, shuffled and interrupted runs.
 Match decisions and physical outputs within declared tolerances, excluding

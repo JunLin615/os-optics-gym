@@ -41,7 +41,9 @@ that compares a scaled eyepiece against the search and submits its choice.
 [Run four optical episodes](docs/simulation.md) in serial or with a small
 process pool. Interrupt a run, change the worker count and replay the
 recovered decisions. [Reuse earlier simulations](docs/simulation.md#reuse-a-complete-simulation)
-without changing the work charged to a policy.
+without changing the work charged to a policy. [Measure throughput and
+latency](docs/simulation.md#measure-throughput-and-latency) before
+choosing how many workers to use.
 
 ## Run a focus episode
 
