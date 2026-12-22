@@ -29,7 +29,8 @@ with a failed edit and a submitted native Project.
 [Search OS Lens and import a starting point](docs/lens-sources.md) with
 its publication, original prescription and MIT notice. Compare two
 25.4 mm eyepieces or [repair a missing element](docs/imaging-tasks.md)
-in a multi-field camera task.
+in a multi-field camera task. [Replay the baseline](docs/imaging-tasks.md#reproduce-task-difficulty)
+to see where a single-surface search fails.
 
 ## Run a focus episode
 

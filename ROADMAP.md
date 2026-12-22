@@ -122,9 +122,10 @@ tolerances. Demonstrate a measurable change in image quality after a valid edit.
 2. **Verify feasible tasks. Done.** Repair, refinement and redesign vary
    variables, constraints and allowed edits. Replay retained witnesses.
    Keep unresolved cases separate from verified tasks.
-3. Record difficulty evidence from a reproducible baseline. The generator
-   already varies field, wavelength and aperture, partitions sources and
-   families before generation and keeps witnesses outside the policy brief.
+3. **Measure difficulty. Done.** [Regenerate and replay the study](docs/imaging-tasks.md#reproduce-task-difficulty).
+   The generator varies field, wavelength and aperture, partitions sources
+   and families before generation and hides witnesses from the policy.
+   A curvature search met 8/12 default briefs and failed all four repairs.
 
 Exit evidence: regenerate the same task set from fixed inputs, re-evaluate
 witnesses and reject a leaked family and a broken witness. Demonstrate both
