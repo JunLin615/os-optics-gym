@@ -172,3 +172,63 @@ call and zero work. Return unused units once work is known.
 | --- | --- | --- |
 | optimize | evaluations + 3 | Kit trials including refused probes, Kit verification, candidate geometry check and aperture measurement. Solver cache hits cost zero. |
 | tolerance | 3 × samples + 2 | One Kit run per nominal and sample, one geometry check per sample, one aperture measurement per valid geometry plus nominal. |
+
+## Replay a design decision
+
+Compare a local Kit search and a prescription transferred from OS Lens.
+Run these commands from the repository root after caching the pinned
+development wheels. Choose new output paths. Keep the session with the
+native Project for provenance, MIT notices and attribution.
+
+```sh
+pinned_python() {
+  uv run --offline --no-project --python 3.12 --with-requirements tools/agent-requirements.txt python "$@"
+}
+pinned_python -m optics_gym.imaging.eyepiece --save decision.json
+pinned_python -m optics_gym.imaging.eyepiece --replay decision.json --project final.json
+pinned_python -m optics_gym.imaging.eyepiece --source huygens --seed 1
+```
+
+The policy receives only the call interface and tolerance seed.
+
+1. It inspects the bench, searches the training partition for 25–26 mm
+   eyepieces and imports both references. It measures b0. A direct trial
+   of the shorter focal length design's unscaled −10.505305 mm rear
+   radius on b1 fails the 15 mm magnitude limit. The call costs one
+   work unit and leaves the parent available for recovery.
+2. It searches L1 S2 on b1 with Kit. On a separate b2 from b0 it identifies
+   the reference with the same curved face on L2. It scales the reference
+   L1 rear radius by the ratio of current to reference L2 radii.
+   This heuristic relies on these two bench adaptations sharing one
+   radius scale across elements. It uses no hidden feasibility witness.
+3. It tests both alternatives at the same three offsets. It prefers a
+   nominal design meeting the brief, then more passing perturbations,
+   then a smaller worst-field nominal RMS. Missing nominal radii rank last
+   on that tie-break. The original b0 is a fallback with zero tested
+   successes. Exact ties favor b1, b2, then b0. Submission retraces the
+   selected Project for one additional work unit.
+
+| Brief | Kit b1 worst RMS | Scaled b2 worst RMS | Of three draws, b1 vs b2 | Choice |
+| --- | --- | --- | --- | --- |
+| Ramsden seed 0 | 10.033 µm | 4.725 µm | 2 vs 3 | b2 at −35.014006 mm |
+| Huygens seed 1 | 11.529 µm | 11.799 µm | 3 vs 3 | b1 at about −35.72553 mm |
+
+Use task seeds 0, 1 and 2 for green, blue and red conditions.
+`--sampling-seed` defaults to 24. Both runs above have a limit of 17
+calls and 41 work units, including a possible final switch. These are
+training examples. The script has access to the original training
+sources, so its results do not measure transfer to new optical families.
+
+The general Python function `optics_gym.imaging.transcript.replay(saved,
+spec, **options)` takes a caller-selected task and the same trusted
+configuration as `Agent`. It dispatches the recorded calls without a
+policy, regenerates the Kit tree and remeasures the designs. It checks
+the order, costs, validity, branch links, terminal reason, submitted
+Project and complete evidence. Aperture RMS radii allow 0.00001 µm
+absolute drift. Kit study identities and readings are exact on this
+pinned runtime. A transient storage failure need not reproduce.
+
+The example CLI also verifies that the script would choose those
+commands given the regenerated responses. Pass the original session
+digest to `--expected-sha256` to distinguish a specific record from
+another internally consistent run. Keep the digest separately.

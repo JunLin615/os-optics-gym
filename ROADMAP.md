@@ -142,8 +142,10 @@ a multi-field imaging task and a structural repair task.
 2. **Test performance and robustness. Done.** [Bounded Kit optimization and seeded tolerance analysis](docs/agent-tools.md#optimize-one-radius-and-test-the-margin)
    record studies, failed probes and costs. Recheck the full aperture before
    comparing design goals. The Ramsden example shows why this matters.
-3. Run a scripted agent through retrieval, competing branches, a failed call,
-   recovery and a final choice. Reuse this interface for later policies.
+3. **Run a scripted agent. Done.** [Replay the eyepiece decision](docs/agent-tools.md#replay-a-design-decision).
+   Retrieve two training designs, recover from a rejected radius, compare
+   two branches with paired perturbations and retrace the submitted Project.
+   The general transcript replay needs no policy.
 
 Exit evidence: replay the session without a model, verify branch isolation
 and budget accounting, and independently remeasure the submitted design.
