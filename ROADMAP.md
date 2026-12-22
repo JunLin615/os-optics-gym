@@ -1,7 +1,7 @@
 # Gym roadmap
 
-**Active stage G4.** G0 through [G3](docs/reviews/g3.md) passed independent
-audits. Run a tool-using optical agent. Continue through G6 without waiting
+**Active stage G5.** G0 through [G4](docs/reviews/g4.md) passed independent
+audits. Scale simulation and replay. Continue through G6 without waiting
 for an Arena release. Only G7 needs official Arena evidence.
 
 | Stage | Deliverable | Acceptance evidence |
@@ -134,6 +134,8 @@ witnesses and reject a leaked family and a broken witness. Demonstrate both
 a multi-field imaging task and a structural repair task.
 
 ## G4. Run a tool-using optical agent
+
+[Independent checkpoint audit passed](docs/reviews/g4.md).
 
 1. **Expose design tools. Done.** The [Python and JSON interface](docs/agent-tools.md)
    supports inspection, retrieval, edits, measurement, branching,
