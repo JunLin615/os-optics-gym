@@ -22,7 +22,7 @@ For imaging changes, also run the native behavior suite on the pinned
 development inputs. Use `--offline` after caching the wheels.
 
 ```sh
-uv run --no-project --python 3.12 --with-requirements tools/imaging-requirements.txt python -m unittest discover -s tests/native -v
+uv run --no-project --python 3.12 --with-requirements tools/agent-requirements.txt python -m unittest discover -s tests/native -v
 ```
 
 Use the development PR template. Autonomous maintainers follow the

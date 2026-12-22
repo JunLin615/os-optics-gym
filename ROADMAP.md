@@ -135,10 +135,10 @@ a multi-field imaging task and a structural repair task.
 
 ## G4. Run a tool-using optical agent
 
-1. Expose a versioned Python and JSON interface for inspection, retrieval,
-   edits, measurement, branching, comparison, rollback and submission.
-   Give agents machine-readable errors and only information available at
-   decision time. Preserve parent links and Kit node IDs where available.
+1. **Expose design tools. Done.** The [Python and JSON interface](docs/agent-tools.md)
+   supports inspection, retrieval, edits, measurement, branching,
+   comparison, rollback and submission. It records Kit nodes and parents,
+   restricts decision-time data and returns machine-readable errors.
 2. Invoke bounded Kit optimization and seeded tolerance analysis. Account
    for work inside tool calls, including failures. Record settings, inputs,
    compensators and results so a policy can compare performance and robustness.

@@ -1,0 +1,8 @@
+# Kit 0.9.0 on the pinned Lens and Engine stack, Python 3.12 on Linux x86-64.
+-r imaging-requirements.txt
+os-optics-kit @ https://files.pythonhosted.org/packages/97/9c/9c12c449f020a365e9772f793cd402b38d9a93c9bd263e0ce8bc69c09959/os_optics_kit-0.9.0-py3-none-any.whl#sha256=cc3c21d4ad43efbf9c79b1f9e05653025960d1fcabe2d89c2d0545a444822ee0
+cadquery-ocp-novtk==8.0.1.1.0
+cadquery-ocp-proxy==8.0.1.1.0
+ezdxf==1.4.3
+fonttools==4.61.1
+pyparsing==3.2.5

@@ -31,7 +31,8 @@ with a failed edit and a submitted native Project.
 its publication, original prescription and MIT notice. Compare two
 25.4 mm eyepieces or [repair a missing element](docs/imaging-tasks.md)
 in a multi-field camera task. [Replay the baseline](docs/imaging-tasks.md#reproduce-task-difficulty)
-to see where a single-surface search fails.
+to see where a single-surface search fails. Use the [agent tools](docs/agent-tools.md)
+to try competing designs in a local Kit tree.
 
 ## Run a focus episode
 
