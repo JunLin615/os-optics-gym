@@ -6,6 +6,8 @@ with Python 3.12 and Git. The initial checks need no network or credentials.
 
 ```sh
 python tools/check.py
+python -m unittest discover -s tests -v
+python -m optics_gym
 git diff --check
 ```
 

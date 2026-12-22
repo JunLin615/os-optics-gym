@@ -5,9 +5,22 @@ A training environment under development for optical design agents in the
 on native Projects and learn from the same engineering measurements used by
 [OS Optics Arena](https://github.com/JunLin615/os-optics-arena).
 
-**Active development.** Gym builds its offline environment and replay tools
-in parallel with Arena. Start with the first unfinished work item in the
-[roadmap](ROADMAP.md). The official Arena integration is still pending.
+## Run a focus episode
+
+From the repository root with Python 3.12, run the following offline.
+
+```sh
+python -m optics_gym
+```
+
+A 532 nm laser illuminates a movable lens. The [native Project](fixtures/focus/README.md)
+sets a maximum beam radius of 0.020 mm at a fixed screen. Watch the example
+reject an out-of-range move to 120 mm, keep the lens at 100 mm, move it to
+105 mm and submit. Add `--project submitted.json` to save a new native
+Project. Keep the [MIT notice](fixtures/focus/LICENSE) with derived designs.
+
+The episode needs no downloads, model or service. Submission ends a local
+episode. Official Arena integration is pending.
 
 ## Start here
 
@@ -19,10 +32,11 @@ in parallel with Arena. Start with the first unfinished work item in the
 - [Agent instructions](AGENTS.md) describe continuous implementation and review.
 - [Contributing](CONTRIBUTING.md) explains how to propose a change.
 
-Run the offline foundation check with Python 3.12.
+Run the offline checks with Python 3.12.
 
 ```sh
 python tools/check.py
+python -m unittest discover -s tests -v
 ```
 
 [MIT License](LICENSE)

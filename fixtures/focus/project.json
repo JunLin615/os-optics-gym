@@ -1,0 +1,59 @@
+{
+  "schema": "opensci.project",
+  "project_schema_version": "2.0",
+  "design_intent": "OPTICAL_SYSTEM",
+  "components": [
+    {
+      "instance_id": "laser",
+      "optical_role": "source",
+      "custom_part": {"custom_part_key": "gym-laser", "description": "Single-mode green laser"},
+      "nominal_pose": {"position_mm": [0, 0, 0], "quaternion_wxyz": [1, 0, 0, 0]},
+      "source_model": {
+        "model_kind": "GAUSSIAN_BEAM",
+        "wavelength_nm": 532,
+        "power_w": 0.001,
+        "waist_radius_mm": 0.75,
+        "waist_position_mm": 0,
+        "m2": 1,
+        "polarization": {"kind": "LINEAR", "angle_deg": 0}
+      }
+    },
+    {
+      "instance_id": "lens",
+      "optical_role": "lens",
+      "custom_part": {"custom_part_key": "gym-positive", "description": "Movable focusing lens"},
+      "optical_model_id": "focus-50",
+      "nominal_pose": {"position_mm": [0, 0, 100], "quaternion_wxyz": [1, 0, 0, 0]}
+    }
+  ],
+  "optical_models": [
+    {
+      "model_id": "focus-50",
+      "model": {
+        "model_kind": "IDEAL_THIN_LENS",
+        "model_version": "1",
+        "focal_length_mm": "50",
+        "clear_radius_mm": "5",
+        "edge_radius_mm": "6",
+        "valid_band_nm": {"min_nm": "532", "max_nm": "532", "status": "DECLARED"},
+        "status": "DECLARED"
+      }
+    }
+  ],
+  "observations": [
+    {
+      "observation_id": "screen",
+      "pose": {"position_mm": [0, 0, 155], "quaternion_wxyz": [1, 0, 0, 0]},
+      "aperture": {"shape": "circle", "radius_mm": 2}
+    }
+  ],
+  "targets": [
+    {
+      "target_id": "spot",
+      "metric": "beam_radius_mm",
+      "observation_id": "screen",
+      "maximum": 0.020,
+      "unit": "mm"
+    }
+  ]
+}
