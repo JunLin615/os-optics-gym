@@ -45,6 +45,10 @@ without changing the work charged to a policy. [Measure throughput and
 latency](docs/simulation.md#measure-throughput-and-latency) before
 choosing how many workers to use.
 
+[Step a real lens with Gymnasium](docs/rl.md) or run a pair of training
+tasks in Stable-Baselines3. Compare a charged refusal, a successful edit
+and the remeasured submission on the same detector.
+
 ## Run a focus episode
 
 From the repository root with Python 3.12, run the following offline.
