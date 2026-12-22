@@ -19,6 +19,11 @@ reject an out-of-range move to 120 mm, keep the lens at 100 mm, move it to
 105 mm and submit. Add `--project submitted.json` to save a new native
 Project. Keep the [MIT notice](fixtures/focus/LICENSE) with derived designs.
 
+Compare `python -m optics_gym --attempts 2` with `--attempts 3`. Both reach
+105 mm. The first exhausts its budget before submission. The second uses
+the last attempt to submit. A failed file export ends the episode with
+`unrecoverable_error` and a nonzero command exit.
+
 The episode needs no downloads, model or service. Submission ends a local
 episode. Official Arena integration is pending.
 

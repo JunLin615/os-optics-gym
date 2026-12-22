@@ -24,9 +24,9 @@ also be nonnegative. Booleans do not count as integers.
 | --- | --- |
 | `gym.task.v1` | Task name, starting Project identity, inclusive rail limits and millimetre unit. |
 | `gym.run.v1` | Agent and tool versions, optional model version, nonnegative 63-bit seed and reset index. |
-| `gym.observation.v1` | Task, run, decision index, Project identity, lens and screen coordinates, beam radius limit and optional Kit node. The radius limit is a target. |
+| `gym.observation.v2` | Task, run, decision index, remaining attempts, Project identity, lens and screen coordinates, beam radius limit and optional Kit node. The radius limit is a target. |
 | `gym.action.v1` | Exact expected observation identity, either `move_lens` with absolute integer `z_mm` or `submit`, and an optional external Kit node for a successful edit. |
-| `gym.transition.v1` | Before and resulting observations, action, acceptance, diagnostic and optional terminal reason. |
+| `gym.transition.v2` | Before and resulting observations, action, acceptance, diagnostic and optional terminal reason. |
 
 Gym hashes the ASCII bytes of compact, key-sorted JSON using SHA-256, escaping
 non-ASCII characters and disallowing non-finite numbers. The Project identity
@@ -40,3 +40,24 @@ keeps its parent node. A successful edit without a supplied child leaves
 the new node unknown. No Kit session, model call or account is needed.
 Use public identifiers only. Keep credentials and private sessions out of
 records. These local records do not establish official evaluation identity.
+
+## Attempts and termination
+
+`Episode(attempt_limit=4)` gives four attempts by default. Choose a positive
+integer. The observation index counts attempts used. It always adds up
+with `remaining_attempts` to the original limit. Each well-formed current
+action costs one, including a rejected or no-op edit. Invalid requests
+and stale actions cannot change the budget or Project.
+
+- A final edit at zero remaining attempts ends in `exhaustion`. It still
+  applies if valid.
+- `submit()` ends in `submission` even on the last attempt. With
+  `project_path` it must first save a new file. An OS write failure ends
+  in `unrecoverable_error`, preserving the design and recording a stable
+  diagnostic without paths. A failed write may leave a partial new file.
+- Terminal episodes refuse further actions. Reset reloads the original
+  Project and budget and increments the run's reset index.
+
+Observation and transition v2 require the budget. The decoder rejects
+pre-budget v1 records because their limits are unknown. The tool identifier
+is now `gym-rail@2`.

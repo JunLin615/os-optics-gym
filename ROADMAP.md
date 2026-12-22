@@ -20,10 +20,10 @@ the end of the stage.
    preserve Project identities, units, diagnostics, versions, seeds and
    optional Kit links. `tests/test_records.py` exercises real round trips and
    rejects malformed and stale decisions, including retries after reset.
-3. **Account for resources.** Charge attempts including failures, enforce
-   budgets and distinguish submission, exhaustion and unrecoverable errors.
-   Test exact limits, repeated reset, isolation between episodes and attempts
-   to act after termination.
+3. **Account for resources. Done.** Compare `python -m optics_gym --attempts 2`
+   and `--attempts 3`. Every attempt costs one, including failure. See the
+   [budget rules](docs/decisions.md#attempts-and-termination) and
+   `tests/test_budget.py` for export errors, exact limits, isolation and reset.
 4. **Replay trajectories.** Persist ordered transitions and verify each state,
    outcome and remaining budget offline. Detect missing, reordered or altered
    steps. Compare a direct edit with a failed attempt and recovery that reaches
