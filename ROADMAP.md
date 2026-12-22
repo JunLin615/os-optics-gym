@@ -1,8 +1,8 @@
 # Gym roadmap
 
-**Active stage G5.** G0 through [G4](docs/reviews/g4.md) passed independent
-audits. Scale simulation and replay. Continue through G6 without waiting
-for an Arena release. Only G7 needs official Arena evidence.
+**Active stage G6.** G0 through [G5](docs/reviews/g5.md) passed independent
+audits. Run a bounded CPU policy update and compare held-out designs.
+Only G7 needs official Arena evidence.
 
 | Stage | Deliverable | Acceptance evidence |
 | --- | --- | --- |
@@ -154,6 +154,8 @@ and budget accounting, and independently remeasure the submitted design.
 Reject stale actions and attempts to change the task through an edit.
 
 ## G5. Scale simulation and replay
+
+[Independent checkpoint audit passed](docs/reviews/g5.md).
 
 1. **Run a bounded workload. Done.** [Run and replay the fixed mix](docs/simulation.md)
    serially or in up to four spawned processes. Keep job seeds fixed when

@@ -5,9 +5,9 @@ A training environment under development for optical design agents in the
 on native Projects and learn from the same engineering measurements used by
 [OS Optics Arena](https://github.com/JunLin615/os-optics-arena).
 
-Offline episodes, prescription editing, generated tasks and multi-step
-agent tools have passed [independent audits](docs/reviews/g4.md).
-Development now moves to parallel simulation and RL adapters.
+Offline episodes, prescription editing, generated tasks, multi-step
+agent tools and parallel simulation have passed [independent audits](docs/reviews/g5.md).
+Development now moves to local reinforcement learning.
 See the [roadmap](ROADMAP.md).
 Only official score adoption at G7 requires an Arena release.
 
