@@ -261,10 +261,12 @@ how a training run advances or repeats a level without reading test results.
    through the public interface. Replay the rejected call, recovery,
    measured choice, costs and submitted Project. Check each request
    separately against its observed history.
-3. Export versioned training conversations and a documented Qwen-compatible
-   example for a specific, pinned chat template. Keep model adapters optional.
-   Exclude hidden solutions, future results, private reasoning and evaluation
-   families from training. Retain failed attempts for analysis.
+3. **Training export and template. Done.** [Verify training turns
+   and parse a Qwen call](docs/training-conversations.md). Each target
+   has only its public history. Keep rejected attempts in the dialogue
+   for analysis and recovery. Accept only regenerated training runs.
+
+Next, independently audit G9 conversations and the exit tests below.
 
 Exit evidence: replay the conversation without a model and independently
 retrace the submitted Project. Check template rendering and parsing with
