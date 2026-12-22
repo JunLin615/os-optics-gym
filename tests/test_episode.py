@@ -24,7 +24,9 @@ class EpisodeTests(unittest.TestCase):
         rejected = episode.move_lens(120)
         self.assertFalse(rejected.accepted)
         self.assertEqual(rejected.diagnostic, "outside_rail")
-        self.assertEqual(rejected.observation, initial)
+        self.assertEqual(rejected.before, initial)
+        self.assertEqual(rejected.observation.project_sha256, initial.project_sha256)
+        self.assertEqual(rejected.observation.index, 1)
         self.assertEqual(episode.project, expected)
 
         accepted = episode.move_lens(105)
@@ -39,7 +41,9 @@ class EpisodeTests(unittest.TestCase):
             episode.move_lens(100)
         with self.assertRaises(RuntimeError):
             episode.submit()
-        self.assertEqual(episode.reset(), initial)
+        reset = episode.reset()
+        self.assertEqual(reset.project_sha256, initial.project_sha256)
+        self.assertEqual(reset.run.reset_index, initial.run.reset_index + 1)
 
     def test_bounds_and_detached_snapshots(self):
         for z, accepted in [(94, False), (95, True), (110, True), (111, False)]:
