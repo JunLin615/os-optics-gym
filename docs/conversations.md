@@ -91,3 +91,62 @@ applies to RMS. Bind a specific record with a trusted `expected_sha256`
 of its canonical JSON. These IDs check consistency and decision order.
 The harness assumes cooperating in-process clients. Keep session metadata,
 private authoring records and future replies away from the policy.
+
+## Search from the public brief
+
+Use the same JSON interface as the four-call example. This client has
+no access to the lesson generator during decision making. Save a new
+private dialogue and reissue its commands offline.
+
+```sh
+mkdir -p runs
+run_scripted_client() {
+    uv run --offline --no-project --python 3.12 --with-requirements tools/agent-requirements.txt python -m optics_gym.dialogue "$@"
+}
+run_scripted_client --save runs/relay-dialogue.json
+run_scripted_client --replay runs/relay-dialogue.json
+run_scripted_client --source objective --level coupled
+```
+
+The [controller](../optics_gym/dialogue/scripted.py) keeps the original
+on b0 and enters b1. A deliberate zero **radius** attempt costs one
+work unit and changes nothing. A flat face would require zero
+**curvature**. The recovery instead probes 90% and 110% of the
+original signed curvature. The second setting is absolute, so the
+two factors do not compound. Fit a quadratic to the three squared
+worst-field radii with the same bounds as the G3 search.
+
+If a fit is available, fork b2 from the probes, roll it back to the
+root, and measure the fitted curvature there. Use the measured branch
+comparisons and retained probes to prefer complete satisfaction, then
+the smallest valid worst-field RMS. A selected earlier probe can be
+restored on b1. Submit the selected Project for a fresh measurement.
+
+| Relay choice | Branch | Worst RMS (µm) | Meets brief |
+| --- | --- | --- | --- |
+| Starting lens | b0 | 59.41536 | No |
+| 90% front curvature | b1 | 113.92139 | No |
+| 110% front curvature | b1 | 5.28534 | Yes |
+| Fitted +0.0112511 mm⁻¹ | b2 | 3.04651 | Yes |
+
+The relay uses 14 of 16 calls and all nine work units. The same script
+on the coupled objective gives 1.74719 µm but keeps a 7 mm spacer,
+outside the allowed 4.75–5.25 mm range. The script cannot insert a
+missing element. Both failures remain available for analysis.
+
+### Connect another client
+
+Pass a controller to `dialogue.client.run` with your policy identifier
+and limits. The controller gets a `Client` with `view()` and
+`call(name, **arguments)`. A transport can construct the same client
+from a public view callback and a function exchanging one request for
+one reply. Every call ID and name must match. The callbacks are for
+cooperating clients. Only the harness owns the private record.
+
+The CLI replays recorded commands without invoking the policy, then
+checks the declared deterministic client separately. It presents each
+previous prefix to the client and compares the predicted next request
+with the one saved. A physically valid trajectory can fail that second
+check. A fresh independent trace checks the selected Project, Kit node,
+field readings and full design decision. These replay and diagnostic
+operations are outside the original policy budget.
