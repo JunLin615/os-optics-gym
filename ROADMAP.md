@@ -257,9 +257,10 @@ how a training run advances or repeats a level without reading test results.
 1. **Model-neutral tools. Done.** [Replay an optical conversation](docs/conversations.md).
    It exposes the brief, units, allowed calls and remaining budget.
    All G4 tools operate on native lessons with the full G8 goals.
-2. Run a local scripted client through the same interface as an external
-   policy. Include a rejected call, recovery and a branch comparison.
-   Preserve call IDs, tool output, native Project and Kit ancestry and costs.
+2. **Scripted client. Done.** [Compare three Kit branches](docs/conversations.md#search-from-the-public-brief)
+   through the public interface. Replay the rejected call, recovery,
+   measured choice, costs and submitted Project. Check each request
+   separately against its observed history.
 3. Export versioned training conversations and a documented Qwen-compatible
    example for a specific, pinned chat template. Keep model adapters optional.
    Exclude hidden solutions, future results, private reasoning and evaluation

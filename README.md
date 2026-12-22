@@ -68,6 +68,9 @@ seven optically sharp designs leave it on the coupled level.
 [Recover from a rejected tool call](docs/conversations.md) and
 let Kit fit a permitted radius. Replay the conversation and trace
 the submitted Project without a model.
+[Run a scripted client](docs/conversations.md#search-from-the-public-brief)
+to compare three branches and check every decision against the
+observations available when it was made.
 
 ## Run a focus episode
 
