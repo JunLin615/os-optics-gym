@@ -82,3 +82,51 @@ guard when starting a process pool in a script.
 - Use trusted local storage. Digests detect accidental changes and provide
   no authentication. `--replay` checks a completed run against fresh
   optical calculations. It cannot fill a missing episode.
+
+## Reuse a complete simulation
+
+Use a separate trusted cache directory for repeated workloads. Each
+output still gets its own plan and checkpoints. Use a fresh temporary
+directory to reproduce a cold run and a warm run.
+
+```sh
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+pinned_python() {
+  uv run --offline --no-project --python 3.12 --with-requirements tools/agent-requirements.txt python "$@"
+}
+OUT=$(mktemp -d)
+simulations() {
+  pinned_python -m optics_gym.simulation "$@"
+}
+simulations "$OUT/first" --cache "$OUT/cache"
+simulations "$OUT/second" --workers 2 --reverse --cache "$OUT/cache"
+diff -qr "$OUT/first" "$OUT/second"
+simulations "$OUT/second" --replay
+simulations "$OUT/changed" --workers 2 --seed 1 --cache "$OUT/cache"
+```
+
+The first run executes four jobs. The second reads four complete
+results and writes identical files. Fresh replay bypasses the cache.
+The seed change runs all four jobs again. A different scheduling order
+or worker count does not change a job's identity.
+
+In Python, pass `cache=path` to `simulate`. The optional callback
+`on_event(job, event)` receives `checkpoint` for a verified completion
+from the same output. For a pending job, it receives `admitted`, then
+`executed` or `cache` after publication. Timing and cache status stay
+outside the deterministic result. Cache hits count toward `stop_after`.
+A hit saves computation and retains the same logical work, failures,
+policy decisions, measurements and terminal reason.
+
+Reuse requires the same job including seeds, local optical code and
+fixture hashes, Lens index, requirement files, field profiles, source
+layouts, Python and platform, and installed wheel payload identities.
+The latter use distribution metadata from the pinned wheels. Keep the
+installation fixed and use trusted storage. Cached JSON is checked for
+corruption and wrong keys. A damaged entry stops the run. Resume without
+`--cache` for a fresh computation of the missing jobs.
+
+A single local writer locks the cache for the run. Only completed
+episodes are stored, including physically unsuccessful designs. The
+cache has no automatic eviction. It can contain private held-out
+records and witnesses, just like the original simulation directories.

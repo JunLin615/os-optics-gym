@@ -73,6 +73,7 @@ def store(path, key, result):
 def load(path, key):
     entry = read(path)
     require(type(entry) is dict and entry.keys() == {"key", "result", "sha256"}
-            and entry["key"] == key and entry["sha256"] == digest({"key": key, "result": entry["result"]}),
+            and entry["key"] == key and type(entry["result"]) is dict
+            and entry["sha256"] == digest({"key": key, "result": entry["result"]}),
             "Corrupt or misplaced episode")
     return entry["result"]

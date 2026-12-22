@@ -1,6 +1,7 @@
 """Run and replay a bounded, private mix of G3 baselines and G4 tool sessions."""
 
 import argparse
+from collections import Counter
 from concurrent.futures import FIRST_COMPLETED, ProcessPoolExecutor, wait
 from dataclasses import asdict, dataclass
 import multiprocessing
@@ -9,6 +10,7 @@ from pathlib import Path
 
 from . import checkpoint
 from .records import canonical, digest, integer, require
+from .result_cache import open_cache
 
 
 @dataclass(frozen=True)
@@ -61,14 +63,9 @@ def _initialize():
         os.environ[name] = "1"
 
 
-def _dispatch(jobs, workers, cancel, publish):
-    def stopped():
-        return cancel is not None and cancel.is_set()
-
+def _dispatch(jobs, workers, publish):
     if workers == 1:
         for job in jobs:
-            if stopped():
-                break
             publish(job, _execute(job))
         return
 
@@ -77,7 +74,7 @@ def _dispatch(jobs, workers, cancel, publish):
     with ProcessPoolExecutor(max_workers=workers, mp_context=multiprocessing.get_context("spawn"),
                              initializer=_initialize) as pool:
         while True:
-            while len(pending) < workers and not stopped():
+            while len(pending) < workers:
                 job = next(queue, None)
                 if job is None:
                     break
@@ -98,12 +95,18 @@ def _plan(jobs):
             "license": (checkpoint.ROOT / "LICENSE").read_text(encoding="utf-8")}
 
 
-def simulate(jobs, directory, *, workers=1, resume=False, stop_after=None, cancel=None):
+def simulate(jobs, directory, *, workers=1, resume=False, stop_after=None, cancel=None,
+             cache=None, on_event=None):
     """Publish one checkpoint per episode, draining work in flight on cooperative cancellation."""
     require(integer(workers, minimum=1) and workers <= 4, "Choose 1 to 4 workers")
     require(stop_after is None or integer(stop_after, minimum=0), "Invalid stop count")
     plan = _plan(jobs)
     results = {}
+
+    def notify(job, event):
+        if on_event is not None:
+            on_event(job, event)
+
     with checkpoint.workspace(directory, create=not resume) as root:
         manifest = root / "plan.json"
         if resume:
@@ -117,17 +120,36 @@ def simulate(jobs, directory, *, workers=1, resume=False, stop_after=None, cance
         def identity(job):
             return digest({"job": job.key, "inputs": plan["inputs"]})
 
-        def publish(job, result):
+        def finish(job, result, origin):
             checkpoint.store(path(job), identity(job), result)
             results[job.key] = result
+            notify(job, origin)
 
         expected = {manifest} | {path(job) for job in jobs}
         require(set(root.glob("*.json")) <= expected, "Unexpected checkpoint")
         for job in jobs:
             if path(job).exists():
                 results[job.key] = checkpoint.load(path(job), identity(job))
+                notify(job, "checkpoint")
         pending = [j for j in jobs if j.key not in results]
-        _dispatch(pending[:stop_after], workers, cancel, publish)
+        with open_cache(cache, plan) as reuse:
+            def ready():
+                for job in pending[:stop_after]:
+                    if cancel is not None and cancel.is_set():
+                        break
+                    notify(job, "admitted")
+                    hit = reuse.get(job) if reuse else None
+                    if hit is None:
+                        yield job
+                    else:
+                        finish(job, hit, "cache")
+
+            def publish(job, result):
+                if reuse:
+                    reuse.put(job, result)
+                finish(job, result, "executed")
+
+            _dispatch(ready(), workers, publish)
 
     return {"plan": plan, "complete": len(results) == len(jobs), "episodes": results}
 
@@ -153,6 +175,7 @@ def main():
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--workers", type=int, default=1)
     parser.add_argument("--reverse", action="store_true")
+    parser.add_argument("--cache", type=Path, help="Dedicated local episode cache")
     parser.add_argument("--stop-after", type=int, help="Limit new completions in this invocation")
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--resume", action="store_true")
@@ -163,11 +186,18 @@ def main():
         if args.reverse:
             jobs = jobs[::-1]
         if args.replay:
-            require(args.stop_after is None and args.workers == 1, "Replay runs all jobs serially")
+            require(args.stop_after is None and args.workers == 1 and args.cache is None,
+                    "Replay runs all jobs serially without a cache")
             run = replay(jobs, args.directory)
         else:
+            events = Counter()
+
+            def count(job, event):
+                events[event] += 1
+
             run = simulate(jobs, args.directory, workers=args.workers, resume=args.resume,
-                           stop_after=args.stop_after)
+                           stop_after=args.stop_after, cache=args.cache, on_event=count)
+            print("Executed", events["executed"], "cached", events["cache"], "resumed", events["checkpoint"])
     except (OSError, ValueError, RuntimeError) as error:
         parser.error(str(error))
     for job in jobs:
