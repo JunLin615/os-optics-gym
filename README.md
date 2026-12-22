@@ -24,6 +24,19 @@ Compare `python -m optics_gym --attempts 2` with `--attempts 3`. Both reach
 the last attempt to submit. A failed file export ends the episode with
 `unrecoverable_error` and a nonzero command exit.
 
+Save a completed episode to a new file, verify it offline and compare it
+with a shorter path to the same Project.
+
+```sh
+python -m optics_gym --trajectory recovery.json
+python -m optics_gym --replay recovery.json
+python -m optics_gym --direct
+```
+
+The direct path saves one attempt. Compare the two Project and trajectory
+hashes. For a trusted comparison, pass the original trajectory hash to
+[`--expected-sha256`](docs/decisions.md#replay) during replay.
+
 The episode needs no downloads, model or service. Submission ends a local
 episode. Official Arena integration is pending.
 
