@@ -281,9 +281,10 @@ edit consumes its prescribed budget without changing the lens.
    Use Engine's first-order transfer to size a missing lens, choose a
    spacer, fit a radius with Kit and retain or undo the fit after a
    two-field aperture trace.
-2. Compare scripted search, numerical optimization alone and the hybrid
-   controller on the same starts with equal work limits. Charge internal
-   probes, unsuccessful calls and retries. Report actual evaluations.
+2. **Matched search comparison. Done.** [Regenerate the search panel](docs/hybrid.md#compare-bounded-searches).
+   Compare scripted, Kit and two hybrid settings under equal limits.
+   Report rejected attempts, internal trials and actual work alongside
+   lens count, spacing, aperture and spot errors.
 3. Capture reproducible training demonstrations with the G9 interface.
    Separate successful actions from failed branches and recovery examples.
    Use validation cases to diagnose failures and choose defaults.
