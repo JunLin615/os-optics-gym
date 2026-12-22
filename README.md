@@ -5,6 +5,11 @@ A training environment under development for optical design agents in the
 on native Projects and learn from the same engineering measurements used by
 [OS Optics Arena](https://github.com/JunLin615/os-optics-arena).
 
+The offline episode and training workload stages have passed their audits.
+Development now moves to real lens edits, generated imaging tasks, agent
+tools, parallel simulation and RL adapters. See the [G2–G7 roadmap](ROADMAP.md).
+Only official score adoption at G7 requires an Arena release.
+
 ## Run a focus episode
 
 From the repository root with Python 3.12, run the following offline.
