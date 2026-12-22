@@ -28,7 +28,7 @@ def _action(selector):
     return _object(fields | {"unit": {"const": unit}, "value": value})
 
 
-def tools(brief):
+def tools(brief, *, first_order=False):
     """Describe argument shapes. Native geometry and live budget checks still apply."""
     catalog = []
 
@@ -48,6 +48,9 @@ def tools(brief):
     add("edit", "Apply one allowed lens change. One work unit per attempt.",
         {"action": {"oneOf": [_action(v) for v in brief["variables"]]}})
     add("measure", "Trace both fields at the physical stop. One work.")
+    if first_order:
+        add("paraxial", "Reduced ABCD on height (mm) and reduced angle (rad) between the outer "
+            "lens vertices at the field wavelength. One work.")
     add("fork", "Create and enter a branch at the current node. Zero work.")
     add("switch", "Select an existing branch tip. Zero work.", {"branch": string})
     add("compare", "Compare two measured tips without switching. Zero work.", {"branch": string})

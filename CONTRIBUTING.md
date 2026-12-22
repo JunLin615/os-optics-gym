@@ -29,12 +29,12 @@ The native suite includes a [simulation restart test](docs/simulation.md)
 with a disposable process pool. Use `OPENBLAS_NUM_THREADS=1` and
 `OMP_NUM_THREADS=1` for bounded numerical work as in CI.
 
-Run the [curriculum](docs/curriculum.md) tests with the same optical
-dependencies. The separate CI job keeps these experiments independent
-of the original regression suite.
+Run the [curriculum](docs/curriculum.md) and [hybrid design](docs/hybrid.md)
+tests with the same optical dependencies. CI exercises each suite separately.
 
 ```sh
 uv run --offline --no-project --python 3.12 --with-requirements tools/agent-requirements.txt python -m unittest discover -s tests/curriculum -v
+uv run --offline --no-project --no-python-downloads --python 3.12 --with-requirements tools/agent-requirements.txt python -m unittest discover -s tests/hybrid -v
 ```
 
 For [RL changes](docs/rl.md) use the optional CPU pins, which include
