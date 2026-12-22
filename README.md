@@ -8,9 +8,9 @@ on native Projects and learn from the same engineering measurements used by
 Offline episodes, prescription editing, generated tasks, multi-step
 agent tools, parallel simulation and a local CPU policy experiment
 have passed [independent audits through G6](docs/reviews/g6.md).
-The [G8 curriculum audit](docs/reviews/g8.md) verified native lens
-tasks and training-only progression. The [training roadmap](ROADMAP.md)
-continues with tool calls, hybrid search and language model training.
+Independent audits verified the [lens curriculum](docs/reviews/g8.md)
+and [tool-using conversations](docs/reviews/g9.md). The [training
+roadmap](ROADMAP.md) continues with hybrid search and language model training.
 G7 tracks official score adoption separately and awaits an Arena release.
 
 ## Edit a real lens

@@ -1,7 +1,8 @@
 # Gym roadmap
 
-**Active stage G9.** G0 through [G6](docs/reviews/g6.md) and
-[G8](docs/reviews/g8.md) passed independent audits. Continue through G13.
+**Active stage G10.** G0 through [G6](docs/reviews/g6.md),
+[G8](docs/reviews/g8.md) and [G9](docs/reviews/g9.md) passed independent
+audits. Continue through G13.
 G7 is a separate integration checkpoint. No training stage requires G7,
 an Arena checkout or a competition release.
 
@@ -266,7 +267,8 @@ how a training run advances or repeats a level without reading test results.
    has only its public history. Keep rejected attempts in the dialogue
    for analysis and recovery. Accept only regenerated training runs.
 
-Next, independently audit G9 conversations and the exit tests below.
+[Independent audit passed](docs/reviews/g9.md). Next, combine
+structural or spacing choices with bounded Kit optimization in G10.
 
 Exit evidence: replay the conversation without a model and independently
 retrace the submitted Project. Check template rendering and parsing with
