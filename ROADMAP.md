@@ -1,44 +1,72 @@
 # Gym roadmap
 
-## G0. Prepare for the Arena handoff
+**Current stage G0. Develop in parallel with Arena.** Start with the first
+unfinished item below. The [integration lock](integration.lock.json) controls
+official Arena adoption only. A pending lock allows development, tests and
+merges of Gym features. Record upstream gaps in the [handoff](docs/arena-handoff.md)
+and move to the next independent item without polling Arena.
 
-**Current stage. Paused for Arena.** The [G0 handoff](docs/arena-handoff.md)
-maps the pinned planning evidence to Gym observations, actions and replay
-checks. The [integration lock](integration.lock.json) stays pending.
-`python tools/check.py` validates the pending lock and planning links in
-the text. The check skips HTML comments, inline code and fenced examples.
-It cannot verify a release. Capture gaps here. Do not poll upstream, build
-a second evaluator or start model runs.
+## G0. Build a replayable offline environment
 
-Exit evidence: the [Arena A3 milestone](https://github.com/JunLin615/os-optics-arena/blob/c3cfd242714eb2b4a6acf3a755720b4d89d8e5b6/ROADMAP.md)
-has passed its independent audit and a released bundle contains the following.
+Ship the following in reviewable PRs. These items form one major stage.
+Follow [AGENTS.md](AGENTS.md) for each PR and for the independent audit at
+the end of the stage.
 
-- A versioned task with a redistributable native Project, provenance and notices.
-- A pinned OS Eval command and complete runtime recipe with artifact digests.
-- A reference report with components, score, measurement validity, precision
-  and a negative example.
+1. **Run one episode.** Start with a small MIT native OS Project with provenance
+   and notices. Implement reset, a bounded design edit and a step result. Test
+   a rejected edit that preserves the original state, followed by a valid edit
+   and submission. Provide a documented offline command that exercises this path.
+2. **Represent decisions.** Version the Gym task, observation, action and
+   transition records. Preserve parent and resulting Project identities,
+   units, diagnostics, agent and tool versions, seeds and optional Kit node
+   references. Round-trip a real example and reject malformed or stale input.
+3. **Account for resources.** Charge attempts including failures, enforce
+   budgets and distinguish submission, exhaustion and unrecoverable errors.
+   Test exact limits, repeated reset, isolation between episodes and attempts
+   to act after termination.
+4. **Replay trajectories.** Persist ordered transitions and verify each state,
+   outcome and remaining budget offline. Detect missing, reordered or altered
+   steps. Compare a direct edit with a failed attempt and recovery that reaches
+   the same final Project.
+5. **Separate evidence from rewards.** Accept recorded observations through
+   a Gym-owned interface. Keep unavailable measurements explicit. Test that
+   changing a training reward or resource penalty cannot change judge evidence.
 
-Once that evidence is available, request independent Gym stage review of the
-release and archive replay. Record the report under `docs/reviews/`, resolve
-blocking findings and obtain independent verification before G1. Use the
-[review procedure](AGENTS.md) at each subsequent stage boundary.
+Use deterministic local fixtures or explicitly pinned OS development inputs
+with source identities. Label synthetic observations as test data. Keep them
+out of official results. Never implement a competing optical solver or copy
+Arena scoring formulas. No live model, contest service or Arena release is
+required to complete G0.
 
-## G1. Replay an archived design
+Exit evidence: a clean offline run exercises the full episode and replay,
+including recovery, budget exhaustion and tamper detection. Add behavior
+tests to CI. Request an independent Gym stage audit with reproduction
+commands, results and known limits. Resolve blockers before advancing.
 
-First adopt the immutable bundle in a dedicated PR, updating the pending lock
-and its validator together. Load the native task in a clean workspace and invoke
-the released OS Eval. Check identity, each metric, hard constraints and total.
-Test failure on a changed artifact and on the negative example.
+## G1. Prepare training workloads independently
 
-Exit evidence: reproduce a published Arena result offline within the declared
-precision without cloning other development branches or contacting a model.
+After the G0 audit, build deterministic task variants with ancestry and
+family-level train/evaluation separation. Add batch rollouts using a scripted
+policy, reproducible seeds and independent budgets. Export trajectories for
+training with explicit evidence provenance. Keep training-only transformations
+separate from recorded observations. No paid model calls or training jobs
+are required.
 
-## G2. Train on decisions
+Exit evidence: replay a batch offline, demonstrate reproducibility across run
+order, reject family leakage and verify export and re-import without a model
+provider. Obtain an independent stage audit. G1 has no Arena release dependency.
 
-Add reset, action, observation and termination contracts. Record state
-transitions and budgets. Map score changes to training rewards without changing
-the judge. Track ancestry for generated variants and partition task families.
+## Official Arena adoption
 
-Exit evidence: replay a multi-step episode with a failed action and recovery.
-Verify that the official final score matches Arena, training feedback cannot
-change it and replay works without the original model provider.
+This work can proceed when [Arena A3](https://github.com/JunLin615/os-optics-arena/blob/c3cfd242714eb2b4a6acf3a755720b4d89d8e5b6/ROADMAP.md)
+has passed its independent audit and the release includes a versioned task,
+a redistributable native Project with notices, the pinned OS Eval command,
+the complete runtime recipe and digests, a reference report with precision
+and validity, and a negative example.
+
+Follow the [handoff procedure](docs/arena-handoff.md). Require independent
+Gym verification of an archived ranked entry before activating the lock.
+Adopt the immutable release and update its validator in one dedicated PR.
+Verify every constraint, component and total within the stated precision.
+Reject modified artifacts. Preserve historical replay and rollback.
+Until this evidence exists, continue all ready independent work.
