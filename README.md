@@ -38,6 +38,10 @@ to see a candidate pass a small beam test and miss a full-aperture goal.
 [Replay a scripted agent](docs/agent-tools.md#replay-a-design-decision)
 that compares a scaled eyepiece against the search and submits its choice.
 
+[Run four optical episodes](docs/simulation.md) in serial or with a small
+process pool. Interrupt a run, change the worker count and replay the
+recovered decisions.
+
 ## Run a focus episode
 
 From the repository root with Python 3.12, run the following offline.
