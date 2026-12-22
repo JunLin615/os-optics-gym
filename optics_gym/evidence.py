@@ -15,10 +15,15 @@ def _family(observation):
     return FOCUS if variant is None else family_by_name(variant.family)
 
 
-def _lookup(family, project_sha256):
+def load_recording(family):
+    """Return detached, verified native metadata and samples for a registered family."""
     data = family.readings.read_bytes()
     require(hashlib.sha256(data).hexdigest() == family.recording_sha256, "Local OS recording changed")
-    recording = json.loads(data, object_pairs_hook=unique_fields)
+    return json.loads(data, object_pairs_hook=unique_fields)
+
+
+def _lookup(family, project_sha256):
+    recording = load_recording(family)
     for sample in recording["samples"]:
         if sample["project_sha256"] == project_sha256:
             return recording, sample

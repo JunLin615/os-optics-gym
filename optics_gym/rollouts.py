@@ -102,9 +102,12 @@ class Batch:
     def identity(self) -> str:
         return digest(self._content())
 
-    def to_json(self) -> str:
+    def to_dict(self) -> dict:
         data = self._content()
-        return canonical({**data, "sha256": digest(data)})
+        return {**data, "sha256": digest(data)}
+
+    def to_json(self) -> str:
+        return canonical(self.to_dict())
 
     @classmethod
     def from_json(cls, text: str):

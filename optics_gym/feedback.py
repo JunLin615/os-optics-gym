@@ -6,6 +6,9 @@ from .evidence import Evidence
 from .records import integer, require
 from .trajectory import Trajectory
 
+DEFAULT_TARGET_BONUS = 10
+DEFAULT_COST_PER_ATTEMPT = 1
+
 
 @dataclass(frozen=True)
 class Feedback:
@@ -22,7 +25,7 @@ class Feedback:
 
 
 def training_feedback(trajectory: Trajectory, evidence: Evidence, *,
-                      target_bonus=10, cost_per_attempt=1) -> Feedback:
+                      target_bonus=DEFAULT_TARGET_BONUS, cost_per_attempt=DEFAULT_COST_PER_ATTEMPT) -> Feedback:
     require(type(trajectory) is Trajectory and type(evidence) is Evidence,
             "Expected a trajectory and recorded evidence")
     require(integer(target_bonus, minimum=0) and integer(cost_per_attempt, minimum=0),

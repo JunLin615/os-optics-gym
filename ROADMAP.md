@@ -53,8 +53,9 @@ commands, results and known limits. Resolve blockers before advancing.
    [scripted search](docs/workloads.md#scripted-search) with independent
    budgets. `tests/test_batch.py` verifies order independence, exact policy
    replay and failure on inconsistent trajectories and recording identities.
-3. **Export training trajectories.** Include explicit evidence provenance
-   and keep training transformations separate from recorded observations.
+3. **Export training trajectories. Done.** [Export and re-import](docs/workloads.md#training-export)
+   training-only examples. `tests/test_training.py` checks source identities,
+   reward isolation, decision-time inputs and refusal of evaluation data.
 
 No paid model calls or training jobs are required.
 
