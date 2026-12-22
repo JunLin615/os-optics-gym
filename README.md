@@ -56,6 +56,10 @@ verified decisions. [Compare with a scripted search](docs/policy-comparison.md)
 on six held-out imaging tasks. The script met all six briefs, and the
 learned policy missed all six.
 
+[Restore a finite relay](docs/curriculum.md#restore-the-focus-of-a-finite-relay)
+on a fixed detector. Compare the results of a radius edit at two object
+points and check the rays against direct point-source launches.
+
 ## Run a focus episode
 
 From the repository root with Python 3.12, run the following offline.

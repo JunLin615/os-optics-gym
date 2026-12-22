@@ -1,6 +1,6 @@
 # Gym roadmap
 
-**Next: G8, lens design curriculum.** G0 through [G6](docs/reviews/g6.md)
+**Active stage G8.** G0 through [G6](docs/reviews/g6.md)
 passed independent audits. Continue directly from G6 through G8–G13.
 G7 is a separate integration checkpoint. No training stage requires G7,
 an Arena checkout or a competition release.
@@ -231,10 +231,10 @@ then keep the integration lock pending and continue independent training work.
 
 ## G8. Build a lens design curriculum
 
-1. Expand the G3 workload with at least two new source families from pinned
-   MIT designs or original native examples. Cover at least three lens types
-   across the suite. Include a finite-conjugate task where supported. Record
-   the object, detector, field, wavelengths, aperture and allowed variables.
+1. **Expand the G3 workload. Done.** The [native lens curriculum](docs/curriculum.md)
+   adds three original MIT designs, including a finite relay. The first
+   lesson records the object, fixed detector, fields, wavelength, aperture
+   and allowed variables. Two more families are reserved for final tests.
 2. Progress from single-variable correction through coupled adjustments to
    structural repair. Generate seeded variants with a hidden, retraceable
    solution for each feasible brief. Report unresolved designs separately.
