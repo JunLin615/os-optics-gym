@@ -77,6 +77,8 @@ without downloading model weights.
 transfer, then undo a Kit fit that worsens the full-aperture spot.
 [Compare the controller with scripted and numerical search](docs/hybrid.md#compare-bounded-searches)
 on matched starting lenses and budgets.
+[Collect hybrid demonstrations](docs/hybrid-demonstrations.md) with separate
+labels for rollbacks and an explicit record of discarded actions.
 
 ## Run a focus episode
 

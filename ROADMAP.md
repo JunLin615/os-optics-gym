@@ -285,9 +285,12 @@ edit consumes its prescribed budget without changing the lens.
    Compare scripted, Kit and two hybrid settings under equal limits.
    Report rejected attempts, internal trials and actual work alongside
    lens count, spacing, aperture and spot errors.
-3. Capture reproducible training demonstrations with the G9 interface.
-   Separate successful actions from failed branches and recovery examples.
-   Use validation cases to diagnose failures and choose defaults.
+3. **Training demonstrations. Done.** [Regenerate hybrid targets](docs/hybrid-demonstrations.md)
+   from training conversations. Keep discarded choices in the observed
+   history, separate rollback targets and choose the controller from
+   validation outcomes.
+
+Next, independently audit the integrated G10 workflow and exit tests.
 
 Exit evidence: replay a recovery and a successful multi-step design, retrace
 the final lenses and report constraint satisfaction, physical errors and cost
