@@ -59,6 +59,8 @@ learned policy missed all six.
 [Restore a finite relay](docs/curriculum.md#restore-the-focus-of-a-finite-relay)
 on a fixed detector. Compare the results of a radius edit at two object
 points and check the rays against direct point-source launches.
+[Restore the spacer and repair a missing lens](docs/curriculum.md#check-a-spacer-and-replace-a-missing-lens).
+A 2.56 µm spot can still fail the mechanical requirement.
 
 ## Run a focus episode
 

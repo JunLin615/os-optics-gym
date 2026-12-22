@@ -91,7 +91,11 @@ using Engine `trace_system_pupil`. Directions must agree within 1e-12
 and image intercepts within 1e-9 mm. These rays check the conjugate.
 The actual metrics use the [uniform aperture trace](../fixtures/singlet/README.md#replay)
 at 40 and 80 samples per axis with a 0.00001 µm replay tolerance.
-They cover geometric spots, without diffraction or a transmission claim.
+Engine measures centroid distances in the plane normal to the
+mean exiting ray direction. For the green relay's edge this gives
+8.10629 µm. Taking distances in the detector's raw coordinates gives
+8.10860 µm. These geometric spots exclude diffraction and make no
+transmission claim.
 
 ## Focus lesson
 
@@ -104,3 +108,59 @@ The record binds the exact family, bench, reference and native edits.
 On seeds 0, 1 and 2 all nine training and validation starts missed.
 The witnesses restored both fields in every case, with 4,708 fine-grid
 arrivals per field. These are feasibility checks using private answers.
+
+## Check a spacer and replace a missing lens
+
+Replay two private feasibility checks. Each starts with the same
+finite conjugate and detector as the focus example.
+
+```sh
+uv run --offline --no-project --python 3.12 --with-requirements tools/agent-requirements.txt python - <<'PY'
+from optics_gym.curriculum.tasks import Lesson, apply, generate, satisfied, verify
+from optics_gym.imaging.baseline import peak
+from optics_gym.imaging.engine import measure
+
+for level in ("coupled", "repair"):
+    spec = Lesson("relay", level, 0)
+    lesson = generate(spec, "train")
+    brief = verify(lesson, spec, "train")
+    project = brief["initial"]
+    for action in [None, *lesson["witness"]["actions"]]:
+        if action:
+            project = apply(brief, project, action)
+        evidence = measure(project)
+        print(level, action["op"] if action else "start", peak(evidence),
+              satisfied(brief, project, evidence))
+PY
+```
+
+**Coupled adjustment.** The starting prescription has an additional
+2 mm between L1 and L2. The goal includes an inclusive spacer interval
+in mm. Use the actual on-axis distance from the rear vertex of L1 to
+the front vertex of L2. Changing this gap translates L2 alone. It can
+also reduce clearance to the next lens. Engine checks the solids.
+The brief permits the same L1 front-surface edits as in focus.
+
+At seed 0 the relay starts at 62.684 µm and the 10 mm gap exceeds
+the 7.75–8.25 mm range. Restoring the gap alone worsens the spot to
+141.991 µm. Restoring the radius alone gives 70.828 µm. Together they
+give 8.106 µm and the nominal 8 mm spacer. A curvature search at
+10 mm finds a smaller 2.555 µm spot and fails the package constraint.
+Use `curriculum.tasks.satisfied` for the full decision. The older
+`imaging.tasks.meets` checks only the optical and element goals.
+
+**Structural repair.** The last refractor is missing and the first
+radius is disturbed. Insert a spherical two-surface lens in the vacant
+slot and recover power at L1. The policy chooses the glass, centre
+thickness, axial gap and both radii under the [native edit
+limits](prescriptions.md#action-fields). The element count is mandatory.
+Any reachable prescription that meets the goals is acceptable.
+Only the private record includes the removed prescription. In the
+relay example the missing lens leaves a 1,271.294 µm spot. Insertion
+alone gives 59.415 µm. Correcting the front surface restores 8.106 µm.
+
+**Admission.** Every other block of three coupled seeds, starting
+with 3–5, tightens the spot limit to 6 µm. At seed 3 the objective's
+4.559 µm witness qualifies. The relay witness measures 8.106 µm.
+It stays unresolved, with actions and readings available for diagnosis.
+A failed witness does not establish that a solution is impossible.

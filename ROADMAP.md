@@ -235,9 +235,10 @@ then keep the integration lock pending and continue independent training work.
    adds three original MIT designs, including a finite relay. The first
    lesson records the object, fixed detector, fields, wavelength, aperture
    and allowed variables. Two more families are reserved for final tests.
-2. Progress from single-variable correction through coupled adjustments to
-   structural repair. Generate seeded variants with a hidden, retraceable
-   solution for each feasible brief. Report unresolved designs separately.
+2. **Coupled adjustments and structural repair. Done.** [Replay a
+   spacer correction and a missing lens](docs/curriculum.md#check-a-spacer-and-replace-a-missing-lens).
+   Seeded lessons retain a private retraceable witness. Keep failed
+   attempts unresolved and report them separately in the baseline study.
 3. Assign source families to training, validation and final evaluation before
    deriving variants. Reserve fresh families for final tests. Use the published
    G6 cases for regression. Set progression rules from training outcomes only.
