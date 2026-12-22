@@ -73,6 +73,8 @@ to compare three branches and check every decision against the
 observations available when it was made. [Export verified training
 turns and render one for Qwen](docs/training-conversations.md)
 without downloading model weights.
+[Size a replacement lens](docs/hybrid.md) with Engine's first-order
+transfer, then undo a Kit fit that worsens the full-aperture spot.
 
 ## Run a focus episode
 

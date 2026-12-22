@@ -277,9 +277,10 @@ edit consumes its prescribed budget without changing the lens.
 
 ## G10. Combine agent decisions with optical optimization
 
-1. Implement a multi-step controller that selects variables or structures,
-   calls bounded Kit optimization, inspects the full field and aperture,
-   and retains or rolls back a candidate. Include a coupled optical trade-off.
+1. **Hybrid control. Done.** [Repair and replay a relay](docs/hybrid.md).
+   Use Engine's first-order transfer to size a missing lens, choose a
+   spacer, fit a radius with Kit and retain or undo the fit after a
+   two-field aperture trace.
 2. Compare scripted search, numerical optimization alone and the hybrid
    controller on the same starts with equal work limits. Charge internal
    probes, unsuccessful calls and retries. Report actual evaluations.

@@ -19,10 +19,10 @@ def request(view, name, **arguments):
 class Conversation:
     """Only the detached view and tool replies cross the policy boundary."""
 
-    def __init__(self, spec, split, **options):
-        self._agent = LessonAgent(spec, split, **options)
+    def __init__(self, spec, split, *, first_order=False, **options):
+        self._agent = LessonAgent(spec, split, first_order=first_order, **options)
         brief = self._agent.brief
-        self._tools = tools(brief)
+        self._tools = tools(brief, first_order=first_order)
         self._messages = [{"role": "user", "content": {
             "task": "Meet all goals at both fields on the fixed detector and submit a native design. "
                     "The axial field is 0 degrees. RMS is geometric radius in micrometres. "

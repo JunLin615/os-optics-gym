@@ -42,8 +42,12 @@ jobs:
           MPLBACKEND: Agg
         run: python -m unittest discover -s tests/rl -v
 
-  curriculum:
-    name: curriculum
+  optical-tools:
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [curriculum, hybrid]
+    name: ${{ matrix.suite }}
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     env:
@@ -62,4 +66,4 @@ jobs:
         run: |
           python -m pip install --only-binary=:all: --no-deps -r tools/agent-requirements.txt
           python -m pip check
-      - run: python -m unittest discover -s tests/curriculum -v
+      - run: python -m unittest discover -s tests/${{ matrix.suite }} -v

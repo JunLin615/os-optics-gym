@@ -6,6 +6,7 @@ from decimal import localcontext
 from hashlib import sha256
 
 import os_optics_kit as kit
+from os_optics.local import load_project, paraxial_analysis
 
 from ..checkpoint import ROOT, prescription_context
 from ..curriculum.tasks import fits_spacer, generate, permitted
@@ -18,7 +19,9 @@ from ..records import digest, identifier, integer, require
 class LessonAgent(Agent):
     """Keep G4's frozen recipe intact. Initialize its dispatcher with a verified lesson."""
 
-    def __init__(self, spec, split, *, policy, seed=0, calls=16, work=32):
+    def __init__(self, spec, split, *, policy, seed=0, calls=16, work=32, first_order=False):
+        require(type(first_order) is bool, "Expected a boolean first-order option")
+        self._first_order = first_order
         require(integer(calls, minimum=1) and calls <= 64, "Expected 1–64 calls")
         require(integer(work, minimum=1) and work <= 256, "Expected 1–256 work units")
         require(identifier(policy) and integer(seed, minimum=0), "Invalid policy or seed")
@@ -45,6 +48,9 @@ class LessonAgent(Agent):
         self._terminal = None
         self._cursor = digest({"brief": self._brief_id, "limits": self._remaining,
                                "root": self._tree.current, "policy": policy, "seed": seed})
+        if first_order:
+            self._header["extensions"] = ["paraxial-v1"]
+            self._cursor = digest({"parent": self._cursor, "extensions": self._header["extensions"]})
         self._closed = False
 
     @property
@@ -56,6 +62,19 @@ class LessonAgent(Agent):
             return super().dispatch(command)
 
     def _invoke(self, tool, args):
+        if tool == "paraxial" and self._first_order:
+            expect(not args, "invalid_args")
+            self._spend(1)
+            project = self._tree.project()
+            request = {"components": optical_order(project)[1:],
+                       "wavelength_nm": self._brief["field"]["wavelength_nm"]}
+            try:
+                system = paraxial_analysis(load_project(project), request)["system"]
+            except (ArithmeticError, ValueError):
+                raise Refused("paraxial_failed") from None
+            return {**self._tree.identity(self._tree.current), **request,
+                    "input_z_mm": system["input_plane_mm"][2],
+                    "output_z_mm": system["output_plane_mm"][2], "abcd": system["abcd"]}
         if tool == "edit" and args.keys() == {"action"} and not permitted(self._brief, args["action"]):
             self._spend(1)
             raise Refused("invalid_edit")
