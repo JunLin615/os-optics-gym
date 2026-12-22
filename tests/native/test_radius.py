@@ -68,7 +68,8 @@ class RadiusTests(unittest.TestCase):
         with TemporaryDirectory() as directory:
             path = Path(directory) / "project.json"
             args = [sys.executable, "-m", "optics_gym.imaging", "--output", str(path)]
-            subprocess.run(args, check=True)
+            run = subprocess.run(args, check=True, capture_output=True, text=True)
+            self.assertIn("L1/S1 radius 60 -> 52 mm", run.stdout)
             after = json.loads(path.read_bytes())
             fresh = measure(after)
             check_measurement(self.record["after"], fresh)
