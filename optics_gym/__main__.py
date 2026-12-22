@@ -4,7 +4,19 @@ import argparse
 from pathlib import Path
 
 from .episode import Episode
+from .evidence import recorded
+from .feedback import training_feedback
 from .trajectory import Trajectory
+
+
+def show_reading(observation):
+    evidence = recorded(observation)
+    if evidence.beam_radius_mm is None:
+        print("No local OS measurement available.")
+    else:
+        print(f"Recorded local OS simulation at {observation.lens_z_mm} mm. "
+              f"Beam radius {evidence.beam_radius_mm:.6f} mm ({evidence.assessment}).")
+    return evidence
 
 
 def example(args) -> Episode:
@@ -50,8 +62,13 @@ def main():
             episode = example(args)
     except (OSError, ValueError) as error:
         parser.error(str(error))
+    trajectory = Trajectory(episode.history)
+    show_reading(trajectory.steps[0].before)
+    evidence = show_reading(episode.observe())
+    feedback = training_feedback(trajectory, evidence)
     print(f"Project: {episode.observe().project_sha256}")
-    print(f"Trajectory: {Trajectory(episode.history).identity}")
+    print(f"Trajectory: {trajectory.identity}")
+    print(f"Training reward: {feedback.reward} (attempt cost {feedback.attempt_cost}).")
     print(f"Terminal reason: {episode.terminal_reason}. No Arena evaluation.")
     if not args.replay and episode.terminal_reason == "unrecoverable_error":
         parser.error("Could not write a new Project. Check that the destination is writable and unused.")

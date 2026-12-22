@@ -37,6 +37,12 @@ The direct path saves one attempt. Compare the two Project and trajectory
 hashes. For a trusted comparison, pass the original trajectory hash to
 [`--expected-sha256`](docs/decisions.md#replay) during replay.
 
+Both paths end at a recorded local OS beam radius of about 0.01129 mm.
+The default training reward is 8 for the direct route and 7 for recovery.
+With two attempts, recovery reaches the same spot but cannot submit and
+earns −2. See [measurements and feedback](docs/decisions.md#measurements-and-feedback)
+to change the training weights while keeping the evidence intact.
+
 The episode needs no downloads, model or service. Submission ends a local
 episode. Official Arena integration is pending.
 
