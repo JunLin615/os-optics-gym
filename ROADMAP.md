@@ -24,10 +24,10 @@ the end of the stage.
    and `--attempts 3`. Every attempt costs one, including failure. See the
    [budget rules](docs/decisions.md#attempts-and-termination) and
    `tests/test_budget.py` for export errors, exact limits, isolation and reset.
-4. **Replay trajectories.** Persist ordered transitions and verify each state,
-   outcome and remaining budget offline. Detect missing, reordered or altered
-   steps. Compare a direct edit with a failed attempt and recovery that reaches
-   the same final Project.
+4. **Replay trajectories. Done.** [Save and replay](docs/decisions.md#replay)
+   a complete episode and compare it with `python -m optics_gym --direct`.
+   `tests/test_replay.py` checks every transition and covers missing,
+   reordered and altered steps, including a fabricated Project digest.
 5. **Separate evidence from rewards.** Accept recorded observations through
    a Gym-owned interface. Keep unavailable measurements explicit. Test that
    changing a training reward or resource penalty cannot change judge evidence.

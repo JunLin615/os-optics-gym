@@ -61,3 +61,34 @@ and stale actions cannot change the budget or Project.
 Observation and transition v2 require the budget. The decoder rejects
 pre-budget v1 records because their limits are unknown. The tool identifier
 is now `gym-rail@2`.
+
+## Replay
+
+Save a complete episode before resetting. The history is an immutable
+snapshot of the current run, including rejected attempts.
+
+```python
+from optics_gym import Episode, Trajectory
+
+env = Episode(seed=37)
+env.move_lens(120)
+env.move_lens(105)
+env.submit()
+saved = Trajectory(env.history)
+restored = Trajectory.from_json(saved.to_json()).replay(expected_sha256=saved.identity)
+assert restored.project == env.project
+assert restored.history == saved.steps
+```
+
+`gym.trajectory.v1` stores ordered `steps` and a `sha256` over the schema
+and steps using the same canonical JSON rules. Loading checks the envelope,
+checksum and continuity from decision zero through termination. Replay
+reloads the pinned native Project with the recorded run and limit, then
+applies each action and compares every transition, including Project hashes,
+diagnostics and attempts. A recorded export failure is an external input.
+Replay never writes the submitted file or proves the past filesystem error.
+
+An embedded checksum detects accidental changes. A coherent rewrite can
+produce a different valid episode, such as a rejected move to 121 mm in
+place of 120 mm. Retain the original identity independently and supply it
+as `--expected-sha256` or `expected_sha256` to detect that substitution.

@@ -15,26 +15,29 @@ TOOL_VERSION = "gym-rail@2"
 
 class Episode:
     def __init__(self, *, attempt_limit=4, seed=0, agent_version="scripted@1",
-                 model_version=None, kit_node=None):
+                 model_version=None, kit_node=None, reset_index=0):
         if not integer(attempt_limit, minimum=1):
             raise ValueError("Expected a positive integer attempt limit")
         self._limit = attempt_limit
-        self._next_run = Run(agent_version, model_version, TOOL_VERSION, seed, 0)
         self._initial_node = kit_node
-        self.reset()
+        self._start(Run(agent_version, model_version, TOOL_VERSION, seed, reset_index))
 
     def reset(self) -> Observation:
+        previous = self.observe().run
+        return self._start(replace(previous, reset_index=previous.reset_index + 1))
+
+    def _start(self, run: Run) -> Observation:
         project = load_project()
         project_id = digest(project)
         task = Task("green-focus", project_id, MIN_Z_MM, MAX_Z_MM)
         observation = Observation(
-            task, self._next_run, 0, self._limit, project_id, lens_position(project)[2],
+            task, run, 0, self._limit, project_id, lens_position(project)[2],
             project["observations"][0]["pose"]["position_mm"][2],
             project["targets"][0]["maximum"], self._initial_node,
         )
         self._project = project
         self._observation = observation
-        self._next_run = replace(self._next_run, reset_index=self._next_run.reset_index + 1)
+        self._history = []
         self._terminal_reason = None
         return observation
 
@@ -50,7 +53,14 @@ class Episode:
     def terminal_reason(self) -> str | None:
         return self._terminal_reason
 
+    @property
+    def history(self) -> tuple[Transition, ...]:
+        return tuple(self._history)
+
     def step(self, action: Action, *, project_path: Path | None = None) -> Transition:
+        return self._advance(action, project_path=project_path)
+
+    def _advance(self, action: Action, *, project_path=None, write_failed=False) -> Transition:
         if self._terminal_reason is not None:
             raise RuntimeError("Episode already ended. Reset before acting again.")
         if type(action) is not Action:
@@ -70,6 +80,8 @@ class Episode:
                         output.write("\n")
             except OSError:
                 # Persist a stable diagnostic without a machine-specific path or exception.
+                write_failed = True
+            if write_failed:
                 result = Transition(before, action, after, False, "project_write_failed", "unrecoverable_error")
             else:
                 result = Transition(before, action, after, True, "submitted", "submission")
@@ -84,6 +96,7 @@ class Episode:
         self._project = project
         self._observation = after
         self._terminal_reason = result.terminal_reason
+        self._history.append(result)
         return result
 
     def move_lens(self, z_mm: int, *, result_kit_node=None) -> Transition:
