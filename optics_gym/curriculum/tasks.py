@@ -2,17 +2,18 @@
 
 from copy import deepcopy
 from dataclasses import asdict, dataclass
-from decimal import localcontext
+from decimal import Decimal, localcontext
 
 from ..checkpoint import prescription_context
-from ..imaging.design import edit
+from ..imaging.benches import insert_actions
+from ..imaging.design import _rear, _z, edit, named
 from ..imaging.engine import measure
 from ..imaging.tasks import meets, task_edit
 from ..imaging.transcript import compare
 from ..records import digest, integer, require
 from .families import reference, select
 
-LEVELS = ("focus",)
+LEVELS = ("focus", "coupled", "repair")
 WAVES = (550, 500, 620)
 
 
@@ -36,7 +37,26 @@ def permitted(brief, action):
 
 def apply(brief, project, action):
     require(permitted(brief, action), "Variable outside the lesson")
-    return task_edit(brief, project, action)
+    with localcontext(prescription_context()):
+        return task_edit(brief, project, action)
+
+
+def spacer_mm(project):
+    """Actual axial air space from the rear vertex of L1 to the front of L2."""
+    with localcontext(prescription_context()):
+        first = named(project["components"], "instance_id", "L1")
+        second = named(project["components"], "instance_id", "L2")
+        return _z(second) - _rear(project, first)
+
+
+def satisfied(brief, project, evidence):
+    """Apply the complete lesson to a reachable design and its trusted measurement."""
+    if not meets(brief, project, evidence):
+        return False
+    if "spacer_mm" in brief["goals"]:
+        lo, hi = brief["goals"]["spacer_mm"]
+        return Decimal(str(lo)) <= spacer_mm(project) <= Decimal(str(hi))
+    return True
 
 
 def _changes(spec, family):
@@ -45,8 +65,22 @@ def _changes(spec, family):
     face = {"op": "radius", "element": "L1", "surface": "S1"}
     variables = [face, face | {"op": "curvature"}]
     request = face | {"unit": "mm"}
-    return ([request | {"value": radius * (100 + offset) / 100}],
-            [request | {"value": radius}], variables)
+    changes = [request | {"value": radius * (100 + offset) / 100}]
+    actions = [request | {"value": radius}]
+    if spec.level == "coupled":
+        space = {"op": "gap", "element": "L2", "after": "L1"}
+        variables.append(space)
+        gap = family.elements[1].gap_mm
+        changes.append(space | {"unit": "mm", "value": gap + 2})
+        actions.insert(0, space | {"unit": "mm", "value": gap})
+    elif spec.level == "repair":
+        count = len(family.elements)
+        last, previous = f"L{count}", f"L{count - 1}"
+        variables.append({"op": "insert", "element": last, "after": previous})
+        changes.append({"op": "remove", "element": last})
+        row = asdict(family.elements[-1]) | {"element": last}
+        actions = [*insert_actions(row, previous), *actions]
+    return changes, actions, variables
 
 
 def generate(spec, split):
@@ -61,6 +95,11 @@ def generate(spec, split):
             initial = edit(initial, change)
         goals = {"lens_count": len(family.elements), "max_rms_um": 15, "min_fine_rays": 4690,
                  "L1_glass": None}
+        if spec.level == "coupled":
+            gap = family.elements[1].gap_mm
+            goals["spacer_mm"] = [gap - 0.25, gap + 0.25]
+            if spec.seed // len(WAVES) % 2:
+                goals["max_rms_um"] = 6
         brief = {"schema": "gym.lesson-brief.v1", "kind": spec.level, "initial": initial,
                  **deepcopy(origin["bench"]), "goals": goals, "variables": variables,
                  "allowed_ops": sorted({v["op"] for v in variables})}
@@ -69,7 +108,7 @@ def generate(spec, split):
             project = apply(brief, project, action)
         require(digest(initial) != digest(project), "Witness made no change")
         evidence = measure(project)
-        status = "verified" if meets(brief, project, evidence) else "unresolved"
+        status = "verified" if satisfied(brief, project, evidence) else "unresolved"
     return {"schema": "gym.lesson.v1", "spec": asdict(spec), "split": split, "origin": origin,
             "changes": changes, "brief": brief, "status": status,
             "witness": {"actions": actions, "project": project, "evidence": evidence}}
