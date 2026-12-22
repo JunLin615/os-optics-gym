@@ -159,9 +159,9 @@ Reject stale actions and attempts to change the task through an edit.
    serially or in up to four spawned processes. Keep job seeds fixed when
    changing order. Resume after cancellation or worker failure using
    separate, verified episode checkpoints.
-2. Reuse compiled OS state or cached results where safe. Invalidate on changes
-   to physical inputs, task, runtime, sampling or seed. Preserve logical
-   policy budgets across cache hits and worker counts.
+2. **Reuse complete results. Done.** [Cache optical episodes](docs/simulation.md#reuse-a-complete-simulation)
+   by native inputs, recipe, runtime and seeds. Cache hits preserve every
+   decision and logical cost. Fresh replay bypasses the cache.
 3. Benchmark cold and warm execution with documented hardware, worker count,
    throughput, latency distribution, peak memory and failure rate. Publish
    measured bottlenecks and trade-offs. Keep CI workloads small.
