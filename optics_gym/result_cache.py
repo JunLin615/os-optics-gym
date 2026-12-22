@@ -31,7 +31,8 @@ def _runtime():
             if line and not line.startswith(("#", "-r ")):
                 name = line.split(" @ ")[0].split("==")[0]
                 packages[name] = _wheel(name)
-    return {"wheels": packages, "libc": platform.libc_ver(), "python": platform.python_implementation(),
+    return {"decimal": str(checkpoint.prescription_context()),
+            "wheels": packages, "libc": platform.libc_ver(), "python": platform.python_implementation(),
             "profiles": PROFILES, "actions": ACTIONS, "sources": [asdict(s) for s in SOURCES],
             "layouts": {name: asdict(layout) for name, layout in LAYOUTS.items()}}
 

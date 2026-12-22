@@ -66,6 +66,11 @@ creates its own temporary Kit tree with single-worker studies. The
 parent alone publishes results. Use Python's `if __name__ == "__main__":`
 guard when starting a process pool in a script.
 
+Serial execution, workers and replay use the same private 28-digit
+decimal context with round-half-to-even. This keeps prescription text
+and native identities independent of caller precision. The caller's
+decimal context is restored after each job.
+
 - Set `stop_after=N` to admit up to N new jobs. Pass a `threading.Event`
   as `cancel` to stop admission cooperatively. Already admitted jobs
   drain before return. Check `run["complete"]` before using the results.
@@ -120,7 +125,7 @@ policy decisions, measurements and terminal reason.
 
 Reuse requires the same job including seeds, local optical code and
 fixture hashes, Lens index, requirement files, field profiles, source
-layouts, Python and platform, and installed wheel payload identities.
+layouts, decimal settings, Python, platform and installed wheel payload identities.
 The latter use distribution metadata from the pinned wheels. Keep the
 installation fixed and use trusted storage. Cached JSON is checked for
 corruption and wrong keys. A damaged entry stops the run. Resume without

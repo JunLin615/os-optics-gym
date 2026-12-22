@@ -4,6 +4,7 @@ import argparse
 from collections import Counter
 from concurrent.futures import FIRST_COMPLETED, ProcessPoolExecutor, wait
 from dataclasses import asdict, dataclass
+from decimal import localcontext
 import multiprocessing
 import os
 from pathlib import Path
@@ -50,11 +51,12 @@ def mix(seed=0):
 
 
 def _execute(job):
-    if job.workload == "baseline":
-        from .imaging.study import case
-        return case(job.spec)
-    from .imaging.eyepiece import example
-    return example(job.spec, job.sampling_seed)
+    with localcontext(checkpoint.prescription_context()):
+        if job.workload == "baseline":
+            from .imaging.study import case
+            return case(job.spec)
+        from .imaging.eyepiece import example
+        return example(job.spec, job.sampling_seed)
 
 
 def _initialize():
@@ -162,10 +164,11 @@ def replay(jobs, directory):
     require(run["complete"], "Incomplete simulation")
     for job in jobs:
         record = run["episodes"][job.key]
-        if job.workload == "baseline":
-            study.check_case(record, job.spec)
-        else:
-            eyepiece.verify(record, job.spec, job.sampling_seed)
+        with localcontext(checkpoint.prescription_context()):
+            if job.workload == "baseline":
+                study.check_case(record, job.spec)
+            else:
+                eyepiece.verify(record, job.spec, job.sampling_seed)
     return run
 
 

@@ -1,5 +1,6 @@
 from copy import deepcopy
 from dataclasses import replace
+from decimal import ROUND_DOWN, getcontext, localcontext
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from threading import Event
@@ -54,6 +55,22 @@ class OpticalCacheTests(unittest.TestCase):
         altered = other["episodes"][failed_repair.key]["task"]["brief"]
         self.assertNotEqual(original["field"], altered["field"])
         self.assertNotEqual(digest(original["initial"]), digest(altered["initial"]))
+
+    def test_decimal_precision_in_callers_cannot_change_cached_prescriptions(self):
+        jobs = mix()[-1:]
+        with localcontext(prec=12) as caller:
+            cold = simulate(jobs, self.root / "low", cache=self.cache)
+            self.assertIs(getcontext(), caller)
+            self.assertEqual(caller.prec, 12)
+        warm = simulate(jobs, self.root / "normal", cache=self.cache, on_event=self.capture)
+        self.assertEqual(self.events, [(jobs[0].key, "cache")])
+        self.assertEqual(cold, warm)
+        self.assertEqual(simulation.replay(jobs, self.root / "normal"), warm)
+        with localcontext(prec=9, rounding=ROUND_DOWN) as caller:
+            self.assertEqual(simulate(jobs, self.root / "spawn", workers=2), cold)
+            self.assertEqual(simulation.replay(jobs, self.root / "low"), cold)
+            self.assertIs(getcontext(), caller)
+            self.assertEqual(caller.rounding, ROUND_DOWN)
 
     def test_identity_covers_native_inputs_sampling_and_installed_wheels(self):
         job = self.jobs[0]

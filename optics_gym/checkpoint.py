@@ -1,6 +1,7 @@
 """Local, single-writer checkpoints for private optical workloads on Linux."""
 
 from contextlib import contextmanager
+from decimal import Context, DivisionByZero, InvalidOperation, Overflow, ROUND_HALF_EVEN
 import fcntl
 from hashlib import file_digest
 from importlib.metadata import distribution, version
@@ -13,6 +14,12 @@ from tempfile import NamedTemporaryFile
 from .records import canonical, digest, require, unique_fields
 
 ROOT = Path(__file__).resolve().parents[1]
+
+
+def prescription_context():
+    """Reproduce standard decimal arithmetic regardless of the client or process."""
+    return Context(prec=28, rounding=ROUND_HALF_EVEN, Emin=-999999, Emax=999999,
+                   capitals=1, clamp=0, traps=[InvalidOperation, DivisionByZero, Overflow])
 
 
 def _hash(path):
