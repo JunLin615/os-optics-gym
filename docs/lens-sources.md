@@ -35,8 +35,8 @@ Engine 0.14.0. Import reopens the Project with the [pinned Engine
 The index snapshot is `d32b80cb713d6440`. The loader checks the entire
 bundled SQLite file by SHA-256 before opening it explicitly. It ignores
 machine-local index settings. Only the four selected records enter the
-search. Their attributions specify MIT redistribution and require only
-`LICENSE`. No raw source handbook or patent documents are bundled.
+search. The four attribution and permission records are also bound by a
+separate digest. They specify MIT redistribution and require only `LICENSE`. No raw source handbook or patent documents are bundled.
 
 | Split | Name | Lens ID | Optical family | Source |
 | --- | --- | --- | --- | --- |

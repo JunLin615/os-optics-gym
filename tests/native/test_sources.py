@@ -73,12 +73,14 @@ class LensTests(unittest.TestCase):
         with sources._index() as index:
             licenses = index.licenses()
         path = "licenses/attributions.json"
-        grants = json.loads(licenses[path])
-        grants[SOURCES[0].record_id]["notice_paths"].append("extra.txt")
-        licenses[path] = json.dumps(grants)
-        with patch.object(Index, "licenses", return_value=licenses), self.assertRaisesRegex(
-                ValueError, "terms"):
-            search("train")
+        for field, changed in (("notice_paths", ["LICENSE", "extra.txt"]),
+                               ("redistribution", "This record is not MIT."), ("attribution", "")):
+            grants = json.loads(licenses[path])
+            grants[SOURCES[0].record_id][field] = changed
+            altered = licenses | {path: json.dumps(grants)}
+            with self.subTest(field=field), patch.object(Index, "licenses", return_value=altered), \
+                    self.assertRaisesRegex(ValueError, "terms"):
+                search("train")
 
     def test_export_includes_exact_project_notice_and_lineage(self):
         with tempfile.TemporaryDirectory() as tmp:

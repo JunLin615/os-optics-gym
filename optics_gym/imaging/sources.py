@@ -12,10 +12,11 @@ import os_optics_lens as lens
 from os_optics_lens import query
 from os_optics_lens.store import open_index
 
-from ..records import canonical, require, unique_fields
+from ..records import canonical, digest, require, unique_fields
 
 ROOT = Path(__file__).resolve().parents[2]
 INDEX_SHA256 = "9047c273bf2e4eae3b74d77c1f675560dd2246553bdd124d2483edb2ce5e8d5f"
+GRANTS_SHA256 = "962be1ad8aaa57e0158f732e5aace1b6c90159a2fe2b09d5cfb3297bccff1345"
 EFL = "first_order.effective_focal_length_mm"
 
 
@@ -77,6 +78,8 @@ def _search(index, split, focal_mm):
     notice = licenses["LICENSE"].encode("utf-8")
     require(notice == (ROOT / "LICENSE").read_bytes(), "Unexpected Lens license text")
     permissions = json.loads(licenses["licenses/attributions.json"], object_pairs_hook=unique_fields)
+    grants = {s.record_id: permissions.get(s.record_id) for s in SOURCES}
+    require(digest(grants) == GRANTS_SHA256, "Unexpected redistribution terms or attribution")
     allowed = {s.record_id: s for s in SOURCES if s.split == split}
     matches = []
     for hit in response["result"]["candidates"]:
@@ -85,9 +88,7 @@ def _search(index, split, focal_mm):
         require(source is not None and hit["revision"] == 1 and hit["configuration_id"] is None
                 and hit["family"] == source.family
                 and hit["original_reference"]["reference"] == source.reference, "Unexpected Lens result")
-        grant = permissions[key]
-        require(grant["notice_paths"] == ["LICENSE"] and "MIT" in grant["redistribution"],
-                "Unexpected redistribution terms")
+        grant = grants[key]
         raw = index.get_record(key, 1)
         matches.append({
             "name": source.name, "record_id": key, "revision": 1, "title": hit["title"],
