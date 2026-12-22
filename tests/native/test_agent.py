@@ -64,7 +64,14 @@ class AgentTests(unittest.TestCase):
     def test_failed_verification_keeps_the_real_kit_branch_at_its_parent(self):
         with Agent(RAMSDEN) as agent:
             root = agent.observe()["kit_node"]
-            with patch("optics_gym.imaging.history.tree.show", side_effect=OSError("unreadable child")):
+            show = tree.show
+
+            def fail_child(node, **options):
+                if node != root:
+                    raise OSError("unreadable child")
+                return show(node, **options)
+
+            with patch("optics_gym.imaging.history.tree.show", side_effect=fail_child):
                 response = agent.call("edit", action=POWER)
             self.assertEqual(response["error"], "tool_failure")
             self.assertEqual(response["cost"], {"calls": 1, "work": 1})
@@ -97,13 +104,24 @@ class AgentTests(unittest.TestCase):
             self.assertTrue(agent.call("submit")["ok"])
             self.assertEqual(digest(agent.finish()["submitted"]), nodes[0]["project_sha256"])
 
-    def test_submission_rechecks_the_active_kit_tip(self):
-        with Agent(RAMSDEN) as agent:
-            root = agent.observe()["kit_node"]
-            agent.call("edit", action=POWER)
-            tree.set_ref("b0", root, workspace=agent._tree.workspace, requirement=None)
-            self.assertEqual(agent.call("submit")["error"], "tool_failure")
-            self.assertIsNone(agent.finish()["submitted"])
+    def test_every_tool_rechecks_kit_tips_before_using_retained_projects(self):
+        for tool, args in (("inspect", {}), ("compare", {"branch": "b0"}), ("fork", {}), ("submit", {})):
+            with self.subTest(tool=tool), Agent(RAMSDEN) as agent:
+                opts = {"workspace": agent._tree.workspace, "requirement": None}
+                root = agent.observe()["kit_node"]
+                agent.call("measure")
+                agent.call("fork")
+                agent.call("edit", action=POWER)
+                agent.call("measure")
+                tree.set_ref("b1", root, **opts)
+                response = agent.call(tool, **args)
+                self.assertEqual(response["error"], "tool_failure")
+                self.assertEqual(response["cost"]["calls"], 1)
+                self.assertIsNone(response["result"])
+                self.assertEqual(set(agent.observe()["branches"]), {"b0", "b1"})
+                self.assertEqual(tree.resolve("b1", **opts), root)
+                self.assertEqual(agent.call("submit")["error"], "closed")
+                self.assertIsNone(agent.finish()["submitted"])
 
     def test_competing_kit_branches_and_fresh_submission(self):
         with Agent(RAMSDEN) as agent:

@@ -120,6 +120,7 @@ class Agent:
         self._remaining["calls"] -= 1
         result = error = None
         try:
+            self._tree.verify()
             result = self._invoke(command["tool"], command["args"])
         except Refused as exc:
             error = str(exc)
@@ -174,10 +175,7 @@ class Agent:
             return {"current": self._readings[node], "other": self._readings[other]}
         if tool == "rollback":
             expect(args.keys() == {"kit_node"}, "invalid_args")
-            try:
-                history.rollback(args["kit_node"])
-            except ValueError:
-                raise Refused("not_ancestor") from None
+            expect(history.rollback(args["kit_node"]), "not_ancestor")
             return history.identity(history.current)
         if tool == "edit":
             expect(args.keys() == {"action"}, "invalid_args")
@@ -196,7 +194,7 @@ class Agent:
         if tool in ("measure", "submit"):
             expect(not args, "invalid_args")
             self._spend(1)
-            project = history.verified_current()
+            project = history.project()
             evidence = measure(project)
             reading = {**history.identity(node), "evidence": evidence, "available": available(project, evidence),
                        "meets": meets(self._brief, project, evidence)}

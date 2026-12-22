@@ -18,6 +18,7 @@ class History:
         self.workspace = Path(self._temp.name)
         self._options = {"workspace": self.workspace, "requirement": None}
         self._documents = {}
+        self._parents = {}
         self.branches = {}
         self.active = "b0"
         self.commit(initial)
@@ -35,6 +36,22 @@ class History:
     def identity(self, node):
         return {"kit_node": node, "project_sha256": digest(self._documents[node])}
 
+    def _verify_node(self, node, project, parents):
+        info = tree.show(node, **self._options)
+        artifact, = info["identity"]["artifacts"]
+        require(artifact["role"] == "gym-source" and artifact["sha256"] == digest(project),
+                "Kit failed to preserve exact Project bytes")
+        require(info["verification"]["ok"] and info["identity"]["parents"] == parents
+                and info["identity"]["project"]["hash"] == load_project(project).content_hash(),
+                "Kit failed to preserve Project and parent")
+
+    def verify(self):
+        """Fail closed if a retained branch or its stored evidence has changed."""
+        for branch in self.branches:
+            self.tip(branch)
+        for node in set(self.branches.values()):
+            self._verify_node(node, self._documents[node], self._parents[node])
+
     def commit(self, project):
         parent = self.branches.get(self.active)
         path = self.workspace / "candidate.json"
@@ -47,17 +64,12 @@ class History:
         result = tree.commit(path, branch="proposed", parents=parents,
                              artifacts=[("gym-source", path)], **self._options)
         node = result["node_id"]
-        info = tree.show(node, **self._options)
-        artifact, = info["identity"]["artifacts"]
-        require(artifact["role"] == "gym-source" and artifact["sha256"] == digest(project),
-                "Kit failed to preserve exact Project bytes")
-        require(info["verification"]["ok"] and info["identity"]["parents"] == parents
-                and info["identity"]["project"]["hash"] == load_project(project).content_hash(),
-                "Kit failed to preserve Project and parent")
+        self._verify_node(node, project, parents)
         require(node not in self._documents or digest(self._documents[node]) == digest(project),
                 "Ambiguous Kit Project")
         tree.set_ref(self.active, node, expect=parent or "none", **self._options)
         self._documents[node] = deepcopy(project)
+        self._parents[node] = parents
         self.branches[self.active] = node
         return {"parent": parent, **self.identity(node)}
 
@@ -73,14 +85,6 @@ class History:
         require(tree.resolve(branch, **self._options) == node, "Kit branch changed")
         return node
 
-    def verified_current(self):
-        node = self.tip(self.active)
-        info = tree.show(node, **self._options)
-        artifact, = info["identity"]["artifacts"]
-        require(info["verification"]["ok"] and artifact["sha256"] == digest(self._documents[node]),
-                "Kit Project changed")
-        return self.project(node)
-
     def switch(self, branch):
         self.tip(branch)
         self.active = branch
@@ -88,8 +92,11 @@ class History:
     def rollback(self, target):
         node = self.current
         while node != target:
-            parents = tree.show(node, **self._options)["identity"]["parents"]
-            require(parents, "Expected an ancestor of this branch")
+            parents = self._parents[node]
+            if not parents:
+                return False
             node, = parents
+            self._verify_node(node, self._documents[node], self._parents[node])
         tree.set_ref(self.active, node, expect=self.current, **self._options)
         self.branches[self.active] = node
+        return True
