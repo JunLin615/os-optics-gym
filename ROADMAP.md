@@ -1,10 +1,10 @@
 # Gym roadmap
 
-**Current stage G1. Develop in parallel with Arena.** Start with the first
-unfinished item below. The [integration lock](integration.lock.json) controls
-official Arena adoption only. A pending lock allows development, tests and
-merges of Gym features. Record upstream gaps in the [handoff](docs/arena-handoff.md)
-and move to the next independent item without polling Arena.
+**G0 and G1 passed independent audits.** The offline items below are complete.
+The next listed milestone is [official Arena adoption](#official-arena-adoption).
+The [integration lock](integration.lock.json) controls official adoption only.
+A pending lock allows development, tests and merges of independent Gym features.
+Record upstream gaps in the [handoff](docs/arena-handoff.md) without polling Arena.
 
 ## G0. Build a replayable offline environment
 
@@ -45,6 +45,10 @@ tests to CI. Request an independent Gym stage audit with reproduction
 commands, results and known limits. Resolve blockers before advancing.
 
 ## G1. Prepare training workloads independently
+
+**Complete.** The [independent G1 audit](docs/reviews/g1.md) passed on the
+integrated work through #13. It includes the offline batch and training
+reproduction commands, extended checks, review evidence and known limits.
 
 1. **Generate task variants. Done.** [Two native families](docs/workloads.md)
    have separate train and evaluation assignments. Verify the ancestry,
