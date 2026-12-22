@@ -49,7 +49,9 @@ choosing how many workers to use.
 tasks in Stable-Baselines3. Compare a charged refusal, a successful edit
 and the remeasured submission on the same detector. [Export an A2C
 rollout](docs/rl.md#export-and-check-a-rollout) and check it against fresh
-actions and measurements before using any training data.
+actions and measurements before using any training data. [Run a CPU
+update and reload the policy](docs/rl.md#take-one-cpu-step) using eight
+verified decisions.
 
 ## Run a focus episode
 

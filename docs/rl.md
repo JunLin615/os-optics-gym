@@ -218,3 +218,59 @@ can change the sampled policy update. Use the commands in a dedicated
 CPU process. The collector uses the pinned SB3 setup hook and callback
 fields and temporarily controls random generators and CPU thread count.
 Recheck the API and numerical results before changing versions.
+
+## Take one CPU step
+
+Use the [cached RL environment](#run-a-refinement). Start with a new
+directory. The first command after setup produces the training batch.
+The next two commands run the same experiment independently.
+
+```sh
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1
+rl_python() {
+  uv run --offline --no-project --python 3.12 --with-requirements tools/rl-requirements.txt python "$@"
+}
+OUT=$(mktemp -d)
+PYTHONHASHSEED=37 rl_python -m optics_gym.rl.rollout --seed 17 --save "$OUT/train.json"
+PYTHONHASHSEED=91 rl_python -m optics_gym.rl.update "$OUT/train.json" --save "$OUT/policy.json"
+PYTHONHASHSEED=319 rl_python -m optics_gym.rl.update "$OUT/train.json" --replay "$OUT/policy.json"
+```
+
+Both invocations check the entire rollout before the optimizer can run.
+Each starts with the same seed, collects eight decisions on two training
+eyepieces and calls the pinned A2C trainer once. Replay redoes this
+single step from the initial policy. It leaves the saved model untouched.
+Use `--seed` consistently to try another initial policy.
+
+The model has 2,360 parameters. The actor and critic each have a
+16-unit tanh layer. SB3 uses the whole batch with learning rate
+0.0007, value coefficient 0.5, no entropy bonus and gradient norm
+limit 0.5. The first RMSprop step uses zero initial running average,
+decay 0.99 and epsilon 0.00001. For a clipped gradient g the parameter
+change is −0.0007 g / (√(0.01 g²) + 0.00001). The test independently
+checks this change for every parameter.
+
+### What changed
+
+With seed 17, Python 3.12.16 and the pinned CPU wheels, the mean total
+variation of the eight action distributions was 0.0153787. For each
+observation take half the sum over all 23 actions of the absolute
+probability changes. Then average across observations. This shows
+that the actor changed. It provides no evidence of optical improvement.
+
+- Initial tensors `20c82066cc603137d233e2384d138a3149b0cbdee1ed7cf829bdf0ad443ae06b`
+- Updated tensors `312432cf308597871f3861660faefe0fbaaaeb8d4814bc18cb4a27dc7dd2ca45`
+
+The local `gym.a2c-policy.v1` file contains float32 parameters encoded
+as JSON numbers, the training header and notices, trainer and rollout
+digests, update count and distribution change. It is for inference.
+It omits optimizer state. Keep the rollout with it for reproduction.
+
+Both commands load the saved values into a new CPU policy, compare all
+tensors by digest and require identical probabilities on every training
+observation. For inference from Python call
+`load_policy(path, expected_sha256=identity)` from `optics_gym.rl.update`
+with the **Policy identity** printed by the trusted update. This is the
+digest of the whole canonical record, distinct from the tensor hashes
+above. Keep that value separately. Computing it from an untrusted file
+cannot verify its origin.
