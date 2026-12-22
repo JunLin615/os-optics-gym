@@ -1,9 +1,9 @@
 # Gym roadmap
 
-**G7 pending Arena release evidence.** G0 through [G6](docs/reviews/g6.md)
-passed independent audits. The [handoff](docs/arena-handoff.md) describes
-the required A3 release and independent verification. Keep the official
-lock pending.
+**Next: G8, lens design curriculum.** G0 through [G6](docs/reviews/g6.md)
+passed independent audits. Continue directly from G6 through G8–G13.
+G7 is a separate integration checkpoint. No training stage requires G7,
+an Arena checkout or a competition release.
 
 | Stage | Deliverable | Acceptance evidence |
 | --- | --- | --- |
@@ -13,6 +13,12 @@ lock pending.
 | G5 | Parallel simulation | Reproduce serial results and measure throughput |
 | G6 | RL interfaces | Run a local policy update and evaluate on held-out tasks |
 | G7 | Official Arena adoption | Reproduce an archived score from a locked release |
+| G8 | Lens design curriculum | Replay feasible tasks across families and difficulty levels |
+| G9 | Language model tool calls | Reconstruct a native Project from a conversation |
+| G10 | Hybrid optical design | Compare agent decisions and numerical search at equal cost |
+| G11 | Supervised fine-tuning (SFT) | Train and reload a small tool-calling policy on CPU |
+| G12 | Group relative policy optimization (GRPO) | Verify a grouped policy update against optical rollouts |
+| G13 | Scaled training and evaluation | Resume a mixed workload and compare held-out performance |
 
 ### How to advance
 
@@ -20,7 +26,7 @@ lock pending.
   regression suite and add behavior tests. At each stage boundary obtain a
   separate independent audit, record evidence under `docs/reviews/`, resolve
   findings and obtain verification. After a pass, advance autonomously.
-- For G2–G6 use native OS Projects, redistributable fixtures with notices and
+- For all independent stages use native OS Projects, redistributable fixtures with notices and
   pinned public OS APIs. Record exact development inputs separately from the
   [official integration lock](integration.lock.json). Keep old replay fixtures
   working. Do not depend on sibling checkouts or follow upstream branches.
@@ -32,6 +38,11 @@ lock pending.
 - Keep the offline examples usable without model credentials. Include a small
   live OS calculation in the development verification for physics changes.
   No paid services or large training runs are required.
+- Take G8–G13 in order. Update the next action after each audit. If an
+  optional model, GPU or upstream feature is missing, exercise the supported
+  CPU path and document the gap. Continue ready work within the stage.
+  Review G7 separately at the quarterly integration review after a release.
+  When the independent stages pass, hand off results and remaining gaps.
 
 ## G0. Build a replayable offline environment
 
@@ -215,6 +226,114 @@ Exercise the released evaluator through the same Gym environment used at G6.
 Keep its official result immutable under changes to rewards and policy budgets.
 
 Exit evidence: the independent G7 audit reproduces an archived ranked entry
-offline and verifies the negative example, provenance and rollback. If Arena
-has not released the required evidence, finish all independent G2–G6 work
-and leave a precise handoff. Keep the integration lock pending.
+offline and verifies the negative example, provenance and rollback. Until
+then keep the integration lock pending and continue independent training work.
+
+## G8. Build a lens design curriculum
+
+1. Expand the G3 workload with at least two new source families from pinned
+   MIT designs or original native examples. Cover at least three lens types
+   across the suite. Include a finite-conjugate task where supported. Record
+   the object, detector, field, wavelengths, aperture and allowed variables.
+2. Progress from single-variable correction through coupled adjustments to
+   structural repair. Generate seeded variants with a hidden, retraceable
+   solution for each feasible brief. Report unresolved designs separately.
+3. Assign source families to training, validation and final evaluation before
+   deriving variants. Reserve fresh families for final tests. Use the published
+   G6 cases for regression. Set progression rules from training outcomes only.
+
+Exit evidence: regenerate the curriculum offline, replay witnesses on the
+fixed optical setup and reject a cross-split derivative. Report success,
+worst-field error and work by level for the existing search baseline. Show
+how a training run advances or repeats a level without reading test results.
+
+## G9. Collect tool-using conversations
+
+1. Wrap the G4 tools in a model-neutral conversation interface. Show the
+   brief, units, available actions, observed results and remaining budget.
+   Support inspection, edits, measurement, optimization, rollback and submission.
+2. Run a local scripted client through the same interface as an external
+   policy. Include a rejected call, recovery and a branch comparison.
+   Preserve call IDs, tool output, native Project and Kit ancestry and costs.
+3. Export versioned training conversations and a documented Qwen-compatible
+   example for a specific, pinned chat template. Keep model adapters optional.
+   Exclude hidden solutions, future results, private reasoning and evaluation
+   families from training. Retain failed attempts for analysis.
+
+Exit evidence: replay the conversation without a model and independently
+retrace the submitted Project. Check template rendering and parsing with
+offline examples. Detect mismatched tool replies and verify that an invalid
+edit consumes its prescribed budget without changing the lens.
+
+## G10. Combine agent decisions with optical optimization
+
+1. Implement a multi-step controller that selects variables or structures,
+   calls bounded Kit optimization, inspects the full field and aperture,
+   and retains or rolls back a candidate. Include a coupled optical trade-off.
+2. Compare scripted search, numerical optimization alone and the hybrid
+   controller on the same starts with equal work limits. Charge internal
+   probes, unsuccessful calls and retries. Report actual evaluations.
+3. Capture reproducible training demonstrations with the G9 interface.
+   Separate successful actions from failed branches and recovery examples.
+   Use validation cases to diagnose failures and choose defaults.
+
+Exit evidence: replay a recovery and a successful multi-step design, retrace
+the final lenses and report constraint satisfaction, physical errors and cost
+by family. Show a case where the optimizer's internal objective alone would
+give an incomplete design decision. Report losses as well as wins.
+
+## G11. Fine-tune a tool-calling language model
+
+1. Build training batches from G9 and G10 with explicit action targets.
+   Mask prompts, tool outputs and padding. Preserve complete tool exchanges
+   at context limits. Test the token boundaries on a multi-turn example.
+2. Provide a pinned, optional local training recipe for a Qwen-family causal
+   model with user-supplied weights. Exercise the same training path on CPU
+   with a tiny locally initialized model and offline tokenizer fixtures.
+   Record data identity, template, seeds, optimizer and checkpoint settings.
+3. Reload the checkpoint, generate calls and execute them in Gym. Compare
+   initial and trained policies on validation tasks under equal budgets.
+   Report parsing, successful edits, brief completion and optical errors.
+
+Exit evidence: independently check masked loss and a parameter update,
+reproduce generation after reload and reject evaluation data at ingest.
+Distinguish the small CPU experiment from any full-model results. A failed
+design remains a valid experimental outcome when measured correctly.
+
+## G12. Train on groups of optical trajectories
+
+1. Sample multiple completions for each training brief from the same policy
+   snapshot. Give each rollout its own Project, random stream and equal
+   budget. Record action token probabilities, termination and optical evidence.
+2. Define the training reward, within-group normalization, clipping, token
+   masks and any reference-policy penalty. Specify how ties, invalid calls,
+   unavailable readings and exhausted budgets affect the update. Keep
+   measurements immutable and use no official score while G7 is pending.
+3. Run a bounded CPU GRPO experiment from the G11 checkpoint. Compare the
+   starting and updated policies using fixed validation seeds. Retain raw
+   optical outcomes alongside reward and optimization statistics.
+
+Exit evidence: reproduce advantages, probability ratios, loss and a gradient
+step on a hand-checkable batch. Exercise equal rewards and a failed design.
+Verify a real OS rollout group, reload the policy and show that reward
+changes cannot alter recorded optics or leak future information into calls.
+
+## G13. Scale and evaluate the training loop
+
+1. Extend the G5 workers to schedule policy generation, optical tools and
+   learner updates with bounded queues, memory and CPU usage. Pin the
+   sampling policy for each group. Account for retries and incomplete groups.
+2. Checkpoint the learner, sampler and outstanding work. Interrupt and
+   resume mid-group. Compare against uninterrupted execution with declared
+   numerical tolerances. Measure throughput, tail latency, peak memory,
+   worker utilization and time spent on generation, tracing and learning.
+3. Freeze training choices before opening the G8 final evaluation split.
+   Compare scripted, numerical, hybrid, SFT and GRPO policies on matched
+   tasks, seeds and optical work limits. Report inference cost separately.
+   Include sample counts, uncertainty, failures and results by lens type.
+
+Exit evidence: reproduce a bounded end-to-end run offline from native tasks
+to submitted Projects. Verify no duplicated updates or missing charges after
+restart. Compare serial and parallel runs and independently retrace final
+designs. Report where learning helps or fails, including inconclusive results.
+Publish reproduction commands and resource requirements in the stage report.
