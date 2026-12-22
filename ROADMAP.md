@@ -254,9 +254,9 @@ how a training run advances or repeats a level without reading test results.
 
 ## G9. Collect tool-using conversations
 
-1. Wrap the G4 tools in a model-neutral conversation interface. Show the
-   brief, units, available actions, observed results and remaining budget.
-   Support inspection, edits, measurement, optimization, rollback and submission.
+1. **Model-neutral tools. Done.** [Replay an optical conversation](docs/conversations.md).
+   It exposes the brief, units, allowed calls and remaining budget.
+   All G4 tools operate on native lessons with the full G8 goals.
 2. Run a local scripted client through the same interface as an external
    policy. Include a rejected call, recovery and a branch comparison.
    Preserve call IDs, tool output, native Project and Kit ancestry and costs.

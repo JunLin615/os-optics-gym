@@ -65,6 +65,9 @@ A 2.56 µm spot can still fail the mechanical requirement.
 [Run the curriculum search](docs/curriculum.md#replay-the-search-and-choose-a-level)
 to see why eight successful focus corrections advance training and
 seven optically sharp designs leave it on the coupled level.
+[Recover from a rejected tool call](docs/conversations.md) and
+let Kit fit a permitted radius. Replay the conversation and trace
+the submitted Project without a model.
 
 ## Run a focus episode
 
