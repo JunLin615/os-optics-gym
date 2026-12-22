@@ -6,6 +6,7 @@ from hashlib import sha256
 import json
 import math
 from pathlib import Path
+import re
 
 from os_optics.local import EvaluationSession, load_project
 
@@ -60,8 +61,12 @@ def _set_glass(project, model, name):
         rows.append(material)
     require(named(rows, "material_id", name) == material, "Conflicting glass definition")
     model["media"] = [name]
+    _prune_materials(project)
+
+
+def _prune_materials(project):
     used = {m for row in project["optical_models"] for m in row["model"].get("media", ())}
-    project["model_materials"] = [m for m in rows if m["material_id"] in used]
+    project["model_materials"] = [m for m in project["model_materials"] if m["material_id"] in used]
 
 
 def _number(value, lower, upper):
@@ -167,9 +172,45 @@ def _apply(project, action, order):
         _set_glass(project, model, value)
 
 
-def edit(project, action):
-    """Return a detached, geometry-checked Project or raise without changing the input."""
-    require(type(action) is dict and type(action.get("op")) is str, "Expected a prescription action")
+def _insert(project, action, order):
+    keys = {"op", "element", "after", "gap_mm", "thickness_mm", "front_mm", "back_mm", "glass"}
+    require(action.keys() == keys, "Unexpected or missing insert fields")
+    name = action["element"]
+    require(type(name) is str and re.fullmatch(r"L[1-9][0-9]?", name), "Expected lens ID L1 to L99")
+    require(not any(c["instance_id"] == name for c in project["components"])
+            and not any(m["model_id"] == name for m in project["optical_models"]), "ID already in use")
+    previous = named(project["components"], "instance_id", action["after"])
+    require(action["after"] in order, "Expected a lens or stop predecessor")
+    z = _placed_z(_rear(project, previous), action["gap_mm"])
+    template = singlet()
+    lens = named(template["components"], "instance_id", "L1")
+    model = lens_model(template, "L1")
+    lens.update(instance_id=name, optical_model_id=name,
+                custom_part={"custom_part_key": name, "description": "Gym inserted lens"})
+    lens["nominal_pose"]["position_mm"][2] = z
+    for key, surface in (("front_mm", "S1"), ("back_mm", "S2")):
+        _surface_edit(model, {"op": "radius", "surface": surface, "value": action[key]})
+    model["surfaces"][1]["vertex_z_mm"] = _text(_number(action["thickness_mm"], 0.5, 10))
+    project["components"].append(lens)
+    project["optical_models"].append({"model_id": name, "model": model})
+    _set_glass(project, model, action["glass"])
+    order.insert(order.index(action["after"]) + 1, name)
+
+
+def _remove(project, action, order):
+    require(action.keys() == {"op", "element"}, "Expected a lens ID to remove")
+    name = action["element"]
+    lens_model(project, name)
+    require(len(order) > 2, "Keep at least one lens")
+    part = named(project["components"], "instance_id", name)
+    project["components"].remove(part)
+    model = named(project["optical_models"], "model_id", part["optical_model_id"])
+    project["optical_models"].remove(model)
+    _prune_materials(project)
+    order.remove(name)
+
+
+def _adjust(result, action, order):
     op = action["op"]
     keys = {"op", "element", "value"}
     if op in SURFACE_UNITS:
@@ -183,8 +224,15 @@ def edit(project, action):
         require(type(action.get("unit")) is str and action["unit"] == SURFACE_UNITS.get(op, "mm"),
                 "Incorrect edit unit")
     require(action.keys() == keys, "Unexpected or missing edit fields")
+    _apply(result, action, order)
+
+
+def edit(project, action):
+    """Return a detached, geometry-checked Project or raise without changing the input."""
+    require(type(action) is dict and type(action.get("op")) is str, "Expected a prescription action")
     result = deepcopy(project)
     order = optical_order(project)
-    _apply(result, action, order)
+    handler = {"insert": _insert, "remove": _remove}.get(action["op"], _adjust)
+    handler(result, action, order)
     validate_geometry(result, order)
     return result
