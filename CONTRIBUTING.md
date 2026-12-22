@@ -9,7 +9,9 @@ python tools/check.py
 git diff --check
 ```
 
-The foundation check covers repository contracts. Each new executable feature
+The foundation check validates the pending lock and the links in the
+[G0 handoff](docs/arena-handoff.md). It also tests invalid copies in memory.
+Use `python tools/check.py -v` to see the cases. Each new executable feature
 must add its own behavior tests to CI. Keep test inputs redistributable,
 deterministic and small. Never commit credentials or local run directories.
 
