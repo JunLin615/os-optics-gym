@@ -51,7 +51,9 @@ and the remeasured submission on the same detector. [Export an A2C
 rollout](docs/rl.md#export-and-check-a-rollout) and check it against fresh
 actions and measurements before using any training data. [Run a CPU
 update and reload the policy](docs/rl.md#take-one-cpu-step) using eight
-verified decisions.
+verified decisions. [Compare with a scripted search](docs/policy-comparison.md)
+on six held-out imaging tasks. The script met all six briefs, and the
+learned policy missed all six.
 
 ## Run a focus episode
 
