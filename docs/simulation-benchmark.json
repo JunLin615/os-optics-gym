@@ -1,0 +1,348 @@
+{
+  "code_sha256": {
+    "benchmark": "d7641083cd0d359abb55747995f635cd750a8ea2f5f42f5d1739e99d4fa6cd03",
+    "checkpoint": "01594cc8dc3df0282aae3df45ecb202f8add92da27648807af0af2f6c5e862ec",
+    "result_cache": "8ac23ff151aeaa36af0695f63355b6cb6c138f55c5750b92e68d6efa40774a57",
+    "simulation": "2fc1a26da05b94c46a657cb74d64530cc3abe88cfbbd900d46266cc616ded4e4"
+  },
+  "hardware": {
+    "cpu": "11th Gen Intel(R) Core(TM) i7-11700 @ 2.50GHz",
+    "kernel": "7.0.0-34-generic",
+    "logical_cpus": 16,
+    "machine": "x86_64",
+    "packages": {
+      "os-optics": "0.18.0",
+      "os-optics-kit": "0.9.0",
+      "os-optics-lens": "0.3.0"
+    },
+    "python": "3.12.16",
+    "ram_mib": 62743,
+    "system": "Linux"
+  },
+  "rows": [
+    {
+      "episodes": 16,
+      "episodes_s": 0.236029620045931,
+      "failure_rate": 0,
+      "largest_child_mib": 0,
+      "latency_s": {
+        "p50": 3.397091767,
+        "p95": 5.433593388
+      },
+      "mean_setup_s": 2.292130722,
+      "mean_wall_s": 16.94702554375,
+      "mode": "cold",
+      "peak_parent_mib": 216.0859375,
+      "trials": 4,
+      "workers": 1
+    },
+    {
+      "episodes": 16,
+      "episodes_s": 0.2965138951707386,
+      "failure_rate": 0,
+      "largest_child_mib": 210.12890625,
+      "latency_s": {
+        "p50": 3.434484018,
+        "p95": 7.594031078
+      },
+      "mean_setup_s": 2.29822044475,
+      "mean_wall_s": 13.490092927,
+      "mode": "cold",
+      "peak_parent_mib": 173.96875,
+      "trials": 4,
+      "workers": 2
+    },
+    {
+      "episodes": 16,
+      "episodes_s": 1.7216348724374277,
+      "failure_rate": 0,
+      "largest_child_mib": 0,
+      "latency_s": {
+        "p50": 0.003464749,
+        "p95": 0.010813681
+      },
+      "mean_setup_s": 2.301733537,
+      "mean_wall_s": 2.3233730125000003,
+      "mode": "warm",
+      "peak_parent_mib": 173.828125,
+      "trials": 4,
+      "workers": 1
+    },
+    {
+      "episodes": 16,
+      "episodes_s": 1.726479570904117,
+      "failure_rate": 0,
+      "largest_child_mib": 0,
+      "latency_s": {
+        "p50": 0.003670573,
+        "p95": 0.010010087
+      },
+      "mean_setup_s": 2.295216667,
+      "mean_wall_s": 2.316853363,
+      "mode": "warm",
+      "peak_parent_mib": 174.07421875,
+      "trials": 4,
+      "workers": 2
+    }
+  ],
+  "run_sha256": "8807745fd75490f5df18bd16157e90da75a877abe4a13d92e9c67f12969f4b6a",
+  "samples": [
+    {
+      "admitted": 4,
+      "largest_child_mib": 0,
+      "latency_s": {
+        "four": 3.359239828,
+        "huygens": 4.840797518,
+        "ramsden": 5.311448762,
+        "triplet": 1.116668382
+      },
+      "mode": "cold",
+      "peak_parent_mib": 212.4375,
+      "setup_s": 2.291121034,
+      "unpublished": 0,
+      "wall_s": 16.919358684,
+      "workers": 1
+    },
+    {
+      "admitted": 4,
+      "largest_child_mib": 0,
+      "latency_s": {
+        "four": 0.003074367,
+        "huygens": 0.004998248,
+        "ramsden": 0.010461676,
+        "triplet": 0.003223164
+      },
+      "mode": "warm",
+      "peak_parent_mib": 173.828125,
+      "setup_s": 2.290457148,
+      "unpublished": 0,
+      "wall_s": 2.312289142,
+      "workers": 1
+    },
+    {
+      "admitted": 4,
+      "largest_child_mib": 207.98828125,
+      "latency_s": {
+        "four": 3.344052436,
+        "huygens": 5.256861472,
+        "ramsden": 7.583517292,
+        "triplet": 3.419571678
+      },
+      "mode": "cold",
+      "peak_parent_mib": 172.84375,
+      "setup_s": 2.299448173,
+      "unpublished": 0,
+      "wall_s": 13.458831697,
+      "workers": 2
+    },
+    {
+      "admitted": 4,
+      "largest_child_mib": 0,
+      "latency_s": {
+        "four": 0.003356879,
+        "huygens": 0.007705851,
+        "ramsden": 0.009980119,
+        "triplet": 0.002681361
+      },
+      "mode": "warm",
+      "peak_parent_mib": 172.74609375,
+      "setup_s": 2.290354257,
+      "unpublished": 0,
+      "wall_s": 2.314289406,
+      "workers": 2
+    },
+    {
+      "admitted": 4,
+      "largest_child_mib": 0,
+      "latency_s": {
+        "four": 3.397091767,
+        "huygens": 4.85152482,
+        "ramsden": 5.433593388,
+        "triplet": 1.117474817
+      },
+      "mode": "cold",
+      "peak_parent_mib": 212.22265625,
+      "setup_s": 2.293860369,
+      "unpublished": 0,
+      "wall_s": 17.093629144,
+      "workers": 1
+    },
+    {
+      "admitted": 4,
+      "largest_child_mib": 0,
+      "latency_s": {
+        "four": 0.003464749,
+        "huygens": 0.005619547,
+        "ramsden": 0.010792436,
+        "triplet": 0.003369792
+      },
+      "mode": "warm",
+      "peak_parent_mib": 173.734375,
+      "setup_s": 2.323516867,
+      "unpublished": 0,
+      "wall_s": 2.346847416,
+      "workers": 1
+    },
+    {
+      "admitted": 4,
+      "largest_child_mib": 208.20703125,
+      "latency_s": {
+        "four": 3.375807394,
+        "huygens": 5.202877647,
+        "ramsden": 7.559734256,
+        "triplet": 3.434484018
+      },
+      "mode": "cold",
+      "peak_parent_mib": 173.22265625,
+      "setup_s": 2.291001763,
+      "unpublished": 0,
+      "wall_s": 13.469129828,
+      "workers": 2
+    },
+    {
+      "admitted": 4,
+      "largest_child_mib": 0,
+      "latency_s": {
+        "four": 0.003165187,
+        "huygens": 0.005009542,
+        "ramsden": 0.010010087,
+        "triplet": 0.002594389
+      },
+      "mode": "warm",
+      "peak_parent_mib": 173.84375,
+      "setup_s": 2.296985901,
+      "unpublished": 0,
+      "wall_s": 2.317945695,
+      "workers": 2
+    },
+    {
+      "admitted": 4,
+      "largest_child_mib": 0,
+      "latency_s": {
+        "four": 3.311532165,
+        "huygens": 4.834937128,
+        "ramsden": 5.305508348,
+        "triplet": 1.121714833
+      },
+      "mode": "cold",
+      "peak_parent_mib": 212.3203125,
+      "setup_s": 2.294139947,
+      "unpublished": 0,
+      "wall_s": 16.867914264,
+      "workers": 1
+    },
+    {
+      "admitted": 4,
+      "largest_child_mib": 0,
+      "latency_s": {
+        "four": 0.002893367,
+        "huygens": 0.004734508,
+        "ramsden": 0.00978748,
+        "triplet": 0.002665101
+      },
+      "mode": "warm",
+      "peak_parent_mib": 173.09765625,
+      "setup_s": 2.294373812,
+      "unpublished": 0,
+      "wall_s": 2.314545737,
+      "workers": 1
+    },
+    {
+      "admitted": 4,
+      "largest_child_mib": 208.0234375,
+      "latency_s": {
+        "four": 3.396839407,
+        "huygens": 5.205618433,
+        "ramsden": 7.590419146,
+        "triplet": 3.410295637
+      },
+      "mode": "cold",
+      "peak_parent_mib": 173.96875,
+      "setup_s": 2.295855331,
+      "unpublished": 0,
+      "wall_s": 13.51591432,
+      "workers": 2
+    },
+    {
+      "admitted": 4,
+      "largest_child_mib": 0,
+      "latency_s": {
+        "four": 0.002769465,
+        "huygens": 0.00511082,
+        "ramsden": 0.009849853,
+        "triplet": 0.002570263
+      },
+      "mode": "warm",
+      "peak_parent_mib": 173.796875,
+      "setup_s": 2.29859237,
+      "unpublished": 0,
+      "wall_s": 2.31907654,
+      "workers": 2
+    },
+    {
+      "admitted": 4,
+      "largest_child_mib": 0,
+      "latency_s": {
+        "four": 3.309696463,
+        "huygens": 4.875154735,
+        "ramsden": 5.322445462,
+        "triplet": 1.110417747
+      },
+      "mode": "cold",
+      "peak_parent_mib": 216.0859375,
+      "setup_s": 2.289401538,
+      "unpublished": 0,
+      "wall_s": 16.907200083,
+      "workers": 1
+    },
+    {
+      "admitted": 4,
+      "largest_child_mib": 0,
+      "latency_s": {
+        "four": 0.003003784,
+        "huygens": 0.005094085,
+        "ramsden": 0.010813681,
+        "triplet": 0.002236305
+      },
+      "mode": "warm",
+      "peak_parent_mib": 173.0234375,
+      "setup_s": 2.298586321,
+      "unpublished": 0,
+      "wall_s": 2.319809755,
+      "workers": 1
+    },
+    {
+      "admitted": 4,
+      "largest_child_mib": 210.12890625,
+      "latency_s": {
+        "four": 3.383089768,
+        "huygens": 5.238727448,
+        "ramsden": 7.594031078,
+        "triplet": 3.42417107
+      },
+      "mode": "cold",
+      "peak_parent_mib": 173.11328125,
+      "setup_s": 2.306576512,
+      "unpublished": 0,
+      "wall_s": 13.516495863,
+      "workers": 2
+    },
+    {
+      "admitted": 4,
+      "largest_child_mib": 0,
+      "latency_s": {
+        "four": 0.003670573,
+        "huygens": 0.004698945,
+        "ramsden": 0.00989611,
+        "triplet": 0.002682242
+      },
+      "mode": "warm",
+      "peak_parent_mib": 174.07421875,
+      "setup_s": 2.29493414,
+      "unpublished": 0,
+      "wall_s": 2.316101811,
+      "workers": 2
+    }
+  ],
+  "schema": "gym.benchmark-summary.v1"
+}
