@@ -184,9 +184,10 @@ episodes or contamination of another run.
    Bind the policy, environment, sampled actions, trainer targets and
    optical lineage. The ingest check rejects held-out data and future
    outcomes inserted into policy inputs.
-3. Demonstrate a small, bounded CPU policy update on training tasks. Save and
-   reload the policy. Compare against a scripted baseline on separate families
-   under equal budgets. Report success, physical quality, invalid actions and
+3. **Test a small policy update.** [Train and reload on CPU](docs/rl.md#take-one-cpu-step)
+   in one bounded step on the verified training batch. This part is done.
+   Next, compare against a scripted baseline on separate families under
+   equal budgets. Report success, physical quality, invalid actions and
    evaluation cost, including negative results.
 
 Exit evidence: reproduce a local rollout, update and held-out evaluation
