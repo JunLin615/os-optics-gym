@@ -13,6 +13,8 @@ no training runtime, package release or live connection to Arena.
 
 - [Constitution](CONSTITUTION.md) defines the boundary between training and judging.
 - [Roadmap](ROADMAP.md) lists the work available now and the Arena prerequisite.
+- [Arena handoff](docs/arena-handoff.md) maps the planning evidence to Gym decisions
+  and lists what an independent reviewer must still verify.
 - [Integration lock](integration.lock.json) records the dependency state.
 - [Agent instructions](AGENTS.md) describe continuous implementation and review.
 - [Contributing](CONTRIBUTING.md) explains how to propose a change.

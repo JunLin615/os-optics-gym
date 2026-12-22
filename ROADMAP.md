@@ -2,12 +2,12 @@
 
 ## G0. Prepare for the Arena handoff
 
-**Current stage.** The code dependency is intentionally pending. Arena has
-priority. A maintainer may prepare a short mapping from the published Arena
-contracts to training observations, action records and replay assertions as
-those contracts become available. Capture gaps locally. Do not build a second
-evaluator, start model runs or keep polling for changes. If no eligible work
-remains, leave a handoff and pause until a release is available.
+**Current stage. Paused for Arena.** The [G0 handoff](docs/arena-handoff.md)
+maps the pinned planning evidence to Gym observations, actions and replay
+checks. The [integration lock](integration.lock.json) stays pending.
+`python tools/check.py` checks the local contracts and planning references.
+It cannot verify a release. Capture gaps here. Do not poll upstream, build
+a second evaluator or start model runs.
 
 Exit evidence: the [Arena A3 milestone](https://github.com/JunLin615/os-optics-arena/blob/c3cfd242714eb2b4a6acf3a755720b4d89d8e5b6/ROADMAP.md)
 has passed its independent audit and a released bundle contains the following.
@@ -17,7 +17,9 @@ has passed its independent audit and a released bundle contains the following.
 - A reference report with components, score, measurement validity, precision
   and a negative example.
 
-An independent stage reviewer must verify this handoff before G1. Use the same
+Once that evidence is available, request independent Gym stage review of the
+release and archive replay. Record the report under `docs/reviews/`, resolve
+blocking findings and obtain independent verification before G1. Use the
 [review procedure](AGENTS.md) at each subsequent stage boundary.
 
 ## G1. Replay an archived design
