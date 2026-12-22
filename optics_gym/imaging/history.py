@@ -42,9 +42,15 @@ class History:
         parents = [] if parent is None else [parent]
         # Kit moves the named ref during commit. Stage on a private ref so a
         # failed verification cannot advance a branch visible to the policy.
-        result = tree.commit(path, branch="proposed", parents=parents, **self._options)
+        # Distinct edits (e.g. zero a4 on different faces) can normalize to
+        # the same OS object. Bind the exact Gym bytes into the Kit identity.
+        result = tree.commit(path, branch="proposed", parents=parents,
+                             artifacts=[("gym-source", path)], **self._options)
         node = result["node_id"]
         info = tree.show(node, **self._options)
+        artifact, = info["identity"]["artifacts"]
+        require(artifact["role"] == "gym-source" and artifact["sha256"] == digest(project),
+                "Kit failed to preserve exact Project bytes")
         require(info["verification"]["ok"] and info["identity"]["parents"] == parents
                 and info["identity"]["project"]["hash"] == load_project(project).content_hash(),
                 "Kit failed to preserve Project and parent")
@@ -66,6 +72,14 @@ class History:
         node = self.branches[branch]
         require(tree.resolve(branch, **self._options) == node, "Kit branch changed")
         return node
+
+    def verified_current(self):
+        node = self.tip(self.active)
+        info = tree.show(node, **self._options)
+        artifact, = info["identity"]["artifacts"]
+        require(info["verification"]["ok"] and artifact["sha256"] == digest(self._documents[node]),
+                "Kit Project changed")
+        return self.project(node)
 
     def switch(self, branch):
         self.tip(branch)

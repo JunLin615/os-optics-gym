@@ -73,6 +73,38 @@ class AgentTests(unittest.TestCase):
             self.assertEqual(agent.finish()["terminal"], "unrecoverable_error")
             self.assertIsNone(agent.finish()["submitted"])
 
+    def test_kit_keeps_distinct_edits_with_the_same_native_hash(self):
+        with Agent(RAMSDEN) as agent:
+            opts = {"workspace": agent._tree.workspace, "requirement": None}
+            nodes = []
+            for surface in ("S2", "S1"):
+                agent.call("switch", branch="b0")
+                agent.call("fork")
+                response = agent.call("edit", action={"op": "a4", "unit": "mm^-3", "element": "L1",
+                                                      "surface": surface, "value": 0})
+                self.assertTrue(response["ok"])
+                nodes.append(response["result"])
+            self.assertNotEqual(nodes[0]["kit_node"], nodes[1]["kit_node"])
+            self.assertNotEqual(nodes[0]["project_sha256"], nodes[1]["project_sha256"])
+            native = set()
+            for item in nodes:
+                info = tree.show(item["kit_node"], **opts)
+                native.add(info["identity"]["project"]["hash"])
+                artifact, = info["identity"]["artifacts"]
+                self.assertEqual(artifact["sha256"], item["project_sha256"])
+            self.assertEqual(len(native), 1)
+            agent.call("switch", branch="b1")
+            self.assertTrue(agent.call("submit")["ok"])
+            self.assertEqual(digest(agent.finish()["submitted"]), nodes[0]["project_sha256"])
+
+    def test_submission_rechecks_the_active_kit_tip(self):
+        with Agent(RAMSDEN) as agent:
+            root = agent.observe()["kit_node"]
+            agent.call("edit", action=POWER)
+            tree.set_ref("b0", root, workspace=agent._tree.workspace, requirement=None)
+            self.assertEqual(agent.call("submit")["error"], "tool_failure")
+            self.assertIsNone(agent.finish()["submitted"])
+
     def test_competing_kit_branches_and_fresh_submission(self):
         with Agent(RAMSDEN) as agent:
             opts = {"workspace": agent._tree.workspace, "requirement": None}

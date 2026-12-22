@@ -196,7 +196,7 @@ class Agent:
         if tool in ("measure", "submit"):
             expect(not args, "invalid_args")
             self._spend(1)
-            project = history.project()
+            project = history.verified_current()
             evidence = measure(project)
             reading = {**history.identity(node), "evidence": evidence, "available": available(project, evidence),
                        "meets": meets(self._brief, project, evidence)}

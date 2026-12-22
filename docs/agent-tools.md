@@ -81,8 +81,10 @@ decision order and do not authenticate clients.
 
 Kit commits have explicit parents. Gym stages a candidate on a private
 Kit ref, checks the native object and parent, then moves the active tip
-only if it still points to the expected parent. Gym also retains the exact edited JSON since Kit normalizes the
-payload. The same inserted element ID cannot be allocated twice in an
+only if it still points to the expected parent. Kit also archives the
+canonical edited JSON as a `gym-source` artifact. This preserves distinct
+edits even when they normalize to the same OS object. Measurement and
+submission recheck the actual branch tip and verified artifact. The same inserted element ID cannot be allocated twice in an
 episode, even on different branches. Rollback can restore the original
 element. A fork shares its parent's recorded evidence until it changes
 the design.
