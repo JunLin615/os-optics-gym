@@ -229,4 +229,4 @@ if __name__ == "__main__":
         raise SystemExit(str(error)) from None
     if not unittest.main(exit=False).result.wasSuccessful():
         raise SystemExit(1)
-    print("Gym foundation OK. Waiting for the Arena A3 handoff.")
+    print("Gym foundation OK. Offline development is active. Official Arena integration is pending.")

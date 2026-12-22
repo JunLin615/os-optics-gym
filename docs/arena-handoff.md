@@ -1,6 +1,7 @@
-# Arena handoff for Gym G0
+# Arena handoff for official Gym integration
 
-**G0 is waiting for Arena.** At the [planning revision](../integration.lock.json),
+**Gym can develop offline now.** Only official adoption requires the release
+evidence below. At the [planning revision](../integration.lock.json),
 the [Arena roadmap](https://github.com/JunLin615/os-optics-arena/blob/c3cfd242714eb2b4a6acf3a755720b4d89d8e5b6/ROADMAP.md)
 is at A1 (one reproducible score). A2 plans a rehearsal. A3 requires running
 the ladder, archiving it and releasing the Gym interface. No runnable OS Eval
@@ -38,11 +39,11 @@ Exclude credentials, private sessions and unpublished entries.
 
 | Stage | Proposed observation or record | Deterministic replay check |
 | --- | --- | --- |
-| G1 task | Brief, hard limits, native Project and links to Kit design nodes when present. | Match task version, provenance and exact starting Project to the released fixture. |
-| G1 identity | Bind each report to the evaluated Project, task, Arena revision, bundle and runtime digests, evaluator revision and challenge profile. | Verify inputs first. Use frozen numerical settings and sampling recipe, including any seeds. |
-| G1 OS Eval | Raw measurements, units, validity, diagnostics, constraints, components and total. Distinguish simulated yield from measured production yield. | Match each constraint outcome, validity and eligibility exactly. Compare each valid metric, component and total within declared precision. Invalid yield is never zero by default. |
-| G2 action | Parent Project, action and inputs, Kit links, resulting state or failure, observation, resource use, remaining budget and model/tool versions. | Replay in order without a model provider. Check each parent, result and observation. Recompute budgets from recorded charges, including failed attempts. |
-| G2 termination | Final step and reason such as submission, exhausted budget or unrecoverable error. | Check the stopping rule separately from Arena's verdict. A tool failure cannot establish a hard violation or an out-of-scope design. |
+| Task | Brief, hard limits, native Project and links to Kit design nodes when present. | Match task version, provenance and exact starting Project to the released fixture. |
+| Identity | Bind each report to the evaluated Project, task, Arena revision, bundle and runtime digests, evaluator revision and challenge profile. | Verify inputs first. Use frozen numerical settings and sampling recipe, including any seeds. |
+| OS Eval | Raw measurements, units, validity, diagnostics, constraints, components and total. Distinguish simulated yield from measured production yield. | Match each constraint outcome, validity and eligibility exactly. Compare each valid metric, component and total within declared precision. Invalid yield is never zero by default. |
+| Action | Parent Project, action and inputs, Kit links, resulting state or failure, observation, resource use, remaining budget and model/tool versions. | Replay in order without a model provider. Check each parent, result and observation. Recompute budgets from recorded charges, including failed attempts. |
+| Termination | Final step and reason such as submission, exhausted budget or unrecoverable error. | Check the stopping rule separately from Arena's verdict. A tool failure cannot establish a hard violation or an out-of-scope design. |
 
 **Same design, different decisions.** Suppose an agent shortens an air gap to
 reduce total length. A rejected Kit edit leaves Project P unchanged. Record the
@@ -55,16 +56,16 @@ the archived report and its identity for Q unchanged across both paths.
 Label local OS Eval replays separately. Ignore entrant score claims. Never
 feed a reward or budget penalty into OS Eval or overwrite a measurement with it.
 
-## Resume only with release evidence
+## Activate official integration only with release evidence
 
 1. Require Arena's independent A3 audit and an immutable release meeting
-   [every G0 exit criterion](../ROADMAP.md), including the negative example.
+   [the official adoption criteria](../ROADMAP.md), including the negative example.
 2. Have an independent Gym stage reviewer verify identities and reproduce an
    archived ranked entry offline from clean inputs using the released recipe.
    Compare each component and total within Arena's precision. Record evidence
    and verdict under `docs/reviews/` per [AGENTS.md](../AGENTS.md). Missing
-   evidence or an unresolved blocker keeps G0 pending.
-3. Only after verification, start G1 with a dedicated adoption PR. Update the
+   evidence or an unresolved blocker keeps the official lock pending.
+3. Only after verification, open a dedicated adoption PR. Update the
    lock and validator together, pin the release, bundle, runtime and fixtures,
    and preserve the previous lock for rollback. Test rejection of a modified
    artifact and the documented failure of the negative example.

@@ -1,13 +1,13 @@
 # OS Optics Gym
 
-A planned training environment for optical design agents in the
+A training environment under development for optical design agents in the
 [OS Optics](https://github.com/JunLin615/os-optics) ecosystem. Agents will work
 on native Projects and learn from the same engineering measurements used by
 [OS Optics Arena](https://github.com/JunLin615/os-optics-arena).
 
-**Planning only.** Arena builds and operates the ladder first. This repository
-currently holds the charter, handoff criteria and dependency policy. There is
-no training runtime, package release or live connection to Arena.
+**Active development.** Gym builds its offline environment and replay tools
+in parallel with Arena. Start with the first unfinished work item in the
+[roadmap](ROADMAP.md). The official Arena integration is still pending.
 
 ## Start here
 
