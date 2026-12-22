@@ -116,16 +116,15 @@ tolerances. Demonstrate a measurable change in image quality after a valid edit.
 
 ## G3. Generate imaging design tasks
 
-1. Build a seeded generator from several distinct native lens families.
-   [Pinned OS Lens search and import](docs/lens-sources.md) is complete.
-   Four eligible Projects retain source, revision, configuration, permissions
-   and native identity. Record transformations when deriving variants.
-2. Generate repair, refinement and redesign tasks by varying design variables,
-   constraints and allowed actions. Verify feasible tasks with a retained
-   witness design. Separate unresolved or infeasible cases from verified tasks.
-3. Vary field, wavelength and aperture where supported. Record difficulty
-   evidence from a reproducible baseline. Assign splits by source and optical
-   family before generating variants. Keep witnesses out of policy inputs.
+1. **Generate native variants. Done.** [Pinned OS Lens search and import](docs/lens-sources.md)
+   supplies four MIT families. The [seeded generator](docs/imaging-tasks.md)
+   preserves source, revision, configuration, permissions and transformations.
+2. **Verify feasible tasks. Done.** Repair, refinement and redesign vary
+   variables, constraints and allowed edits. Replay retained witnesses.
+   Keep unresolved cases separate from verified tasks.
+3. Record difficulty evidence from a reproducible baseline. The generator
+   already varies field, wavelength and aperture, partitions sources and
+   families before generation and keeps witnesses outside the policy brief.
 
 Exit evidence: regenerate the same task set from fixed inputs, re-evaluate
 witnesses and reject a leaked family and a broken witness. Demonstrate both
