@@ -98,9 +98,10 @@ provider. Obtain an independent stage audit. G1 has no Arena release dependency.
 1. **Edit a real radius. Done.** [Replay the N-BK7 singlet](fixtures/singlet/README.md)
    from 60 to 52 mm front radius. Both native Projects retrace on the fixed
    image plane with the pinned Engine. CI verifies spot change and provenance.
-2. Support curvature, centre thickness, air gaps, glass substitution, stop
-   placement and aspheric terms. Validate units, bounds and references.
-   Preserve the task's source, detector and observables across edits.
+2. **Edit a prescription. Done.** [Apply bounded edits](docs/prescriptions.md)
+   to curvature, centre thickness, air gaps, glass, stop location and aspheres.
+   The native tests verify the source and detector stay fixed, check physical
+   intersections and demonstrate recovery after glass substitution.
 3. Insert and remove elements. Track stable element identities, reject
    invalid geometry atomically and record failed attempts against the budget.
    Distinguish an invalid edit from an unavailable physical measurement.

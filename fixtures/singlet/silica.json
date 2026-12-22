@@ -1,0 +1,11 @@
+{
+  "material_id": "FUSED-SILICA",
+  "display_name": "Fused silica",
+  "dispersion": {
+    "kind": "SELLMEIER",
+    "b": ["0.6961663", "0.4079426", "0.8974794"],
+    "c_um2": ["0.00467914825849", "0.01351206307396", "97.934002537921"]
+  },
+  "valid_band_nm": {"min_nm": "210", "max_nm": "3710", "status": "SPECIFIED"},
+  "basis": "Malitson 1965 fused silica from os-optics 0.18.0, optics/materials/library.py. Vacuum convention of the built-in Engine model."
+}
