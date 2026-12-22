@@ -139,9 +139,9 @@ a multi-field imaging task and a structural repair task.
    supports inspection, retrieval, edits, measurement, branching,
    comparison, rollback and submission. It records Kit nodes and parents,
    restricts decision-time data and returns machine-readable errors.
-2. Invoke bounded Kit optimization and seeded tolerance analysis. Account
-   for work inside tool calls, including failures. Record settings, inputs,
-   compensators and results so a policy can compare performance and robustness.
+2. **Test performance and robustness. Done.** [Bounded Kit optimization and seeded tolerance analysis](docs/agent-tools.md#optimize-one-radius-and-test-the-margin)
+   record studies, failed probes and costs. Recheck the full aperture before
+   comparing design goals. The Ramsden example shows why this matters.
 3. Run a scripted agent through retrieval, competing branches, a failed call,
    recovery and a final choice. Reuse this interface for later policies.
 

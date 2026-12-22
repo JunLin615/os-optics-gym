@@ -9,6 +9,7 @@ import os_optics_kit as kit
 from os_optics_kit.workflow_common import WorkflowError
 
 from ..records import canonical, digest, identifier, integer, require, unique_fields
+from . import studies
 from .design import optical_order
 from .engine import measure
 from .history import History
@@ -21,6 +22,10 @@ CALL = "gym.tool-call.v1"
 
 class Refused(Exception):
     """A tool-level refusal with a stable machine-readable code."""
+
+    def __init__(self, code, result=None):
+        super().__init__(code)
+        self.result = result
 
 
 def expect(condition, code):
@@ -123,7 +128,7 @@ class Agent:
             self._tree.verify()
             result = self._invoke(command["tool"], command["args"])
         except Refused as exc:
-            error = str(exc)
+            error, result = str(exc), exc.result
         except (WorkflowError, OSError, ValueError):
             error = "tool_failure"
             self._terminal = "unrecoverable_error"
@@ -191,18 +196,50 @@ class Agent:
             result = history.commit(changed)
             self._used_ids.update(optical_order(changed))
             return result
+        if tool in ("optimize", "tolerance"):
+            return self._study(tool, args)
         if tool in ("measure", "submit"):
             expect(not args, "invalid_args")
             self._spend(1)
             project = history.project()
-            evidence = measure(project)
-            reading = {**history.identity(node), "evidence": evidence, "available": available(project, evidence),
-                       "meets": meets(self._brief, project, evidence)}
-            self._readings[node] = reading
+            reading = self._record(project, measure(project))
             if tool == "submit":
                 self._terminal = "submission"
             return reading
         raise Refused("unknown_tool")
+
+    def _record(self, project, evidence):
+        node = self._tree.current
+        reading = {**self._tree.identity(node), "evidence": evidence,
+                   "available": available(project, evidence),
+                   "meets": meets(self._brief, project, evidence)}
+        self._readings[node] = reading
+        return reading
+
+    def _study(self, tool, args):
+        project = self._tree.project()
+        try:
+            study = studies.plan(tool, args, self._brief, project)
+        except ValueError:
+            raise Refused("invalid_args") from None
+        ceiling = study["work_ceiling"]
+        self._spend(ceiling)
+        try:
+            candidate, evidence = studies.run(study, self._brief, project)
+            charged = sum(study["work"].values())
+            require(0 < charged <= ceiling, "Invalid study work")
+        except (WorkflowError, ValueError, ArithmeticError, OSError):
+            # A partial or unreadable study cannot establish the actual work.
+            study["charged_ceiling"] = True
+            raise Refused("study_failed", {"study": study}) from None
+        self._remaining["work"] += ceiling - charged
+        if candidate is None:
+            raise Refused("no_verified_candidate", {"study": study})
+        result = {"study": study, "edit": None}
+        if candidate != project:
+            result["edit"] = self._tree.commit(candidate)
+        result["reading"] = self._record(candidate, evidence)
+        return result
 
     def finish(self):
         require(self._terminal is not None, "Session still open")

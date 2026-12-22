@@ -77,6 +77,8 @@ decision order and do not authenticate clients.
 | switch | `branch` | Select an existing branch tip. | 0 |
 | compare | `branch` | Return current and other readings. Both tips must already be measured. | 0 |
 | rollback | `kit_node` | Point only the active branch at an ancestor or its current node. | 0 |
+| optimize | radius and bounds [below](#optimize-one-radius-and-test-the-margin) | Search a signed radius and remeasure a reproduced result. | ≤ evaluations + 3 |
+| tolerance | radius, range, seed and samples [below](#optimize-one-radius-and-test-the-margin) | Test the current design with uncompensated perturbations. | ≤ 3 × samples + 2 |
 | submit | none | Retrace, freeze the current Project and end the session. | 1 |
 
 Kit commits have explicit parents. Gym stages a candidate on a private
@@ -108,3 +110,65 @@ The private `gym.tool-session.v1` record retains the task selection,
 versions, limits, policy and seed, ordered before states, commands,
 responses, terminal reason and submitted Project. No tool runs Arena
 or assigns a training reward.
+
+## Optimize one radius and test the margin
+
+```python
+from optics_gym.imaging.agent import Agent
+from optics_gym.imaging.tasks import Spec
+
+face = {"element": "L1", "surface": "S2"}
+with Agent(Spec("ramsden", "refine", 0), calls=4, work=25) as agent:
+    agent.call("fork")
+    search = agent.call("optimize", **face, lower_mm=-45, upper_mm=-20, evaluations=10)
+    best = search["result"]["study"]["proxy"]["best"]
+    print(best["candidate"]["R"], search["result"]["reading"]["meets"])
+    test = agent.call("tolerance", **face, half_range_mm=0.08, samples=3, seed=24)
+    study = test["result"]["study"]
+    print(study["proxy"]["counts"]["by_outcome"]["PASS"], study["met"])
+    agent.call("submit")
+```
+
+Expect about −34.80684 mm and `False`. The solver stops at its budget.
+Its best verified candidate improves the worst field from 301.08 to
+10.033 µm, just above the 10 µm limit. Kit's two 48-ray beam targets
+both read below 0.001 mm. They provide a cheap search objective. The
+[full-aperture trace](imaging-tasks.md) uses a different pupil and checks
+convergence and ray arrivals. Only this trace establishes `reading.meets`.
+
+All three perturbations pass the beam targets. Two meet the actual brief.
+This is a small simulated sample, insufficient for a production yield
+estimate. Compare branches using the same seed for paired offsets.
+
+Both tools require a curved surface and a permitted radius edit. Use one
+signed interval within −500 to −15 or 15 to 500 mm.
+
+- `optimize` takes inclusive bounds containing the current radius, at
+  least 0.000001 mm apart, and 1–16 evaluations. Kit uses single-worker
+  trust-region reflective least squares on the two RMS radii scaled by
+  0.01 mm. The start and forward differences count against the limit.
+  Keep the best feasible candidate only after Kit reproduces it, Gym
+  checks the geometry and the edited Project reproduces the saved Kit
+  model under the same temporary targets. An unchanged result keeps its
+  node. A verified candidate can still miss the brief.
+- `tolerance` takes a uniform half-range of 0.000001–0.5 mm, 1–6
+  independent draws and a nonnegative signed 64-bit seed. Kit runs its
+  session evaluator with one worker and no compensators. Gym verifies the
+  redraw, checks each geometry and remeasures the nominal and every
+  buildable sample. The reported `met` count uses all requested draws as
+  the denominator. Invalid geometry has null evidence. The tip stays put.
+
+Each result includes a `gym.kit-study.v1` plan, input identity, temporary
+overlay, settings, proxy results and work breakdown. The edited Project
+never inherits the proxy targets or compute settings. An optimization
+without a reproduced candidate returns `no_verified_candidate` with its
+evidence. If the study fails before accounting completes, `study_failed`
+charges the reservation and leaves the branch unchanged.
+
+Before starting, reserve the upper bound below. A shortfall costs one
+call and zero work. Return unused units once work is known.
+
+| Tool | Reservation | Work charged |
+| --- | --- | --- |
+| optimize | evaluations + 3 | Kit trials including refused probes, Kit verification, candidate geometry check and aperture measurement. Solver cache hits cost zero. |
+| tolerance | 3 × samples + 2 | One Kit run per nominal and sample, one geometry check per sample, one aperture measurement per valid geometry plus nominal. |
