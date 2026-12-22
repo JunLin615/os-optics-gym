@@ -5,7 +5,8 @@
 **Current stage. Paused for Arena.** The [G0 handoff](docs/arena-handoff.md)
 maps the pinned planning evidence to Gym observations, actions and replay
 checks. The [integration lock](integration.lock.json) stays pending.
-`python tools/check.py` checks the local contracts and planning references.
+`python tools/check.py` validates the pending lock and planning links in
+the text. The check skips HTML comments, inline code and fenced examples.
 It cannot verify a release. Capture gaps here. Do not poll upstream, build
 a second evaluator or start model runs.
 
