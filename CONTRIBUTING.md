@@ -25,6 +25,10 @@ development inputs. Use `--offline` after caching the wheels.
 uv run --no-project --python 3.12 --with-requirements tools/agent-requirements.txt python -m unittest discover -s tests/native -v
 ```
 
+The native suite includes a [simulation restart test](docs/simulation.md)
+with a disposable process pool. Use `OPENBLAS_NUM_THREADS=1` and
+`OMP_NUM_THREADS=1` for bounded numerical work as in CI.
+
 Use the development PR template. Autonomous maintainers follow the
 [isolated review procedure](AGENTS.md). Apply the
 [merge criteria](AGENTS.md#what-blocks-a-merge) to distinguish demonstrated

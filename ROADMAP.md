@@ -155,9 +155,10 @@ Reject stale actions and attempts to change the task through an edit.
 
 ## G5. Scale simulation and replay
 
-1. Establish a serial baseline on a fixed mix of G3 and G4 workloads.
-   Add bounded process parallelism, explicit seed assignment, cancellation,
-   checkpointing and restart. Isolate each episode's mutable state.
+1. **Run a bounded workload. Done.** [Run and replay the fixed mix](docs/simulation.md)
+   serially or in up to four spawned processes. Keep job seeds fixed when
+   changing order. Resume after cancellation or worker failure using
+   separate, verified episode checkpoints.
 2. Reuse compiled OS state or cached results where safe. Invalidate on changes
    to physical inputs, task, runtime, sampling or seed. Preserve logical
    policy budgets across cache hits and worker counts.
