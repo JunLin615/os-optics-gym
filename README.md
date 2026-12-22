@@ -75,6 +75,8 @@ turns and render one for Qwen](docs/training-conversations.md)
 without downloading model weights.
 [Size a replacement lens](docs/hybrid.md) with Engine's first-order
 transfer, then undo a Kit fit that worsens the full-aperture spot.
+[Compare the controller with scripted and numerical search](docs/hybrid.md#compare-bounded-searches)
+on matched starting lenses and budgets.
 
 ## Run a focus episode
 

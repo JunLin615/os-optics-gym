@@ -108,3 +108,102 @@ and one on submission. Failed studies pay the full reservation when
 the work cannot be recovered. The separate replay and independent
 retrace verify a run outside the controller budget. Keep the private
 record with its Project and notices. No official score is available.
+
+## Compare bounded searches
+
+Run the same generated starts with a common ceiling of 20 calls and
+26 work units. Each policy receives the public brief, all 12 functions
+and its own native Project and Kit tree.
+
+| Controller | Decision |
+| --- | --- |
+| Scripted | Use [G9 curvature probes](conversations.md#search-from-the-public-brief) with the common budget. |
+| Numerical | Fit only L1 S1 at the starting assembly and submit the Kit result, retaining the start on a refused fit. |
+| Hybrid | Adjust the assembly if needed. Fit and check the aperture. Probe curvature only if the brief still fails. |
+| Polished | Use the same hybrid controller and probe curvature even after success. |
+
+Both hybrid settings and the numerical baseline give the same signed
+interval and 12 search trials to one Kit call. Each can stop early.
+The experiment compares decisions at equal limits. It reports actual
+cost even when the cheaper policy wins.
+
+```sh
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+run_search() {
+    uv run --offline --no-project --no-python-downloads --python 3.12 --with-requirements tools/agent-requirements.txt python -m optics_gym.hybrid "$@"
+}
+mkdir -p runs
+d=$(mktemp -d runs/search.XXXXXXXX)
+run_search --split validation --seed 3 --save "$d/validation.json"
+run_search --split validation --seed 3 --verify "$d/validation.json"
+```
+
+Use `--all` in place of `--seed 3` for seeds 0–3. The validation
+panel has one unresolved witness at seed 3. The training panel
+(`--split train`) also has one. Both are excluded before any controller
+runs. Private records retain the calls, trial history and Projects.
+Verification regenerates the chosen panel and requires exact canonical
+results on the pinned runtime. Every run checks decisions against public
+history and retraces the submitted Project. Construction, replay and
+these independent retraces are outside policy budgets.
+
+Sum the seven work columns for the total. Edit attempts include refusals.
+Each aperture unit is one measurement of both fields. Count every actual
+Kit trial including invalid probes and finite differences, plus separate
+Kit verification and geometry charges. Cache hits cost no work.
+A study failing before complete accounting is charged its reservation
+and the internal count remains unknown. Failed calls, failed work,
+invalid trials and cache hits are additional diagnostics and never
+added to the total a second time.
+
+## Results on the open families
+
+Each row covers the verified lessons for one family at all four seeds.
+The relay and objective are training families. The telephoto is for
+validation. Mean and maximum use each submission's worse of two field
+radii in µm, including designs that missed a constraint. The remaining
+columns are totals. Aperture counts include submissions and measurements
+inside Kit studies.
+
+| Family | Search | Met | Mean | Max | Calls | Work | Aperture | Kit trials |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| objective | scripted | 4/12 | 276.700 | 1193.907 | 168 | 108 | 60 | 0 |
+| objective | numerical | 4/12 | 19.106 | 179.951 | 24 | 192 | 24 | 144 |
+| objective | hybrid | 12/12 | 3.547 | 4.337 | 82 | 224 | 44 | 144 |
+| objective | polished | 12/12 | 1.444 | 1.861 | 166 | 296 | 80 | 144 |
+| relay | scripted | 4/11 | 393.787 | 1152.049 | 154 | 99 | 55 | 0 |
+| relay | numerical | 4/11 | 214.234 | 696.129 | 22 | 176 | 22 | 132 |
+| relay | hybrid | 11/11 | 6.414 | 7.191 | 76 | 205 | 40 | 132 |
+| relay | polished | 11/11 | 2.795 | 2.990 | 153 | 271 | 73 | 132 |
+| telephoto | scripted | 4/11 | 43.983 | 265.537 | 154 | 99 | 55 | 0 |
+| telephoto | numerical | 4/11 | 14.149 | 56.721 | 22 | 176 | 22 | 132 |
+| telephoto | hybrid | 11/11 | 9.297 | 9.752 | 74 | 205 | 40 | 132 |
+| telephoto | polished | 11/11 | 3.643 | 3.835 | 151 | 271 | 73 | 132 |
+
+Across 136 submissions, 1,246 tool calls used 2,322 work units.
+The seven categories were 282 edit attempts, 24 first-order analyses,
+588 aperture measurements, 1,224 Kit trials, 102 Kit verifications,
+102 candidate geometry checks and zero incomplete reservations. The
+scripted edits include 34 charged refusals. The other searches saw
+629 cache hits and no invalid Kit trials. All readings were available.
+
+All controllers solved all 12 focus cases. Scripted and numerical
+search left all ten spacers out of bounds and all 12 repairs one
+element short. Ten scripted and seven numerical repairs also missed
+the spot limit. Both hybrid settings solved all 34 admitted tasks.
+
+Polishing improved worst-field RMS on all 34 over the basic hybrid
+and cost six additional work units each. On focus it lost to scripted
+search in three of 12 comparisons, the relay at seeds 2 and 3 and the
+telephoto at seed 1. At relay seed 2 the script reached 2.564 µm in
+nine work units against 2.685 µm in 23. The numerical baseline matched
+the basic hybrid on every focus result for one less work unit.
+
+These starts share their family roots and include familiar wavelengths.
+They diagnose controller choices. They provide no independent estimate
+of transfer to new families.
+
+| All-seed study | Canonical SHA-256 |
+| --- | --- |
+| Training | `7d20cedc92666046bd8f93cb293e91eeed9d7cef6d6aabf9d785ae473e1a3869` |
+| Validation | `5a15565f5aa5a0ea839da392db677e5891e63c7016e1c7588fdc23b4e4db6097` |
