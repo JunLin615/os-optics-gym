@@ -1,8 +1,8 @@
 # Gym roadmap
 
-**Active stage G3.** G0 through [G2](docs/reviews/g2.md) passed independent
-audits. Generate imaging tasks from distinct lens families. Continue through
-G6 without waiting for an Arena release. Only G7 needs official Arena evidence.
+**Active stage G4.** G0 through [G3](docs/reviews/g3.md) passed independent
+audits. Run a tool-using optical agent. Continue through G6 without waiting
+for an Arena release. Only G7 needs official Arena evidence.
 
 | Stage | Deliverable | Acceptance evidence |
 | --- | --- | --- |
@@ -115,6 +115,8 @@ in a fresh Engine session and match the recorded measurements within stated
 tolerances. Demonstrate a measurable change in image quality after a valid edit.
 
 ## G3. Generate imaging design tasks
+
+[Independent checkpoint audit passed](docs/reviews/g3.md).
 
 1. **Generate native variants. Done.** [Pinned OS Lens search and import](docs/lens-sources.md)
    supplies four MIT families. The [seeded generator](docs/imaging-tasks.md)
