@@ -1,0 +1,24 @@
+# Local CPU experiments on Python 3.12, Linux x86-64, glibc 2.28 or newer.
+-r agent-requirements.txt
+gymnasium @ https://files.pythonhosted.org/packages/c7/53/39cd8c2f85e213fce1f32367c4bdbd3402d3bcde7d0826a1172a0f2c5cc0/gymnasium-1.2.2-py3-none-any.whl#sha256=f04ec362b1fdf73a8b327db5ef89384a3f2ba411e05d3521513414fbbb2199c8
+stable-baselines3 @ https://files.pythonhosted.org/packages/df/cc/a3038d3833f329dcd03b2dce8b778e4b41044caff88b48429473b8629623/stable_baselines3-2.7.1-py3-none-any.whl#sha256=b017e76dfe5ca0ce6eabb29e79c42e8c7e125d5862bfcd43ce04ec19732348d0
+torch @ https://download-r2.pytorch.org/whl/cpu/torch-2.11.0%2Bcpu-cp312-cp312-manylinux_2_28_x86_64.whl#sha256=f82e2ae20c1545bb03997d1cc3143d94e14b800038669ee1aca45808a9acc338
+cloudpickle==3.1.2
+contourpy==1.3.3
+cycler==0.12.1
+farama-notifications==0.0.4
+filelock==3.25.0
+fsspec==2026.3.0
+jinja2==3.1.6
+kiwisolver==1.5.0
+markupsafe==3.0.3
+matplotlib==3.10.9
+mpmath==1.3.0
+networkx==3.6.1
+packaging==26.0
+pandas==3.0.3
+pillow==12.2.0
+python-dateutil==2.9.0.post0
+setuptools==81.0.0
+six==1.17.0
+sympy==1.14.0

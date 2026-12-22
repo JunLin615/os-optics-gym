@@ -29,6 +29,15 @@ The native suite includes a [simulation restart test](docs/simulation.md)
 with a disposable process pool. Use `OPENBLAS_NUM_THREADS=1` and
 `OMP_NUM_THREADS=1` for bounded numerical work as in CI.
 
+For [RL changes](docs/rl.md) use the optional CPU pins, which include
+the agent requirements. The initial run may download the wheels.
+Include `--offline` for repeat checks.
+
+```sh
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_THREADS=1
+uv run --no-build --no-project --python 3.12 --with-requirements tools/rl-requirements.txt python -m unittest discover -s tests/rl -v
+```
+
 Use the development PR template. Autonomous maintainers follow the
 [isolated review procedure](AGENTS.md). Apply the
 [merge criteria](AGENTS.md#what-blocks-a-merge) to distinguish demonstrated

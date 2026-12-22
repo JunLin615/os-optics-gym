@@ -176,9 +176,10 @@ episodes or contamination of another run.
 
 ## G6. Connect reinforcement learning policies
 
-1. Provide a documented reset/step interface and an adapter to a pinned RL
-   framework. Represent action validity, observations, termination, truncation,
-   reward components and tool costs explicitly. Exercise batched episodes.
+1. **Step a lens in a batch. Done.** [Refine a real prescription](docs/rl.md)
+   with Gymnasium and the pinned Stable-Baselines3 adapter. Track action
+   validity, spot readings, termination, truncation, costs and reward
+   components. Verify that each finished lane resets independently.
 2. Support policy rollouts and offline trajectory export. Retain policy and
    environment versions, action provenance and sampling information needed
    by the chosen trainer. Keep held-out data and future outcomes out of inputs.
