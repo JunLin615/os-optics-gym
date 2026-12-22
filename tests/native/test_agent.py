@@ -123,6 +123,26 @@ class AgentTests(unittest.TestCase):
                 self.assertEqual(agent.call("submit")["error"], "closed")
                 self.assertIsNone(agent.finish()["submitted"])
 
+    def test_damaged_ancestor_or_its_exact_artifact_blocks_submission(self):
+        for kind in ("node", "artifact"):
+            with self.subTest(kind=kind), Agent(RAMSDEN) as agent:
+                root = agent.observe()
+                self.assertTrue(agent.call("edit", action=POWER)["ok"])
+                self.assertNotIn(root["kit_node"], agent.observe()["branches"].values())
+                directory = agent._tree.workspace / ".os-optics"
+                if kind == "node":
+                    target = directory / "nodes" / (root["kit_node"] + ".json")
+                else:
+                    key = root["project_sha256"]
+                    target = directory / "artifacts" / key[:2] / (key + ".json")
+                self.assertTrue(target.is_file())
+                target.write_bytes(b"{}")
+                result = agent.call("submit")
+                self.assertEqual(result["error"], "tool_failure")
+                self.assertEqual(result["cost"], {"calls": 1, "work": 0})
+                self.assertEqual(agent.finish()["terminal"], "unrecoverable_error")
+                self.assertIsNone(agent.finish()["submitted"])
+
     def test_competing_kit_branches_and_fresh_submission(self):
         with Agent(RAMSDEN) as agent:
             opts = {"workspace": agent._tree.workspace, "requirement": None}

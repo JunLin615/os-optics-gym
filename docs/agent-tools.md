@@ -84,9 +84,11 @@ Kit ref, checks the native object and parent, then moves the active tip
 only if it still points to the expected parent. Kit also archives the
 canonical edited JSON as a `gym-source` artifact. This preserves distinct
 edits even when they normalize to the same OS object. Every charged call first
-checks all visible branch tips, parents and artifacts. An inconsistent
-workspace ends the session before the tool can use a stale design. The same inserted element ID cannot be allocated twice in an
-episode, even on different branches. Rollback can restore the original
+checks all branch tips and every retained node, parent link and artifact,
+including previous versions kept after rollback. An inconsistent
+workspace ends the session before the tool can use a stale design.
+
+The same inserted element ID cannot be allocated twice in an episode, even on different branches. Rollback can restore the original
 element. A fork shares its parent's recorded evidence until it changes
 the design.
 

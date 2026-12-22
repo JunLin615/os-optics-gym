@@ -49,8 +49,10 @@ class History:
         """Fail closed if a retained branch or its stored evidence has changed."""
         for branch in self.branches:
             self.tip(branch)
-        for node in set(self.branches.values()):
-            self._verify_node(node, self._documents[node], self._parents[node])
+        # Each committed node is retained once, including shared ancestors
+        # and alternatives already rolled back in this episode.
+        for node, project in self._documents.items():
+            self._verify_node(node, project, self._parents[node])
 
     def commit(self, project):
         parent = self.branches.get(self.active)
@@ -96,7 +98,6 @@ class History:
             if not parents:
                 return False
             node, = parents
-            self._verify_node(node, self._documents[node], self._parents[node])
         tree.set_ref(self.active, node, expect=self.current, **self._options)
         self.branches[self.active] = node
         return True
