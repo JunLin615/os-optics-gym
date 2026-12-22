@@ -49,14 +49,16 @@ def spacer_mm(project):
         return _z(second) - _rear(project, first)
 
 
-def satisfied(brief, project, evidence):
-    """Apply the complete lesson to a reachable design and its trusted measurement."""
-    if not meets(brief, project, evidence):
-        return False
+def fits_spacer(brief, project):
     if "spacer_mm" in brief["goals"]:
         lo, hi = brief["goals"]["spacer_mm"]
         return Decimal(str(lo)) <= spacer_mm(project) <= Decimal(str(hi))
     return True
+
+
+def satisfied(brief, project, evidence):
+    """Apply the complete lesson to a reachable design and its trusted measurement."""
+    return meets(brief, project, evidence) and fits_spacer(brief, project)
 
 
 def _changes(spec, family):
