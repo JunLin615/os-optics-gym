@@ -9,6 +9,18 @@ from urllib.parse import unquote
 ROOT = Path(__file__).resolve().parents[1]
 ARENA = "https://github.com/JunLin615/os-optics-arena"
 HANDOFF = "docs/arena-handoff.md"
+
+# Skip each comment or code example as a whole, including any markup inside.
+# Fences can close with a longer run. A second backtick run on the opening
+# line indicates an inline span, whose delimiters must match exactly.
+COMMENT_OR_CODE = re.compile(
+    r"<!--.*?(?:-->|\Z)"
+    r"|^ {0,3}(?P<backticks>`{3,})[^`\n]*\n.*?(?:^ {0,3}(?P=backticks)`*[ \t]*$|\Z)"
+    r"|^ {0,3}(?P<tildes>~{3,})[^\n]*\n.*?(?:^ {0,3}(?P=tildes)~*[ \t]*$|\Z)"
+    r"|(?<!`)(?P<ticks>`+)(?!`).*?(?<!`)(?P=ticks)(?!`)",
+    re.MULTILINE | re.DOTALL,
+)
+
 # The repository uses inline links. Match the destination separately from
 # an optional title, including a parenthesized filename or escaped quotes.
 INLINE_LINK = re.compile(
@@ -66,7 +78,8 @@ def check_lock(text):
 
 
 def check_links(name, text, revision):
-    targets = {link.strip("<>").partition("#")[0] for link in INLINE_LINK.findall(text)}
+    prose = COMMENT_OR_CODE.sub(" ", text)
+    targets = {link.strip("<>").partition("#")[0] for link in INLINE_LINK.findall(prose)}
     targets.discard("")  # Same-page fragments.
     pin = f"{ARENA}/blob/{revision}/"
     for target in sorted(targets):
@@ -154,6 +167,26 @@ class ContractTests(unittest.TestCase):
         check_links("ROADMAP.md", plan + '#a3 "Archive")', revision)
         with self.assertRaisesRegex(ValueError, "pinned Arena roadmap"):
             check_links("ROADMAP.md", plan + ".old)", revision)
+
+    def test_comments_and_examples_do_not_count_as_links(self):
+        revision = check_lock(read("integration.lock.json"))
+        start = f"[G0]({HANDOFF})\n"
+        source = f"[A3]({ARENA}/blob/{revision}/ROADMAP.md)"
+        for example in (
+            "<!-- {} -->",
+            "<!--\n{}\n-->",
+            "`{}`",
+            "``Example `x` {}``",
+            "```{}```",
+            "```markdown\n{}\n```",
+            "~~~markdown\n{}\n~~~~",
+        ):
+            with self.subTest(example=example):
+                with self.assertRaisesRegex(ValueError, "pinned Arena roadmap"):
+                    check_links("ROADMAP.md", start + example.format(source), revision)
+                # A broken link shown as an example must not invalidate real links.
+                text = start + example.format("[Missing](missing.md)") + "\n" + source
+                check_links("ROADMAP.md", text, revision)
 
     def test_mixed_planning_revisions(self):
         revision = check_lock(read("integration.lock.json"))
