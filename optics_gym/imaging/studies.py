@@ -1,6 +1,7 @@
 """Small, single-worker OS Kit studies with independent aperture retraces."""
 
 from copy import deepcopy
+from decimal import Decimal
 import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -52,12 +53,15 @@ def plan(tool, args, brief, project):
     targets = [t["target_id"] for t in proxy["targets"]]
     if search:
         lo, hi, limit = args["lower_mm"], args["upper_mm"], args["evaluations"]
-        require(_radius_interval(lo, hi) and lo <= radius <= hi and hi - lo >= 1e-6
+        require(_radius_interval(lo, hi) and lo <= radius <= hi
                 and integer(limit, minimum=1) and limit <= 16, "Invalid search limits")
+        # Compare the stated decimal millimetres before subtracting close endpoints.
+        width = Decimal(str(hi)) - Decimal(str(lo))
+        require(width >= Decimal("0.000001"), "Search interval too narrow")
         spec = {
             "schema": "os-optics-kit.optimize-spec", "schema_version": 1,
             "variables": [{"name": "R", "unit": "mm", "bounds": [lo, hi],
-                           "scale": min(4, (hi - lo) / 2), "ops": [op]}],
+                           "scale": min(4, float(width) / 2), "ops": [op]}],
             "objectives": [{"name": t, "source": {"target": t}, "scale": 0.01} for t in targets],
             "solver": {"method": "trf", "max_evaluations": limit, "diff_step": 0.001,
                        "difference": "forward", "workers": 1},

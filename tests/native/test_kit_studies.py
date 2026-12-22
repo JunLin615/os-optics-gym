@@ -90,6 +90,19 @@ class KitStudies(unittest.TestCase):
             self.assertTrue(all(s["proxy"]["error_code"] == "PROJECT_REFUSED" for s in invalid))
             self.assertEqual(agent.call("submit")["result"]["project_sha256"], nominal["project_sha256"])
 
+    def test_minimum_search_width_is_inclusive_at_either_end(self):
+        with Agent(RAMSDEN) as agent:
+            face = {"element": "L2", "surface": "S1", "evaluations": 1}
+            for lower, upper in ((39.393341, 39.393342), (39.393342, 39.393343)):
+                reply = agent.call("optimize", **face, lower_mm=lower, upper_mm=upper)
+                self.assertTrue(reply["ok"])
+                self.assertEqual(reply["cost"]["work"], 4)
+                self.assertEqual(reply["result"]["study"]["nominal_mm"], 39.393342)
+            refused = agent.call("optimize", **face, lower_mm=39.3933411, upper_mm=39.393342)
+            self.assertEqual(refused["error"], "invalid_args")
+            self.assertEqual(refused["cost"], {"calls": 1, "work": 0})
+            agent.call("submit")
+
     def test_invalid_args_and_insufficient_work_never_start_a_study(self):
         with Agent(RAMSDEN, work=10) as agent, patch.object(optimize, "run") as solver:
             start = agent.observe()
