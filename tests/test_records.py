@@ -1,5 +1,6 @@
 import json
 import unittest
+from collections import UserString
 from dataclasses import FrozenInstanceError, replace
 
 from optics_gym import Action, Episode, Transition
@@ -7,6 +8,35 @@ from optics_gym.records import digest
 
 
 class DecisionTests(unittest.TestCase):
+    def test_reject_mutable_string_lookalikes_before_acting(self):
+        env = Episode()
+        initial = env.observe()
+        action = Action("move_lens", initial.identity, 105)
+        kind = UserString(action.kind)
+        with self.assertRaises(ValueError):
+            env.step(Action(kind, initial.identity, 105))
+        self.assertEqual(env.observe(), initial)
+        for field, value in (("kind", kind), ("schema", UserString(action.schema))):
+            with self.assertRaises(ValueError):
+                Action.from_dict({**action.to_dict(), field: value})
+        with self.assertRaises(ValueError):
+            replace(initial.task, unit=UserString("mm"))
+        step = env.submit()
+        for field in ("terminal_reason", "diagnostic"):
+            with self.assertRaises(ValueError):
+                replace(step, **{field: UserString(getattr(step, field))})
+
+    def test_record_integers_have_portable_limits(self):
+        initial = Episode().observe()
+        for record, key in [(initial, "index"), (initial, "screen_z_mm"),
+                            (initial.run, "reset_index"), (initial.task, "max_z_mm")]:
+            for value in (2**63, 10**4300):
+                with self.subTest(key=key), self.assertRaises(ValueError):
+                    type(record).from_dict({**record.to_dict(), key: value})
+        for z in (-(2**63), 2**63 - 1):
+            action = Action("move_lens", initial.identity, z)
+            self.assertEqual(Action.from_json(action.to_json()), action)
+
     def test_native_decisions_round_trip(self):
         env = Episode(seed=37, agent_version="bench@2", model_version="local@1", kit_node="root")
         before = env.observe()

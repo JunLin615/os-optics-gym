@@ -37,6 +37,10 @@ def sha256(value):
     return type(value) is str and re.fullmatch(r"[0-9a-f]{64}", value)
 
 
+def integer(value, *, minimum=-(2**63)):
+    return type(value) is int and minimum <= value < 2**63
+
+
 class Record:
     """A closed JSON object. The caller chooses the expected record type."""
 
@@ -49,7 +53,9 @@ class Record:
 
     @classmethod
     def from_dict(cls, obj):
-        require(type(obj) is dict and obj.get("schema") == cls.schema, f"Expected {cls.schema}")
+        require(type(obj) is dict and all(type(key) is str for key in obj)
+                and type(obj.get("schema")) is str and obj["schema"] == cls.schema,
+                f"Expected {cls.schema}")
         names = {field.name for field in fields(cls)}
         require(obj.keys() == names | {"schema"}, f"Unexpected or missing fields in {cls.schema}")
         values = {name: obj[name] for name in names}
@@ -83,9 +89,9 @@ class Task(Record):
     def __post_init__(self):
         require(identifier(self.name), "Invalid task name")
         require(sha256(self.initial_project_sha256), "Invalid initial Project identity")
-        require(type(self.min_z_mm) is int and type(self.max_z_mm) is int
+        require(integer(self.min_z_mm) and integer(self.max_z_mm)
                 and self.min_z_mm < self.max_z_mm, "Invalid rail limits")
-        require(self.unit == "mm", "Expected mm")
+        require(type(self.unit) is str and self.unit == "mm", "Expected mm")
 
 
 @dataclass(frozen=True)
@@ -100,8 +106,8 @@ class Run(Record):
     def __post_init__(self):
         require(identifier(self.agent_version) and identifier(self.tool_version), "Invalid version")
         require(self.model_version is None or identifier(self.model_version), "Invalid model version")
-        require(type(self.seed) is int and 0 <= self.seed < 2**63, "Invalid seed")
-        require(type(self.reset_index) is int and self.reset_index >= 0, "Invalid reset index")
+        require(integer(self.seed, minimum=0), "Invalid seed")
+        require(integer(self.reset_index, minimum=0), "Invalid reset index")
 
 
 @dataclass(frozen=True)
@@ -118,13 +124,13 @@ class Observation(Record):
 
     def __post_init__(self):
         require(type(self.task) is Task and type(self.run) is Run, "Invalid context")
-        require(type(self.index) is int and self.index >= 0, "Invalid decision index")
+        require(integer(self.index, minimum=0), "Invalid decision index")
         require(sha256(self.project_sha256), "Invalid Project identity")
         if self.index == 0:
             require(self.project_sha256 == self.task.initial_project_sha256, "Wrong starting Project")
-        require(type(self.lens_z_mm) is int and self.task.min_z_mm <= self.lens_z_mm <= self.task.max_z_mm,
+        require(integer(self.lens_z_mm) and self.task.min_z_mm <= self.lens_z_mm <= self.task.max_z_mm,
                 "Lens outside rail")
-        require(type(self.screen_z_mm) is int and self.task.max_z_mm < self.screen_z_mm, "Invalid screen")
+        require(integer(self.screen_z_mm) and self.task.max_z_mm < self.screen_z_mm, "Invalid screen")
         radius = self.max_beam_radius_mm
         require(type(radius) is float and math.isfinite(radius) and radius > 0, "Invalid target radius")
         require(self.kit_node is None or identifier(self.kit_node), "Invalid Kit node")
@@ -140,9 +146,9 @@ class Action(Record):
 
     def __post_init__(self):
         require(sha256(self.expected_observation), "Invalid observation identity")
+        require(type(self.kind) is str, "Expected a string action kind")
         if self.kind == "move_lens":
-            require(type(self.z_mm) is int and -(2**63) <= self.z_mm < 2**63,
-                    "Lens position must be a signed 64-bit integer in mm")
+            require(integer(self.z_mm), "Lens position must be a signed 64-bit integer in mm")
             require(self.result_kit_node is None or identifier(self.result_kit_node), "Invalid Kit node")
         elif self.kind == "submit":
             require(self.z_mm is None and self.result_kit_node is None, "Submission cannot edit")
@@ -173,6 +179,8 @@ class Transition(Record):
         require((before.screen_z_mm, before.max_beam_radius_mm)
                 == (after.screen_z_mm, after.max_beam_radius_mm), "Observation target changed")
         require(type(self.accepted) is bool, "Expected boolean acceptance")
+        require(type(self.diagnostic) is str, "Expected a string diagnostic")
+        require(self.terminal_reason is None or type(self.terminal_reason) is str, "Invalid terminal reason")
         if self.action.kind == "submit":
             require(self.accepted and self.diagnostic == "submitted" and self.terminal_reason == "submission",
                     "Invalid submission")

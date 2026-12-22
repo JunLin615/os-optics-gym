@@ -17,6 +17,8 @@ assert result.before.project_sha256 != result.observation.project_sha256
 Each record has a versioned Gym schema and an exact field set. Use
 `to_dict()` for detached JSON values and `to_json()` for deterministic text.
 The decoder rejects missing, extra or duplicate keys and inconsistent types.
+Use plain JSON strings and signed 64-bit integers. Indices and seeds must
+also be nonnegative. Booleans do not count as integers.
 
 | Record | Meaning |
 | --- | --- |
