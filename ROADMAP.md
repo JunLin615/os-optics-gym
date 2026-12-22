@@ -46,12 +46,15 @@ commands, results and known limits. Resolve blockers before advancing.
 
 ## G1. Prepare training workloads independently
 
-Build deterministic task variants with ancestry and family-level
-train/evaluation separation. Add batch rollouts using a scripted
-policy, reproducible seeds and independent budgets. Export trajectories for
-training with explicit evidence provenance. Keep training-only transformations
-separate from recorded observations. No paid model calls or training jobs
-are required.
+1. **Generate task variants. Done.** [Two native families](docs/workloads.md)
+   have separate train and evaluation assignments. Verify the ancestry,
+   full starting range, replay and leakage failures in `tests/test_variants.py`.
+2. **Run batches.** Use a scripted policy with reproducible seeds and
+   independent budgets.
+3. **Export training trajectories.** Include explicit evidence provenance
+   and keep training transformations separate from recorded observations.
+
+No paid model calls or training jobs are required.
 
 Exit evidence: replay a batch offline, demonstrate reproducibility across run
 order, reject family leakage and verify export and re-import without a model

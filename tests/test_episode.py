@@ -6,14 +6,14 @@ from tempfile import TemporaryDirectory
 import unittest
 
 from optics_gym import Episode
-from optics_gym.project import FIXTURE
+from optics_gym.project import FOCUS
 
 
 class EpisodeTests(unittest.TestCase):
     def test_rejection_recovery_and_native_submission(self):
         episode = Episode()
         initial = episode.reset()
-        expected = json.loads(FIXTURE.read_bytes())
+        expected = json.loads(FOCUS.fixture.read_bytes())
         self.assertEqual(episode.project, expected)
         self.assertEqual(expected["schema"], "opensci.project")
         self.assertEqual(expected["project_schema_version"], "2.0")
