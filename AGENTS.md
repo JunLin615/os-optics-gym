@@ -12,7 +12,8 @@ records in English.
    earliest unfinished item that is ready. Work on one reviewable change at a
    time in a dedicated branch or worktree. Leave unrelated edits alone.
 2. State an observable acceptance test. Run it, include a failing or boundary
-   case when behavior changes, and run the repository checks. Update the relevant
+   case when behavior changes, and run the repository checks. Follow the
+   [CI policy and budget](CONTRIBUTING.md#ci-policy-and-budget). Update the relevant
    docs and the roadmap when a deliverable lands.
 3. Open a development PR. Follow the review procedure below. After merging,
    verify main and continue to the next ready item without waiting for routine

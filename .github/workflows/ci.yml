@@ -1,3 +1,4 @@
+# What runs when, and the budget: CONTRIBUTING.md#ci-policy-and-budget
 name: CI
 on:
   push:
@@ -9,52 +10,58 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  OPENBLAS_NUM_THREADS: '1'
+  OMP_NUM_THREADS: '1'
+  MKL_NUM_THREADS: '1'
+  NUMEXPR_NUM_THREADS: '1'
+  RAYON_NUM_THREADS: '1'
+  TOKENIZERS_PARALLELISM: 'false'
+  HF_HUB_OFFLINE: '1'
+  HF_HUB_DISABLE_TELEMETRY: '1'
+  MPLBACKEND: Agg
+
 jobs:
-  foundation:
-    name: foundation
+  plan:
+    name: plan
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 5
+    outputs:
+      scope: ${{ steps.plan.outputs.scope }}
+      optics: ${{ steps.plan.outputs.optics }}
+      rl: ${{ steps.plan.outputs.rl }}
+      language: ${{ steps.plan.outputs.language }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          fetch-depth: 2
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.12'
       - run: python tools/check.py
       - run: python -m unittest discover -s tests -v
       - run: python -m optics_gym
-      - name: Install pinned local optics and CPU policy tools
-        run: |
-          python -m pip install --only-binary=:all: --no-deps -r tools/rl-requirements.txt
-          python -m pip check
-      - name: Trace native imaging designs
+      - name: Select the affected suites
+        id: plan
         env:
-          OPENBLAS_NUM_THREADS: '1'
-          OMP_NUM_THREADS: '1'
-        run: python -m unittest discover -s tests/native -v
-      - name: Exercise the optical RL adapter
-        env:
-          OPENBLAS_NUM_THREADS: '1'
-          OMP_NUM_THREADS: '1'
-          MKL_NUM_THREADS: '1'
-          NUMEXPR_NUM_THREADS: '1'
-          MPLBACKEND: Agg
-        run: python -m unittest discover -s tests/rl -v
+          EVENT: ${{ github.event_name }}
+          BEFORE: ${{ github.event.before }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: python tools/ci_plan.py plan
 
-  optical-tools:
-    strategy:
-      fail-fast: false
-      matrix:
-        suite: [curriculum, hybrid]
-    name: ${{ matrix.suite }}
+  # One job per requirements file. Bytecode for the whole install takes longer
+  # than the tests need, so Python compiles only the modules they import.
+  optics:
+    name: optics
+    needs: plan
+    if: needs.plan.outputs.optics != ''
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
-    env:
-      OPENBLAS_NUM_THREADS: '1'
-      OMP_NUM_THREADS: '1'
-      MKL_NUM_THREADS: '1'
-      NUMEXPR_NUM_THREADS: '1'
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -64,27 +71,41 @@ jobs:
           python-version: '3.12'
       - name: Install pinned optical tools
         run: |
-          python -m pip install --only-binary=:all: --no-deps -r tools/agent-requirements.txt
+          python -m pip install --no-compile --only-binary=:all: --no-deps -r tools/agent-requirements.txt
           python -m pip check
-      - run: python -m unittest discover -s tests/${{ matrix.suite }} -v
+      - name: Test optical design and tools
+        env:
+          SUITES: ${{ needs.plan.outputs.optics }}
+        run: python tools/ci_suites.py $SUITES
+
+  rl:
+    name: rl
+    needs: plan
+    if: needs.plan.outputs.rl != ''
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - name: Install pinned local optics and CPU policy tools
+        run: |
+          python -m pip install --no-compile --only-binary=:all: --no-deps -r tools/rl-requirements.txt
+          python -m pip check
+      - name: Trace a native lens and exercise the optical RL adapter
+        env:
+          SUITES: ${{ needs.plan.outputs.rl }}
+        run: python tools/ci_suites.py $SUITES
 
   language:
-    strategy:
-      fail-fast: false
-      matrix:
-        suite: [language, groups, scaling, evaluation]
-    name: ${{ matrix.suite }}
+    name: language
+    needs: plan
+    if: needs.plan.outputs.language != ''
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
-    env:
-      OPENBLAS_NUM_THREADS: '1'
-      OMP_NUM_THREADS: '1'
-      MKL_NUM_THREADS: '1'
-      NUMEXPR_NUM_THREADS: '1'
-      RAYON_NUM_THREADS: '1'
-      TOKENIZERS_PARALLELISM: 'false'
-      HF_HUB_OFFLINE: '1'
-      HF_HUB_DISABLE_TELEMETRY: '1'
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -94,6 +115,25 @@ jobs:
           python-version: '3.12'
       - name: Install pinned CPU language and optical tools
         run: |
-          python -m pip install --only-binary=:all: --no-deps -r tools/lm-requirements.txt
+          python -m pip install --no-compile --only-binary=:all: --no-deps -r tools/lm-requirements.txt
           python -m pip check
-      - run: python -m unittest discover -s tests/${{ matrix.suite }} -v
+      - name: Test language, group, scheduling and comparison suites
+        env:
+          SUITES: ${{ needs.plan.outputs.language }}
+        run: python tools/ci_suites.py $SUITES
+
+  # The required check. It always reports, because GitHub counts a skipped
+  # required job as passed, and it accepts only the results the plan asked for.
+  foundation:
+    name: foundation
+    needs: [plan, optics, rl, language]
+    if: always()
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - env:
+          NEEDS: ${{ toJSON(needs) }}
+        run: python3 tools/ci_plan.py gate
