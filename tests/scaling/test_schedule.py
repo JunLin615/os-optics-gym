@@ -4,6 +4,7 @@ import multiprocessing
 import os
 from pathlib import Path
 import resource
+from sys import monitoring
 from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
@@ -13,6 +14,8 @@ from optics_gym.checkpoint import read
 from optics_gym.groups import train
 from optics_gym.language import sft
 from optics_gym.records import digest
+from optics_gym.scaling import benchmark
+from optics_gym.scaling.timing import timed
 
 
 def crash(job):
@@ -114,6 +117,64 @@ class ScheduledTraining(unittest.TestCase):
             "upper_bound": {"calls": 28, "work": 47}})
         for n in (0, 1):
             self.assertEqual(read(path / f"slots/0-1-try-{n}.json")["seed"], 2025812515)
+
+    def test_live_timings_keep_training_deterministic(self):
+        reports = []
+        manifests = []
+        for workers in (1, 2):
+            root = self.root / f"measured-{workers}"
+            trial = benchmark.measure(self.start, root, workers, self.plans[:1])
+            reports.append(trial)
+            manifests.append(read(root / "schedule.json"))
+            self.assertEqual((root / "group-0.json").read_bytes(),
+                             (self.reference / "group-0.json").read_bytes())
+            self.assertEqual(read(root / "training.json")["groups"], self.training["groups"][:1])
+            for path in (self.reference / "policy-0").iterdir():
+                self.assertEqual(path.read_bytes(), (root / "policy-0" / path.name).read_bytes())
+
+            work = self.training["groups"][0]["charges"]
+            attempts = read(root / "group-0.json")["attempts"]
+            *slots, step = trial["timings"]
+            self.assertEqual(len(slots), 3)
+            for row in slots:
+                attempt = attempts[row["slot"]]
+                self.assertEqual(row["calls"]["generate"], len(attempt["decisions"]))
+                self.assertLessEqual(row["service_s"], row["latency_s"])
+            # One task-construction trace per slot plus an independent retrace on verification.
+            self.assertEqual(sum(r["calls"]["aperture"] for r in slots), work["aperture"] + 3)
+            self.assertEqual(step["calls"]["aperture"], work["aperture"] + 6)
+            for key in ("verify", "learn", "aperture", "kit", "generate"):
+                self.assertGreater(step["phases_s"][key], 0)
+        self.assertEqual(manifests[0], manifests[1])
+
+        rows = benchmark.summarize(reports)["rows"]
+        for report, summary in zip(reports, rows, strict=True):
+            self.assertEqual(summary["slots_per_s"], 3 / report["wall_s"])
+            self.assertEqual(summary["steps_per_s"], 2 / report["wall_s"])
+            self.assertGreater(summary["busy_fraction"], 0)
+            self.assertLess(summary["busy_fraction"], summary["collection_busy_fraction"])
+            self.assertLessEqual(summary["collection_busy_fraction"], 1)
+            self.assertEqual(summary["latency_s"]["p95"],
+                             max(r["latency_s"] for r in report["timings"][:-1]))
+            self.assertGreater(summary["peak_parent_mib"], 0)
+        self.assertGreater(rows[1]["largest_child_mib"], 0)
+        # Adding idle time to a second measurement must weight the pooled
+        # throughput by duration, even when both jobs complete three attempts.
+        first = reports[0]
+        slower = first | {"wall_s": first["wall_s"] * 2}
+        pooled, = benchmark.summarize([first, slower])["rows"]
+        self.assertEqual(pooled["slots_per_s"], 6 / (first["wall_s"] + slower["wall_s"]))
+        self.assertEqual(pooled["latency_s"], rows[0]["latency_s"])
+        with self.assertRaisesRegex(ValueError, "Incomparable"):
+            benchmark.summarize([reports[0], reports[1] | {"schedule_sha256": "changed"}])
+        with self.assertRaisesRegex(ValueError, "complete trial"):
+            benchmark.summarize([reports[0] | {"timings": reports[0]["timings"][:-1]}])
+
+    def test_monitor_cleanup_after_failure(self):
+        before = [monitoring.get_tool(i) for i in range(6)]
+        with self.assertRaises(ZeroDivisionError):
+            timed(lambda: 1 / 0)
+        self.assertEqual(before, [monitoring.get_tool(i) for i in range(6)])
 
     def test_limits_plan_and_exclusive_ownership(self):
         path = self.root / "bounds"

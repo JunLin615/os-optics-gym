@@ -97,4 +97,5 @@ is a safety limit. Measured resident memory is a different quantity.
 These guarantees cover process interruption after initialization
 on an intact local filesystem. They exclude storage loss and
 machine power failure. Regeneration and verification are real CPU
-costs outside the policy's optical budget.
+costs outside the policy's optical budget. [Measure the cost of each
+phase](training-benchmark.md) and compare a single worker with two.

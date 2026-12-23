@@ -98,7 +98,8 @@ It used less work and produced a smaller mean spot on validation.
 Both endpoints missed all 18 briefs.
 [Interrupt parallel training mid-group](docs/scaling.md) and resume
 with one worker. Compare every policy file and charged attempt with
-an uninterrupted run.
+an uninterrupted run. [Time the sampler, verification and learning](docs/training-benchmark.md)
+on the same three groups before choosing a worker count.
 
 ## Run a focus episode
 
