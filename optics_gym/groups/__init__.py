@@ -2,6 +2,8 @@
 
 from dataclasses import asdict, dataclass
 
+import torch
+
 from ..curriculum.families import select
 from ..curriculum.tasks import Lesson
 from ..dialogue.client import retrace
@@ -31,8 +33,10 @@ class Plan:
 
 
 def frozen(directory, expected):
-    policy.cpu(0)
-    decoder = Decoder.load(directory, expected)
+    # Keep checkpoint loading independent of any caller's CPU random stream.
+    with torch.random.fork_rng(devices=[]):
+        policy.cpu(0)
+        decoder = Decoder.load(directory, expected)
     decoder.model.requires_grad_(False)
     return decoder
 
