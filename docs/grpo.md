@@ -57,6 +57,9 @@ probabilities, indexed from zero. Inspect `policy-i/manifest.json`
 for the parent's digest, the group's digest, rewards, settings,
 per-pass gradient norms, losses, advantages and ratios. Inspect
 `training.json` for the plan, policy chain and all charges.
+The command uses a work price of 0.1. For separate sensitivity
+runs, `learn` carries the price supplied to `prepare` into the new
+policy manifest. The same optical group can support both prices.
 
 ```sh
 python - "$out" <<'PY'

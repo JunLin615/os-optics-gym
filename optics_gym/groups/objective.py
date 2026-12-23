@@ -69,6 +69,7 @@ class Batch:
     policy: str
     paths: tuple[tuple[Choice, ...], ...]
     rewards: tuple[float, ...]
+    work_price: float = WORK_PRICE
 
 
 def _choices(attempt):
@@ -86,7 +87,7 @@ def prepare(saved, plan, directory, expected, *, work_price=WORK_PRICE):
     paths = tuple(tuple(_choices(a)) for a in attempts)
     require(all(paths), "Missing policy decisions")
     rewards = tuple(reward(a["record"], work_price=work_price) for a in attempts)
-    return Batch(digest(group), expected, paths, rewards)
+    return Batch(digest(group), expected, paths, rewards, work_price)
 
 
 def log_probability(model, choice):

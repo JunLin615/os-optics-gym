@@ -12,7 +12,7 @@ from ..language import policy, validation
 from ..language.turns import SOURCES
 from ..records import canonical, digest, require
 from . import Plan, frozen, sample
-from .objective import CLIP, WORK_PRICE, objective, prepare
+from .objective import CLIP, objective, prepare
 
 PLANS = tuple(Plan(source.lesson, 31 + i, 6) for i, source in enumerate(SOURCES))
 PASSES = 2
@@ -62,7 +62,7 @@ def learn(directory, expected, batch, destination):
     recipe = {"kind": "grpo", "parent": expected, "group_sha256": batch.group_sha256,
               "device": "cpu", "precision": "float32", "seed": 0, "optimizer": "SGD",
               "settings": SGD, "passes": PASSES, "reference_penalty": 0., "clip": CLIP,
-              "work_price": WORK_PRICE, "rewards": list(batch.rewards),
+              "work_price": batch.work_price, "rewards": list(batch.rewards),
               "steps": steps, "after": after}
     return policy.snapshot(destination, model, codec, window, recipe)
 

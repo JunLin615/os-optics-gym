@@ -90,6 +90,21 @@ class OpticalLearning(unittest.TestCase):
         self.assertEqual(read(path / "manifest.json")["files"], read(root / "manifest.json")["files"])
         self.assertEqual(policy.restore(path, new)[3]["steps"], [])
 
+    def test_repriced_verified_attempts_bind_the_actual_work_price(self):
+        root, key = train.starting_point(self.start)
+        original = read(self.output / "policy-0/manifest.json")["provenance"]
+        group = read(self.output / "group-0.json")
+        batch = prepare(group, self.plans[0], root, key, work_price=0.)
+        path = self.output / "unpriced"
+        identity = train.learn(root, key, batch, path)
+        _, _, _, recipe = policy.restore(path, identity)
+        self.assertEqual(original["work_price"], 0.1)
+        self.assertEqual(recipe["work_price"], 0.)
+        self.assertEqual(recipe["group_sha256"], original["group_sha256"])
+        self.assertEqual(recipe["group_sha256"], digest(group))
+        for i, units in enumerate((4, 17)):
+            self.assertAlmostEqual(recipe["rewards"][i] - original["rewards"][i], 0.1 * units / 26)
+
     def test_validation_after_training_with_frozen_endpoints(self):
         before = digest(read(self.output / "training.json"))
         with patch.object(torch.optim.SGD, "step", side_effect=AssertionError):
