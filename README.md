@@ -88,6 +88,8 @@ preceding tool reply and masked prompt tokens.
 on 38 verified decisions with local CPU weights.
 [Compare generated calls on telephoto tasks](docs/language-validation.md).
 The lower training loss came with fewer completed validation briefs.
+[Sample six attempts on one relay](docs/groups.md) and recover the
+probabilities and work behind each native submission.
 
 ## Run a focus episode
 

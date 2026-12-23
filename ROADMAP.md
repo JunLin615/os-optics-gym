@@ -322,9 +322,9 @@ design remains a valid experimental outcome when measured correctly.
 
 ## G12. Train on groups of optical trajectories
 
-1. Sample multiple completions for each training brief from the same policy
-   snapshot. Give each rollout its own Project, random stream and equal
-   budget. Record action token probabilities, termination and optical evidence.
+1. **Training groups. Done.** [Verify six relay attempts](docs/groups.md).
+   Freeze one snapshot per group. Keep independent Projects, streams
+   and budgets, action probabilities, termination and optical evidence.
 2. Define the training reward, within-group normalization, clipping, token
    masks and any reference-policy penalty. Specify how ties, invalid calls,
    unavailable readings and exhausted budgets affect the update. Keep
