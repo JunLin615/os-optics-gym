@@ -12,8 +12,9 @@ Independent audits verified the [lens curriculum](docs/reviews/g8.md),
 [tool-using conversations](docs/reviews/g9.md) and [hybrid optical
 search](docs/reviews/g10.md). The [supervised training audit](docs/reviews/g11.md)
 reproduced the CPU update and its negative validation result.
-The [training roadmap](ROADMAP.md) continues with groups of optical
-trajectories and held-out evaluation.
+The [group training audit](docs/reviews/g12.md) checked the policy
+gradients and all 36 paired validation submissions. The
+[roadmap](ROADMAP.md) continues with parallel training and held-out evaluation.
 G7 tracks official score adoption separately and awaits an Arena release.
 
 ## Edit a real lens
