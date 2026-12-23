@@ -36,12 +36,15 @@ and group. Incomplete jobs produce no successful timing report.
   clock starts after recording the reservation and ends after
   saving the result. It includes dispatch, data transfer and
   startup for the first slots. Use nearest ranks for p50 and p95.
-- Add up slot service seconds inside the sampling functions.
-  Divide by workers × wall seconds for overall utilization or by
-  workers × collection seconds for utilization during sampling.
-  A collection window spans a group's first admission through its
-  last completion. Idle workers at a verification barrier lower
-  overall utilization. Process CPU time is reported separately.
+- A collection window spans a group's first admission through
+  its last completion. A verification window covers dispatch,
+  regeneration, independent retracing and comparison before SGD.
+  For each window divide the summed service seconds inside the
+  corresponding worker functions by workers × window seconds.
+  Divide both service totals together by workers × wall seconds
+  for overall utilization (`combined_busy_fraction`).
+  `busy_fraction` retains the sampling-only share of the whole
+  run. Process CPU time is reported separately.
 - Linux `ru_maxrss` gives the peak resident set in KiB for the
   coordinator and the largest child it has reaped. Convert to MiB.
   For two samplers add twice that child's peak to the parent peak
@@ -53,9 +56,12 @@ and group. Incomplete jobs produce no successful timing report.
   optimization including verification of the fit. Construction
   calls and independent checks take real time outside the policy
   budget. The learner span includes loading, gradient steps and
-  saving. Verification includes the nested generation and optical
-  spans during replay. Avoid adding nested spans or interpreting
-  summed worker seconds as elapsed seconds.
+  saving. Each group timing in version 2 includes a separate
+  entry for every replay. The coordinator's verification time
+  already includes those calls. Avoid adding nested spans or
+  interpreting summed worker seconds as elapsed seconds. The
+  summary command still accepts version 1 reports as a separate
+  set. Keep different versions in separate directories.
 
 ### Failed measurements
 
@@ -86,38 +92,53 @@ reference](reviews/g12.md) exactly.
 
 | Workers | Wall s by trial | Mean s | Collection s | Attempts/s | Steps/s | p50 / p95 s |
 | ---: | --- | ---: | ---: | ---: | ---: | ---: |
-| 1 | 78.60, 116.69, 124.71 | 106.67 | 50.56 | 0.1687 | 0.0562 | 2.79 / 4.48 |
-| 2 | 86.07, 109.94, 103.38 | 99.80 | 40.76 | 0.1804 | 0.0601 | 3.25 / 14.51 |
+| 1 | 97.49, 99.41, 95.02 | 97.31 | 45.90 | 0.1850 | 0.0617 | 2.56 / 3.82 |
+| 2 | 70.21, 72.21, 71.86 | 71.43 | 37.24 | 0.2520 | 0.0840 | 3.03 / 12.89 |
 
-Each latency percentile uses 54 slots. Utilization is the fraction
-of worker capacity spent servicing attempts. Memory columns are
-peaks in MiB over the three runs in each row.
+Each percentile uses 54 slot latencies. The next table reports worker
+utilization over collection, over verification and over the whole
+run including both kinds of service. Memory columns are peaks in
+MiB over the three trials for each worker count.
 
-| Workers | Busy over run | Busy in collection | Sampler CPU s/run | Parent | Largest worker | RSS bound |
+| Workers | Collection | Verification | Overall | Parent | Largest worker | RSS bound |
 | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| 1 | 47.2% | 99.6% | 48.94 | 585.5 | In parent | 585.5 |
-| 2 | 29.2% | 71.6% | 56.07 | 592.7 | 498.5 | 1588.1 |
+| 1 | 99.6% | 99.9% | 97.4% | 594.6 | In parent | 594.6 |
+| 2 | 71.0% | 96.5% | 78.9% | 560.1 | 501.2 | 1562.4 |
 
-The next table shows mean summed seconds per run. The four
-middle columns time 38 generation calls, 74 aperture measurements,
+The table below gives mean summed worker seconds per trial.
+Workers made 38 generation calls, 74 aperture measurements,
 24 first-order calculations and eight Kit fits during sampling.
-Verification repeats those calls and independently traces 18 more
-submissions. It includes all that work in its own elapsed time.
+Replay repeated those calls and independently traced 18 more
+submissions. Per-process CPU time includes the rest of the slot
+work such as loading models and constructing the design trees.
 
-| Workers | Generation | Aperture | First order | Kit | Verification | Learning |
+| Workers | Phase | Generation | Aperture | First order | Kit | CPU |
+| ---: | --- | ---: | ---: | ---: | ---: | ---: |
+| 1 | Sample | 0.561 | 20.559 | 0.249 | 7.748 | 44.410 |
+| 1 | Replay | 0.553 | 24.193 | 0.245 | 7.592 | 47.725 |
+| 2 | Sample | 0.608 | 24.858 | 0.273 | 8.860 | 51.475 |
+| 2 | Replay | 0.616 | 31.674 | 0.269 | 9.067 | 58.376 |
+
+The coordinator tracks elapsed seconds for verification and learning.
+The earlier [serial verification measurements](https://github.com/JunLin615/os-optics-gym/blob/fc9eb2f42f8c352b6ef11269831a1f82d86b07c3/docs/training-benchmark.md)
+used the same training inputs and worker counts. Each row gives
+means over three trials per version. The two versions ran at
+different times on the same host.
+
+| Workers | Old verification | New verification | Old learning | New learning | Old wall | New wall |
 | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| 1 | 0.612 | 22.996 | 0.261 | 8.803 | 53.833 | 2.076 |
-| 2 | 0.659 | 27.861 | 0.272 | 10.057 | 55.530 | 2.144 |
+| 1 | 53.833 | 49.141 | 2.076 | 2.060 | 106.669 | 97.309 |
+| 2 | 55.530 | 31.015 | 2.144 | 2.187 | 99.798 | 71.427 |
 
-Two workers raised collection throughput by 24.0% and overall
-throughput by 6.9% in this sample. The wall-time ranges overlap.
-All three parallel trials saw their two highest latencies on the
-first two slots, which include starting the workers. The slowest
-slot took 17.78 seconds from admission to publication with 4.98
-seconds inside the sampling function. One worker used less memory
-and had a shorter tail.
+Two workers delivered 36.2% higher end-to-end throughput than
+one in these six trials. Verification took 31.01 seconds on
+average with two workers and 49.14 with one. The pair spent
+96.5% of its available verification time reconstructing slots.
+The two longest latencies in every parallel trial were on
+the first two admissions, including worker startup.
 
-Serial verification occupied 55.6% of the two-worker run. The
-next experiment uses the same two workers for verification while
-retaining regeneration of every decision and a separate native
-retrace of each submitted design.
+For this workload one worker reduced tail latency and used less
+memory. Two workers finished the complete workload sooner on
+average. Host load can vary between experiments. The
+comparison with the earlier scheduler shows observed costs and cannot
+isolate the effect of the code change.

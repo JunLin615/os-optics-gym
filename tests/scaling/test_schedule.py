@@ -29,6 +29,12 @@ def crash(job):
     os._exit(23)
 
 
+def crash_on_replay(job):
+    if job.replay:
+        crash(job)
+    return scaling._execute(job)
+
+
 class ScheduledTraining(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
@@ -123,6 +129,42 @@ class ScheduledTraining(unittest.TestCase):
         for n in (0, 1):
             self.assertEqual(read(path / f"slots/0-1-try-{n}.json")["seed"], 2025812515)
 
+    def test_replay_worker_loss_and_disagreement_block_learning(self):
+        path = self.root / "lost-verifier"
+        plans = self.plans[:1]
+        with patch.object(scaling, "_execute", crash_on_replay), self.assertRaises(BrokenProcessPool):
+            scaling.run(self.start, path, plans=plans, workers=2)
+        self.assertFalse((path / "policy-0").exists())
+        saved = {p: p.read_bytes() for p in (path / "slots").iterdir()}
+        self.assertEqual(len(saved), 6)
+        self.assertEqual((path / "group-0.json").read_bytes(),
+                         (self.reference / "group-0.json").read_bytes())
+
+        execute = scaling._execute
+
+        def disagree(job):
+            self.assertTrue(job.replay)
+            item = execute(job)
+            if job.index == 0:
+                item["decisions"][0]["choices"][0]["logp"] += 0.25
+            return item
+
+        with (patch.object(scaling, "_execute", disagree),
+              patch.object(train, "learn", side_effect=AssertionError),
+              self.assertRaisesRegex(ValueError, "Regenerated")):
+            scaling.run(self.start, path, plans=plans, resume=True)
+        self.assertFalse((path / "policy-0").exists())
+        self.assertFalse((path / "training.json").exists())
+        done = scaling.run(self.start, path, plans=plans, workers=2, resume=True, stop_after=0)
+        self.assertEqual(done["updates"], 2)
+        self.assertEqual(done["policy"], self.training["groups"][0]["policy"])
+        self.assertEqual(done["counts"]["admissions"], 3)
+        self.assertEqual(done["counts"]["unreported"], 0)
+        for unit in ("calls", "work"):
+            self.assertEqual(done["counts"]["upper_bound"][unit],
+                             self.training["groups"][0]["charges"][unit])
+        self.assertEqual(saved, {p: p.read_bytes() for p in (path / "slots").iterdir()})
+
     def test_live_timings_keep_training_deterministic(self):
         reports = []
         manifests = []
@@ -147,9 +189,13 @@ class ScheduledTraining(unittest.TestCase):
                 self.assertLessEqual(row["service_s"], row["latency_s"])
             # One task-construction trace per slot plus an independent retrace on verification.
             self.assertEqual(sum(r["calls"]["aperture"] for r in slots), work["aperture"] + 3)
-            self.assertEqual(step["calls"]["aperture"], work["aperture"] + 6)
-            for key in ("verify", "learn", "aperture", "kit", "generate"):
-                self.assertGreater(step["phases_s"][key], 0)
+            replays = step["replays"]
+            self.assertEqual(sum(r["calls"]["aperture"] for r in replays), work["aperture"] + 6)
+            self.assertEqual(step["calls"], {"verify": 1, "learn": 1})
+            for key in ("aperture", "kit", "generate"):
+                self.assertGreater(sum(r["phases_s"].get(key, 0) for r in replays), 0)
+            self.assertGreater(step["phases_s"]["learn"], 0)
+            self.assertGreater(step["phases_s"]["verify"], 0)
         self.assertEqual(manifests[0], manifests[1])
 
         rows = benchmark.summarize(reports)["rows"]
@@ -159,6 +205,10 @@ class ScheduledTraining(unittest.TestCase):
             self.assertGreater(summary["busy_fraction"], 0)
             self.assertLess(summary["busy_fraction"], summary["collection_busy_fraction"])
             self.assertLessEqual(summary["collection_busy_fraction"], 1)
+            self.assertGreater(summary["replay_busy_fraction"], 0)
+            self.assertLessEqual(summary["replay_busy_fraction"], 1)
+            self.assertGreater(summary["combined_busy_fraction"], summary["busy_fraction"])
+            self.assertLessEqual(summary["combined_busy_fraction"], 1)
             self.assertEqual(summary["latency_s"]["p95"],
                              max(r["latency_s"] for r in report["timings"][:-1]))
             self.assertGreater(summary["peak_parent_mib"], 0)
@@ -174,6 +224,14 @@ class ScheduledTraining(unittest.TestCase):
             benchmark.summarize([reports[0], reports[1] | {"schedule_sha256": "changed"}])
         with self.assertRaisesRegex(ValueError, "complete trial"):
             benchmark.summarize([reports[0] | {"timings": reports[0]["timings"][:-1]}])
+
+        self.assertEqual(benchmark.summarize(reports)["schema"],
+                         "gym.training-benchmark-summary.v2")
+        with self.assertRaisesRegex(ValueError, "Incomparable"):
+            benchmark.summarize([first, first | {"schema": "gym.training-benchmark.v1"}])
+        reports[1]["timings"][-1]["replays"].pop()
+        with self.assertRaisesRegex(ValueError, "Incomplete replay"):
+            benchmark.summarize([reports[1]])
 
     def test_handled_submit_fault_preserves_charge_and_learning(self):
         invoke = LessonAgent._invoke
@@ -198,6 +256,10 @@ class ScheduledTraining(unittest.TestCase):
             self.assertEqual(attempt["record"]["session"]["terminal"], "unrecoverable_error")
             self.assertEqual(attempt["result"]["usage"]["failed_work"], 1)
             self.assertEqual(row["calls"]["aperture"], 1 + attempt["result"]["usage"]["aperture"])
+        replays = trial["timings"][-1]["replays"]
+        # No Project was submitted, so no extra final retrace is possible.
+        self.assertEqual([r["calls"] for r in replays],
+                         [r["calls"] for r in trial["timings"][:-1]])
 
     def test_failed_post_fit_trace_and_following_submission_both_count(self):
         def fail_trace(project):

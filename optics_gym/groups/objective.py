@@ -82,12 +82,16 @@ def _choices(attempt):
 
 def prepare(saved, plan, directory, expected, *, work_price=WORK_PRICE):
     """Ingest only after exact regeneration. Copy no future actions or tool responses into prefixes."""
-    group = verify(saved, plan, directory, expected)
+    return _batch(verify(saved, plan, directory, expected), work_price=work_price)
+
+
+def _batch(group, *, work_price=WORK_PRICE):
+    """Extract prefixes from the fresh group returned by exact regeneration."""
     attempts = group["attempts"]
     paths = tuple(tuple(_choices(a)) for a in attempts)
     require(all(paths), "Missing policy decisions")
     rewards = tuple(reward(a["record"], work_price=work_price) for a in attempts)
-    return Batch(digest(group), expected, paths, rewards, work_price)
+    return Batch(digest(group), group["policy"], paths, rewards, work_price)
 
 
 def log_probability(model, choice):
