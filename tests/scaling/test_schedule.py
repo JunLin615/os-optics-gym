@@ -1,0 +1,138 @@
+from concurrent.futures.process import BrokenProcessPool
+from dataclasses import replace
+import multiprocessing
+import os
+from pathlib import Path
+import resource
+from tempfile import TemporaryDirectory
+import unittest
+from unittest.mock import patch
+
+from optics_gym import checkpoint, scaling
+from optics_gym.checkpoint import read
+from optics_gym.groups import train
+from optics_gym.language import sft
+from optics_gym.records import digest
+
+
+def crash(job):
+    if multiprocessing.parent_process() is None:
+        raise AssertionError("Expected disposable worker")
+    os._exit(23)
+
+
+class ScheduledTraining(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        tmp = TemporaryDirectory()
+        cls.addClassCleanup(tmp.cleanup)
+        cls.root = Path(tmp.name)
+        cls.start = cls.root / "start"
+        sft.fit(cls.start)
+        cls.plans = (replace(train.PLANS[0], size=3), replace(train.PLANS[1], size=2))
+        cls.reference = cls.root / "reference"
+        cls.training = train.fit(cls.start, cls.reference, cls.plans)
+
+    def test_bounded_parallel_restart_in_second_group(self):
+        path = self.root / "parallel"
+        limits = resource.getrlimit(resource.RLIMIT_AS)
+        events, active = [], set()
+
+        def observe(event, group, slot):
+            events.append((event, group, slot))
+            self.assertLessEqual(resource.getrlimit(resource.RLIMIT_AS)[0], 4 * 1024**3)
+            if event == "admitted":
+                if group == 1:
+                    self.assertTrue(("committed", 0, None) in events
+                                    or ("restored", 0, None) in events)
+                active.add((group, slot))
+                self.assertLessEqual(len(active), 2)
+            elif event == "completed":
+                active.remove((group, slot))
+            else:
+                self.assertFalse(active)
+
+        status = scaling.run(self.start, path, plans=self.plans, workers=2,
+                             stop_after=4, on_event=observe)
+        self.assertIn(("committed", 0, None), events)
+        self.assertEqual(limits, resource.getrlimit(resource.RLIMIT_AS))
+        self.assertEqual(events[:2], [("admitted", 0, 0), ("admitted", 0, 1)])
+        self.assertFalse(status["complete"])
+        self.assertEqual(status["updates"], 2)
+        self.assertEqual(status["policy"], self.training["groups"][0]["policy"])
+        self.assertEqual(status["counts"]["outstanding"], 1)
+        self.assertFalse((path / "training.json").exists())
+        self.assertFalse((path / "policy-1").exists())
+        saved = path / "slots/1-0.json"
+        slot = saved.read_bytes()
+        self.assertEqual(read(saved)["result"]["policy"], status["policy"])
+
+        events.clear()
+        with patch.object(train, "learn", wraps=train.learn) as learn:
+            done = scaling.run(self.start, path, plans=self.plans, resume=True, on_event=observe)
+        self.assertEqual(learn.call_count, 1)
+        self.assertEqual(events, [("restored", 0, None), ("admitted", 1, 1),
+                                  ("completed", 1, 1), ("committed", 1, None)])
+        self.assertEqual(slot, saved.read_bytes())
+        self.assertTrue(done["complete"])
+        self.assertEqual(done["training_sha256"], digest(self.training))
+        self.assertEqual(done["counts"]["admissions"], 5)
+        for unit in ("calls", "work"):
+            actual = sum(row["charges"][unit] for row in self.training["groups"])
+            self.assertEqual(done["counts"]["upper_bound"][unit], actual)
+        for file in self.reference.rglob("*"):
+            if file.is_file():
+                self.assertEqual((path / file.relative_to(self.reference)).read_bytes(),
+                                 file.read_bytes())
+        with patch.object(train, "learn", side_effect=AssertionError), \
+                patch.object(scaling, "_execute", side_effect=AssertionError):
+            self.assertEqual(scaling.run(self.start, path, plans=self.plans, resume=True), done)
+
+    def test_worker_death_then_interruption_after_atomic_publication(self):
+        path = self.root / "recover"
+        plans = (replace(self.plans[0], size=2),)
+        first = scaling.run(self.start, path, plans=plans, stop_after=1)
+        self.assertEqual(first["counts"]["work"], 4)
+        with patch.object(scaling, "_execute", crash), self.assertRaises(BrokenProcessPool):
+            scaling.run(self.start, path, plans=plans, workers=2, resume=True)
+        state = scaling.run(self.start, path, plans=plans, resume=True, stop_after=0)
+        self.assertEqual(state["counts"]["completed"], 1)
+        self.assertEqual(state["counts"]["reserved"], {"calls": 20, "work": 26})
+        self.assertEqual(state["updates"], 0)
+
+        with patch.object(train, "entry", side_effect=OSError), self.assertRaises(OSError):
+            scaling.run(self.start, path, plans=plans, resume=True)
+        self.assertTrue((path / "policy-0/manifest.json").is_file())
+        self.assertFalse((path / "step-0.json").exists())
+        with patch.object(train, "learn", side_effect=AssertionError):
+            done = scaling.run(self.start, path, plans=plans, resume=True)
+        self.assertEqual(done["updates"], 2)
+        self.assertTrue(done["complete"])
+        self.assertEqual(done["counts"], {
+            "admissions": 3, "completed": 2, "outstanding": 0, "unreported": 1, "retries": 1,
+            "calls": 8, "work": 21, "reserved": {"calls": 20, "work": 26},
+            "upper_bound": {"calls": 28, "work": 47}})
+        for n in (0, 1):
+            self.assertEqual(read(path / f"slots/0-1-try-{n}.json")["seed"], 2025812515)
+
+    def test_limits_plan_and_exclusive_ownership(self):
+        path = self.root / "bounds"
+        for args in ({"workers": 0}, {"workers": 3}, {"workers": True},
+                     {"stop_after": -1}, {"plans": self.plans * 2}):
+            with self.assertRaises(ValueError):
+                scaling.run(self.start, path, **args)
+        self.assertFalse(path.exists())
+        scaling.run(self.start, path, plans=self.plans, stop_after=0)
+        with checkpoint.workspace(path, create=False), self.assertRaises(BlockingIOError):
+            scaling.run(self.start, path, plans=self.plans, resume=True)
+        with self.assertRaisesRegex(ValueError, "schedule changed"):
+            scaling.run(self.start, path, plans=self.plans[::-1], resume=True)
+        with patch.object(scaling, "_execute", side_effect=OSError):
+            for _ in range(2):
+                with self.assertRaises(OSError):
+                    scaling.run(self.start, path, plans=self.plans, resume=True)
+            with self.assertRaisesRegex(ValueError, "Retry limit"):
+                scaling.run(self.start, path, plans=self.plans, resume=True)
+        state = scaling.run(self.start, path, plans=self.plans, resume=True, stop_after=0)
+        self.assertEqual(state["counts"]["reserved"]["work"], 52)
+        self.assertEqual(state["counts"]["outstanding"], 5)

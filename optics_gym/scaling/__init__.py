@@ -1,0 +1,199 @@
+"""Bounded CPU collection and restart for the tiny G12 run. Only the learner publishes."""
+
+from contextlib import contextmanager
+from dataclasses import asdict, dataclass
+from decimal import localcontext
+from functools import lru_cache
+from importlib.metadata import version
+from pathlib import Path
+import resource
+from tempfile import TemporaryDirectory
+
+from .. import checkpoint
+from ..checkpoint import ROOT, read, save
+from ..groups import Plan, assemble, frozen, member, train
+from ..groups.objective import prepare
+from ..hybrid import LIMITS
+from ..language import policy
+from ..records import canonical, digest, integer, require
+from ..simulation import scheduler
+
+TRIES = 2
+ADDRESS_SPACE = 4 * 1024**3
+
+
+@dataclass(frozen=True)
+class Slot:
+    group: int
+    index: int
+    plan: Plan
+    directory: Path
+    policy: str
+
+    @property
+    def name(self):
+        return f"{self.group}-{self.index}"
+
+    def ticket(self, number):
+        return {"parent": self.policy, "group": self.group, "slot": self.index,
+                "plan": asdict(self.plan), "seed": self.plan.streams[self.index],
+                "try": number, "limits": LIMITS}
+
+
+@lru_cache(maxsize=1)
+def _sampler(directory, key):
+    return frozen(directory, key)
+
+
+def _execute(job):
+    with localcontext(checkpoint.prescription_context()):
+        decoder = _sampler(job.directory, job.policy)
+        return member(decoder, job.plan, job.index)
+
+
+@contextmanager
+def _bounded():
+    """Apply to the dedicated learner and its spawned children. Keep stricter limits."""
+    original = resource.getrlimit(resource.RLIMIT_AS)
+    limit = min([ADDRESS_SPACE] + [x for x in original if x != resource.RLIM_INFINITY])
+    resource.setrlimit(resource.RLIMIT_AS, (limit, original[1]))
+    try:
+        policy.cpu(0)
+        yield
+    finally:
+        _sampler.cache_clear()
+        resource.setrlimit(resource.RLIMIT_AS, original)
+
+
+def _manifest(plans, key):
+    inputs = checkpoint.inputs()
+    inputs["packages"].update({name: version(name) for name in
+                               ("torch", "transformers", "tokenizers", "safetensors")})
+    files = [ROOT / "tools" / f"{name}-requirements.txt" for name in ("rl", "lm")]
+    files.extend((Path(__file__).resolve(), ROOT / "optics_gym/simulation.py"))
+    for folder in ("curriculum", "dialogue", "hybrid", "language", "groups"):
+        files.extend((ROOT / "optics_gym" / folder).glob("*.py"))
+    inputs["files"].update({p.relative_to(ROOT).as_posix(): checkpoint._hash(p) for p in files})
+    return {"schema": "gym.training-schedule.v1", "sft": key, "inputs": inputs,
+            "groups": [asdict(p) | {"streams": list(p.streams)} for p in plans],
+            "limits": LIMITS, "attempt_limit": TRIES, "passes": train.PASSES,
+            "optimizer": train.SGD}
+
+
+def _publish(path, data):
+    if path.exists():
+        require(canonical(read(path)) == canonical(data), f"Changed checkpoint {path.name}")
+    else:
+        save(path, data)
+
+
+def _step(root, index, plan, group, directory, key):
+    """The directory rename commits both passes together. SGD has no persistent moments."""
+    _publish(root / f"group-{index}.json", group)
+    target = root / f"policy-{index}"
+    restored = target.exists()
+    if restored:
+        updated = digest(read(target / "manifest.json"))
+        policy.restore(target, updated)
+    else:
+        batch = prepare(group, plan, directory, key)
+        with TemporaryDirectory(dir=root, suffix=".partial") as tmp:
+            path = Path(tmp) / "next"
+            updated = train.learn(directory, key, batch, path)
+            policy.restore(path, updated)
+            path.rename(target)
+    row = train.entry(plan, group, target, updated)
+    _publish(root / f"step-{index}.json", row)
+    return target, updated, row, restored
+
+
+def _collect(slots, log, dispatch, remaining, counts, notify):
+    """One durable reservation per admission and one accepted result per logical slot."""
+    attempts, starts = {}, {}
+    missing = []
+    for job in slots:
+        starts[job] = 0
+        for number in range(TRIES):
+            path = log / f"{job.name}-try-{number}.json"
+            if path.exists():
+                require(number == starts[job], "Missing reservation")
+                _publish(path, job.ticket(number))
+                starts[job] += 1
+        path = log / f"{job.name}.json"
+        if path.exists():
+            require(starts[job] > 0, "Missing slot reservation")
+            attempts[job] = checkpoint.load(path, digest(job.ticket(starts[job] - 1)))
+        else:
+            missing.append(job)
+
+    def ready():
+        for job in missing[:remaining]:
+            n = starts[job]
+            require(n < TRIES, f"Retry limit reached at group {job.group} slot {job.index}")
+            save(log / f"{job.name}-try-{n}.json", job.ticket(n))
+            starts[job] += 1
+            notify("admitted", job.group, job.index)
+            yield job
+
+    def finish(job, result):
+        key = digest(job.ticket(starts[job] - 1))
+        checkpoint.store(log / f"{job.name}.json", key, result)
+        attempts[job] = result
+        notify("completed", job.group, job.index)
+
+    dispatch(ready(), finish)
+    for job in slots:
+        counts["admissions"] += starts[job]
+        counts["retries"] += max(0, starts[job] - 1)
+        if job in attempts:
+            counts["completed"] += 1
+            for unit in ("calls", "work"):
+                counts[unit] += attempts[job]["result"]["usage"][unit]
+    return [attempts[job] for job in slots if job in attempts], len(missing[:remaining])
+
+
+def run(experiment, output, *, workers=1, plans=train.PLANS, resume=False,
+        stop_after=None, on_event=None):
+    """Run in a dedicated Linux process. stop_after bounds new slots, even across groups."""
+    require(integer(workers, minimum=1) and workers <= 2, "Choose 1 or 2 sampling workers")
+    require(stop_after is None or integer(stop_after, minimum=0), "Invalid stop count")
+    train.check_plans(plans)
+    directory, key = train.starting_point(experiment)
+    manifest = _manifest(plans, key)
+    report = {"schema": "gym.optical-grpo.v1", "sft": key, "groups": []}
+    counts = dict(admissions=0, completed=0, retries=0, calls=0, work=0)
+    remaining = sum(p.size for p in plans) if stop_after is None else stop_after
+
+    def notify(event, group, index):
+        if on_event is not None:
+            on_event(event, group, index)
+
+    with _bounded(), checkpoint.workspace(output, create=not resume) as root:
+        log = root / "slots"
+        if resume:
+            require(canonical(read(root / "schedule.json")) == canonical(manifest),
+                    "Training schedule changed")
+        else:
+            log.mkdir()
+            save(root / "schedule.json", manifest)
+        with scheduler(workers, _execute) as dispatch:
+            for i, plan in enumerate(plans):
+                slots = [Slot(i, j, plan, directory, key) for j in range(plan.size)]
+                attempts, used = _collect(slots, log, dispatch, remaining, counts, notify)
+                remaining -= used
+                if len(attempts) < plan.size:
+                    break
+                group = assemble(plan, key, attempts)
+                directory, key, row, restored = _step(root, i, plan, group, directory, key)
+                report["groups"].append(row)
+                notify("restored" if restored else "committed", i, None)
+        complete = len(report["groups"]) == len(plans)
+        if complete:
+            _publish(root / "training.json", report)
+    abandoned = counts["admissions"] - counts["completed"]
+    counts["outstanding"] = sum(p.size for p in plans) - counts["completed"]
+    counts["unreported"] = abandoned
+    counts["reserved"] = {k: abandoned * LIMITS[k] for k in ("calls", "work")}
+    counts["upper_bound"] = {k: counts[k] + counts["reserved"][k] for k in ("calls", "work")}
+    return {"complete": complete, "policy": key, "updates": sum(r["updates"] for r in report["groups"]),
+            "counts": counts, "training_sha256": digest(report) if complete else None}
