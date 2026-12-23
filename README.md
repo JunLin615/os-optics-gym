@@ -10,8 +10,10 @@ agent tools, parallel simulation and a local CPU policy experiment
 have passed [independent audits through G6](docs/reviews/g6.md).
 Independent audits verified the [lens curriculum](docs/reviews/g8.md),
 [tool-using conversations](docs/reviews/g9.md) and [hybrid optical
-search](docs/reviews/g10.md). The [training roadmap](ROADMAP.md)
-continues with local language model training and held-out evaluation.
+search](docs/reviews/g10.md). The [supervised training audit](docs/reviews/g11.md)
+reproduced the CPU update and its negative validation result.
+The [training roadmap](ROADMAP.md) continues with groups of optical
+trajectories and held-out evaluation.
 G7 tracks official score adoption separately and awaits an Arena release.
 
 ## Edit a real lens
