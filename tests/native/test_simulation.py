@@ -3,6 +3,9 @@ import json
 import multiprocessing
 import os
 from pathlib import Path
+import select
+import subprocess
+import sys
 from tempfile import TemporaryDirectory
 from threading import Event
 import unittest
@@ -11,6 +14,13 @@ from unittest.mock import patch
 from optics_gym import checkpoint, simulation
 from optics_gym.records import digest
 from optics_gym.simulation import Job, mix, replay, simulate
+
+
+def hold_slot(_):
+    os.write(1, b"1")
+    # Fail safely even if the parent-death guard regresses.
+    Event().wait(20)
+    os._exit(24)
 
 
 def fail_in_worker(job):
@@ -87,6 +97,29 @@ class OpticalPoolTests(unittest.TestCase):
         path.write_text(json.dumps(data))
         with self.assertRaisesRegex(ValueError, "Corrupt"):
             simulate(jobs, root, resume=True)
+
+    def test_busy_workers_exit_on_abrupt_parent_death(self):
+        # Each busy worker signals readiness and holds stdout. The tracker
+        # may report semaphore cleanup on stderr after this deliberate kill.
+        script = """
+import sys
+sys.path.insert(0, sys.argv[1])
+from test_simulation import hold_slot
+from optics_gym.simulation import scheduler
+with scheduler(2, hold_slot) as dispatch:
+    dispatch(range(2), lambda *_: None)
+"""
+        cmd = [sys.executable, "-c", script, str(Path(__file__).resolve().parent)]
+        with subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                              bufsize=0) as owner:
+            try:
+                for _ in range(2):
+                    self.assertTrue(select.select([owner.stdout], [], [], 15)[0])
+                    self.assertEqual(owner.stdout.read(1), b"1")
+            finally:
+                owner.kill()
+            # EOF within five seconds requires both workers to exit.
+            owner.communicate(timeout=5)
 
     def test_bounded_admission_and_seed_assignment(self):
         for workers in (0, True, 5, 1.5):

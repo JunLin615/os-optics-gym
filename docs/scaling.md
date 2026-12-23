@@ -71,7 +71,10 @@ is a safety limit. Measured resident memory is a different quantity.
 - `slots/` has one reservation per admission. A completed slot has a
   separate checksum-bound result keyed by the reservation, including
   its frozen parent. Only the learner writes these files. Reuse all
-  published results, even after a worker failure.
+  published results, even after a worker failure. Each spawned
+  worker has a waiting thread that exits the process on loss of its
+  parent. A killed learner cannot send normal pool shutdown messages.
+  Python's resource tracker may report semaphore cleanup after a kill.
 - Recovery retries an unreported slot once at the same seed. If
   a process dies before publishing, the true cost is unknown.
   Retain the entire 20-call, 26-work reservation for that admission.

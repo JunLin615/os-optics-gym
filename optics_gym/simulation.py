@@ -10,6 +10,7 @@ from functools import partial
 import multiprocessing
 import os
 from pathlib import Path
+from threading import Thread
 
 from . import checkpoint
 from .records import canonical, digest, integer, require
@@ -61,8 +62,16 @@ def _execute(job):
         return example(job.spec, job.sampling_seed)
 
 
+def _exit_with_parent():
+    # A dead coordinator cannot send the executor's shutdown sentinels.
+    # Only the coordinator publishes results. Drop any in-flight local copy.
+    multiprocessing.parent_process().join()
+    os._exit(1)
+
+
 def _initialize():
-    # Spawned processes import the numerical stack lazily, after this initializer.
+    Thread(target=_exit_with_parent, daemon=True).start()
+    # Apply before G5's lazy imports. G13 also sets these before launching.
     for name in ("OPENBLAS_NUM_THREADS", "OMP_NUM_THREADS", "MKL_NUM_THREADS", "NUMEXPR_NUM_THREADS"):
         os.environ[name] = "1"
 
