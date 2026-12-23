@@ -10,22 +10,23 @@ from os_optics.local import paraxial_analysis
 from os_optics_kit import optimize
 
 from ..groups import train
-from ..groups.objective import prepare
 from ..imaging.engine import measure
 from ..language.decode import Decoder
 from ..records import require
+from . import _verify
 
 
-# prepare includes regeneration and independent retraces. Its inner
-# generation and optical spans are also reported, so never add all spans.
+# Only the coordinator times the verification barrier and SGD. With one
+# worker the per-slot timer nests inside that barrier on the same thread.
 PHASES = {"generate": unwrap(Decoder.sample), "aperture": measure, "paraxial": paraxial_analysis,
-          "kit": optimize.run, "verify": prepare, "learn": train.learn}
+          "kit": optimize.run, "verify": _verify, "learn": train.learn}
 
 
 @contextmanager
-def observe():
+def observe(coordinator=False):
     """Observe only these nonrecursive call sites in this dedicated process."""
-    names = {method.__code__: name for name, method in PHASES.items()}
+    names = {method.__code__: name for name, method in PHASES.items()
+             if (name in ("verify", "learn")) == coordinator}
     durations, calls, starts = Counter(), Counter(), {}
 
     def enter(code, *_):
@@ -62,8 +63,8 @@ def observe():
         monitoring.free_tool_id(tool)
 
 
-def timed(function, *args):
-    with observe() as (durations, calls):
+def timed(function, *args, coordinator=False):
+    with observe(coordinator) as (durations, calls):
         start = perf_counter_ns()
         cpu = process_time_ns()
         result = function(*args)

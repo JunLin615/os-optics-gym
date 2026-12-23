@@ -39,7 +39,7 @@ def measure(experiment, output, workers, plans=train.PLANS):
         if row["slot"] is not None:
             k = row["group"], row["slot"]
             row["latency_s"] = (completed[k] - admitted[k]) / 1e9
-    return {"schema": "gym.training-benchmark.v1", "hardware": hardware(),
+    return {"schema": "gym.training-benchmark.v2", "hardware": hardware(),
             "profiler_sha256": [_hash(Path(__file__).with_name(name + ".py"))
                                 for name in ("benchmark", "timing")],
             "schedule_sha256": digest(read(output / "schedule.json")),
@@ -66,7 +66,16 @@ def _summary(workers, reports):
             else:
                 slots.append(item)
     busy = sum(row["service_s"] for row in slots)
-    return {"workers": workers, "trials": n, "slots": len(slots),
+    replay = {}
+    if reports[0]["schema"] == "gym.training-benchmark.v2":
+        checks = [check for step in steps for check in step["replays"]]
+        replay_busy = sum(row["service_s"] for row in checks)
+        barrier = sum(row["phases_s"]["verify"] for row in steps)
+        replay = {"mean_replay_s": _phases(checks, n),
+                  "mean_replay_cpu_s": sum(r["cpu_s"] for r in checks) / n,
+                  "replay_busy_fraction": replay_busy / (workers * barrier),
+                  "combined_busy_fraction": (busy + replay_busy) / (workers * wall)}
+    return {**replay, "workers": workers, "trials": n, "slots": len(slots),
             "mean_wall_s": wall / n, "mean_collection_s": collection / n,
             "slots_per_s": len(slots) / wall,
             "steps_per_s": sum(r["result"]["updates"] for r in reports) / wall,
@@ -94,13 +103,20 @@ def summarize(reports):
         counts = result["counts"]
         expected = {(i, j) for i, size in enumerate(sizes) for j in (*range(size), None)}
         seen = [(r["group"], r["slot"]) for r in trial["timings"]]
-        require(trial["schema"] == "gym.training-benchmark.v1" and result["complete"]
+        require(trial["schema"] in ("gym.training-benchmark.v1", "gym.training-benchmark.v2")
+                and result["complete"]
                 and result["training_sha256"] and trial["workers"] in (1, 2)
                 and counts["admissions"] == counts["completed"] == sum(sizes) > 0
                 and not counts["outstanding"] and len(seen) == len(expected)
                 and set(seen) == expected, "Expected a fresh complete trial")
+        if trial["schema"] == "gym.training-benchmark.v2":
+            for step in trial["timings"]:
+                if step["slot"] is None:
+                    actual = sorted(r["slot"] for r in step.get("replays", ()))
+                    require(actual == list(range(sizes[step["group"]])), "Incomplete replay timings")
         grouped[trial["workers"]].append(trial)
-    return {"schema": "gym.training-benchmark-summary.v1", **{key: first[key] for key in common[1:]},
+    schema = first["schema"].replace("benchmark.", "benchmark-summary.")
+    return {"schema": schema, **{key: first[key] for key in common[1:]},
             "rows": [_summary(w, trials) for w, trials in sorted(grouped.items())]}
 
 

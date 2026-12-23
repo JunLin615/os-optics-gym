@@ -1,7 +1,7 @@
 """Bounded CPU collection and restart for the tiny G12 run. Only the learner publishes."""
 
 from contextlib import contextmanager
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, replace
 from decimal import localcontext
 from functools import lru_cache, partial
 from importlib.metadata import version
@@ -11,8 +11,8 @@ from tempfile import TemporaryDirectory
 
 from .. import checkpoint
 from ..checkpoint import ROOT, read, save
-from ..groups import Plan, assemble, frozen, member, train
-from ..groups.objective import prepare
+from ..groups import Plan, _match, _regenerate, assemble, frozen, member, train
+from ..groups.objective import _batch
 from ..hybrid import LIMITS
 from ..language import policy
 from ..records import canonical, digest, integer, require
@@ -29,6 +29,7 @@ class Slot:
     plan: Plan
     directory: Path
     policy: str
+    replay: bool = False
 
     @property
     def name(self):
@@ -47,6 +48,11 @@ def _sampler(directory, key):
 
 def _execute(job):
     with localcontext(checkpoint.prescription_context()):
+        if job.replay:
+            # Verification gets a new decoder, even when it runs on the same worker.
+            _sampler.cache_clear()
+            decoder = frozen(job.directory, job.policy)
+            return _regenerate(decoder, job.plan, job.index)
         decoder = _sampler(job.directory, job.policy)
         return member(decoder, job.plan, job.index)
 
@@ -87,8 +93,25 @@ def _publish(path, data):
         save(path, data)
 
 
-def _step(root, index, plan, group, directory, key):
+def _verify(slots, group, dispatch, replays):
+    """Reconstruct independently behind the group barrier, without charging new attempts."""
+    fresh = {}
+
+    def collect(job, result):
+        if replays is not None:
+            result, metrics = result
+            replays.append(metrics | {"slot": job.index})
+        fresh[job.index] = result
+
+    dispatch((replace(job, replay=True) for job in slots), collect)
+    ordered = [fresh[job.index] for job in slots]
+    return _batch(_match(group, slots[0].plan, slots[0].policy, ordered))
+
+
+def _step(root, slots, group, dispatch, replays=None):
     """The directory rename commits both passes together. SGD has no persistent moments."""
+    start = slots[0]
+    index, plan, directory, key = start.group, start.plan, start.directory, start.policy
     _publish(root / f"group-{index}.json", group)
     target = root / f"policy-{index}"
     restored = target.exists()
@@ -96,7 +119,7 @@ def _step(root, index, plan, group, directory, key):
         updated = digest(read(target / "manifest.json"))
         policy.restore(target, updated)
     else:
-        batch = prepare(group, plan, directory, key)
+        batch = _verify(slots, group, dispatch, replays)
         with TemporaryDirectory(dir=root, suffix=".partial") as tmp:
             path = Path(tmp) / "next"
             updated = train.learn(directory, key, batch, path)
@@ -191,12 +214,13 @@ def run(experiment, output, *, workers=1, plans=train.PLANS, resume=False,
                 if len(attempts) < plan.size:
                     break
                 group = assemble(plan, key, attempts)
-                args = (root, i, plan, group, directory, key)
+                args = (root, slots, group, dispatch)
                 if timings is None:
                     result = _step(*args)
                 else:
-                    result, metrics = timed(_step, *args)
-                    timings.append(metrics | {"group": i, "slot": None})
+                    replays = []
+                    result, metrics = timed(_step, *args, replays, coordinator=True)
+                    timings.append(metrics | {"group": i, "slot": None, "replays": replays})
                 directory, key, row, restored = result
                 report["groups"].append(row)
                 notify("restored" if restored else "committed", i, None)

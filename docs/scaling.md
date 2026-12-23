@@ -55,11 +55,18 @@ The [G5 scheduler](../optics_gym/simulation.py) runs serially in
 the learner or reuses two spawned workers. At most one slot per
 worker is in flight. A slot includes policy generation and all
 charged tools against its own Project and Kit history. A process
-caches at most one frozen sampling checkpoint. The learner stores
-one group of two to eight trajectories in slot order, verifies
-it by regeneration and retracing, then performs SGD while workers
-are idle. The schedule accepts one to sixteen groups with distinct
-streams. The Linux process and its children have a 4 GiB address
+caches at most one frozen sampling checkpoint. Each group has
+two to eight trajectories in slot order. Once collection finishes,
+the same workers independently replay all slots. They discard the
+sampling decoder and reload the frozen parent for each replay.
+Workers receive the original plan, slot and parent identity. Each
+reconstructs the public decisions, Project and Kit history and
+separately retraces a submitted design. The learner compares the
+entire regenerated group to the saved records before extracting
+training prefixes. It performs SGD while the workers are idle.
+
+The schedule accepts one to sixteen groups with distinct streams.
+The Linux process and its children have a 4 GiB address
 space ceiling each, subject to any stricter inherited limit. This
 is a safety limit. Measured resident memory is a different quantity.
 
@@ -87,6 +94,10 @@ is a safety limit. Measured resident memory is a different quantity.
   attempts. One lost admission puts the upper bound at 28 calls and
   47 work. The learner still uses two slots. If a retry also fails,
   inspect with `--resume --stop-after 0`. No third try is admitted.
+- A replay failure leaves the completed group on disk without
+  publishing a new model. Resume to verify it again, even with
+  `--stop-after 0`. Verification adds no admissions or policy
+  charges. A mismatch blocks learning.
 - A complete `policy-i` directory becomes visible by one rename.
   If the process exits between passes, retry from the unchanged
   parent. If it exits after publication, restore the new checkpoint

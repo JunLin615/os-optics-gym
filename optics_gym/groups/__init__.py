@@ -77,19 +77,28 @@ def sample(plan, directory, expected):
     return assemble(plan, expected, [member(decoder, plan, i) for i in range(plan.size)])
 
 
+def _regenerate(decoder, plan, index):
+    """Replay from trusted inputs without seeing the sampled record."""
+    actual = member(decoder, plan, index)
+    if actual["record"]["session"]["terminal"] == "submission":
+        retrace(actual["record"])
+    return actual
+
+
+def _match(saved, plan, expected, fresh):
+    """Check the entire regenerated group, including order, tokens and debits."""
+    result = assemble(plan, expected, fresh)
+    for prior, actual in zip(saved["attempts"], fresh, strict=True):
+        require(canonical(prior) == canonical(actual), "Regenerated attempt changed")
+    require(canonical(saved) == canonical(result), "Training group changed")
+    return result
+
+
 def verify(saved, plan, directory, expected):
     """Reconstruct from trusted inputs and return only fresh records for learning."""
     require(type(saved) is dict and type(plan) is Plan and saved.get("policy") == expected
             and saved.get("plan") == asdict(plan), "Wrong training group")
     assemble(plan, expected, saved.get("attempts"))
     decoder = frozen(directory, expected)
-    fresh = []
-    for i, prior in enumerate(saved["attempts"]):
-        actual = member(decoder, plan, i)
-        require(canonical(prior) == canonical(actual), "Regenerated attempt changed")
-        if actual["record"]["session"]["terminal"] == "submission":
-            retrace(actual["record"])
-        fresh.append(actual)
-    result = assemble(plan, expected, fresh)
-    require(canonical(saved) == canonical(result), "Training group changed")
-    return result
+    fresh = [_regenerate(decoder, plan, i) for i in range(plan.size)]
+    return _match(saved, plan, expected, fresh)

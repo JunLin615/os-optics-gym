@@ -351,8 +351,9 @@ changes cannot alter recorded optics or leak future information into calls.
    uninterrupted execution on the pinned CPU stack. [Compare throughput,
    tail latency, memory and worker utilization](docs/training-benchmark.md)
    and time generation, tracing, verification and learning separately.
-   Next, test parallel verification while preserving every independent
-   retrace. Keep final families closed until the freeze.
+   Use the same bounded pool to regenerate each attempt and retrace
+   every submission before learning. Next, freeze the five policies,
+   task selection and analysis before generating any final designs.
 3. Freeze training choices before opening the G8 final evaluation split.
    Compare scripted, numerical, hybrid, SFT and GRPO policies on matched
    tasks, seeds and optical work limits. Report inference cost separately.
