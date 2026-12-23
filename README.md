@@ -82,6 +82,8 @@ on matched starting lenses and budgets.
 labels for rollbacks and an explicit record of discarded actions.
 [Prepare supervised action targets](docs/language.md) with the complete
 preceding tool reply and masked prompt tokens.
+[Fine-tune and reload a tiny Qwen2](docs/language.md#train-and-reload-a-tiny-qwen2)
+on 38 verified decisions with local CPU weights.
 
 ## Run a focus episode
 

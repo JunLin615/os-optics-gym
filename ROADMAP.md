@@ -303,10 +303,10 @@ give an incomplete design decision. Report losses as well as wins.
 1. **Supervised batches. Done.** [Build an action batch](docs/language.md).
    Check G9 and G10 sources, trim whole exchanges and verify exact
    labels through the turn terminator. Mask prompts, replies and padding.
-2. Provide a pinned, optional local training recipe for a Qwen-family causal
-   model with user-supplied weights. Exercise the same training path on CPU
-   with a tiny locally initialized model and offline tokenizer fixtures.
-   Record data identity, template, seeds, optimizer and checkpoint settings.
+2. **Local supervised training. Done.** [Train and reload Qwen2](docs/language.md#train-and-reload-a-tiny-qwen2).
+   The pinned CPU recipe accepts local weights and runs on a tiny
+   offline fixture. Verify the masked loss and AdamW update. Keep
+   the sources, template, seeds, optimizer and checkpoint digests.
 3. Reload the checkpoint, generate calls and execute them in Gym. Compare
    initial and trained policies on validation tasks under equal budgets.
    Report parsing, successful edits, brief completion and optical errors.
