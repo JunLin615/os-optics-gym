@@ -353,11 +353,15 @@ changes cannot alter recorded optics or leak future information into calls.
    and time generation, tracing, verification and learning separately.
    Use the same bounded pool to regenerate each attempt and retrace
    every submission before learning.
-3. **Training and analysis frozen.** [Verify the comparison inputs](docs/comparison-protocol.md)
-   before opening the G8 final evaluation split. Next, compare scripted,
-   numerical, hybrid, SFT and GRPO policies on the fixed tasks, seeds and
-   optical work limits. Report inference cost separately. Include sample
-   counts, uncertainty, failures and results by lens type.
+3. **Held-out evaluation. Done.** [Freeze both endpoints and the analysis](docs/comparison-protocol.md)
+   before opening the final split. [Replay the five policies](docs/final-comparison.md)
+   at equal budget limits. All 100 attempts submitted. The hybrid met
+   20/20, scripted and numerical search each met 6/20, and SFT and
+   GRPO each met 3/20. Only the symmetric lens qualified. All
+   retrofocus witnesses missed the edge limit.
+
+Next, audit G13 independently from native training through recovery,
+the timing comparison and the final submissions. Keep G7 separate.
 
 Exit evidence: reproduce a bounded end-to-end run offline from native tasks
 to submitted Projects. Verify no duplicated updates or missing charges after
