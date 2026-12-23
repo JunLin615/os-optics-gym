@@ -1,8 +1,8 @@
 # Gym roadmap
 
-**Active stage G10.** G0 through [G6](docs/reviews/g6.md),
-[G8](docs/reviews/g8.md) and [G9](docs/reviews/g9.md) passed independent
-audits. Continue through G13.
+**Active stage G11.** G0 through [G6](docs/reviews/g6.md) and
+[G8](docs/reviews/g8.md) through [G10](docs/reviews/g10.md) passed
+independent audits. Continue through G13.
 G7 is a separate integration checkpoint. No training stage requires G7,
 an Arena checkout or a competition release.
 
@@ -290,7 +290,8 @@ edit consumes its prescribed budget without changing the lens.
    history, separate rollback targets and choose the controller from
    validation outcomes.
 
-Next, independently audit the integrated G10 workflow and exit tests.
+[Independent audit passed](docs/reviews/g10.md). Next, build
+action-only training labels from complete G9 and G10 exchanges.
 
 Exit evidence: replay a recovery and a successful multi-step design, retrace
 the final lenses and report constraint satisfaction, physical errors and cost
