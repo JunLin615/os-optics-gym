@@ -102,6 +102,8 @@ an uninterrupted run. The same workers verify each group from
 freshly loaded weights and independently retrace its submissions.
 [Time sampling, verification and learning](docs/training-benchmark.md)
 on the same three groups before choosing a worker count.
+[Check the five-policy comparison protocol](docs/comparison-protocol.md)
+and the two fixed checkpoints without generating held-out designs.
 
 ## Run a focus episode
 
