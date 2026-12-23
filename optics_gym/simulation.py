@@ -3,11 +3,14 @@
 import argparse
 from collections import Counter
 from concurrent.futures import FIRST_COMPLETED, ProcessPoolExecutor, wait
+from contextlib import contextmanager
 from dataclasses import asdict, dataclass
 from decimal import localcontext
+from functools import partial
 import multiprocessing
 import os
 from pathlib import Path
+from threading import Thread
 
 from . import checkpoint
 from .records import canonical, digest, integer, require
@@ -59,33 +62,51 @@ def _execute(job):
         return example(job.spec, job.sampling_seed)
 
 
+def _exit_with_parent():
+    # A dead coordinator cannot send the executor's shutdown sentinels.
+    # Only the coordinator publishes results. Drop any in-flight local copy.
+    multiprocessing.parent_process().join()
+    os._exit(1)
+
+
 def _initialize():
-    # Spawned processes import the numerical stack lazily, after this initializer.
+    Thread(target=_exit_with_parent, daemon=True).start()
+    # Apply before G5's lazy imports. G13 also sets these before launching.
     for name in ("OPENBLAS_NUM_THREADS", "OMP_NUM_THREADS", "MKL_NUM_THREADS", "NUMEXPR_NUM_THREADS"):
         os.environ[name] = "1"
 
 
-def _dispatch(jobs, workers, publish):
+@contextmanager
+def scheduler(workers, execute):
+    """Reuse spawned workers across barriers. Each dispatch drains before returning."""
+    require(integer(workers, minimum=1) and workers <= 4, "Choose 1 to 4 workers")
     if workers == 1:
+        yield partial(_dispatch, execute, workers, None)
+    else:
+        with ProcessPoolExecutor(max_workers=workers, mp_context=multiprocessing.get_context("spawn"),
+                                 initializer=_initialize) as pool:
+            yield partial(_dispatch, execute, workers, pool)
+
+
+def _dispatch(execute, workers, pool, jobs, publish):
+    if pool is None:
         for job in jobs:
-            publish(job, _execute(job))
+            publish(job, execute(job))
         return
 
     queue = iter(jobs)
     pending = {}
-    with ProcessPoolExecutor(max_workers=workers, mp_context=multiprocessing.get_context("spawn"),
-                             initializer=_initialize) as pool:
-        while True:
-            while len(pending) < workers:
-                job = next(queue, None)
-                if job is None:
-                    break
-                pending[pool.submit(_execute, job)] = job
-            if not pending:
+    while True:
+        while len(pending) < workers:
+            job = next(queue, None)
+            if job is None:
                 break
-            done, _ = wait(pending, return_when=FIRST_COMPLETED)
-            for future in done:
-                publish(pending.pop(future), future.result())
+            pending[pool.submit(execute, job)] = job
+        if not pending:
+            break
+        done, _ = wait(pending, return_when=FIRST_COMPLETED)
+        for future in done:
+            publish(pending.pop(future), future.result())
 
 
 def _plan(jobs):
@@ -151,7 +172,8 @@ def simulate(jobs, directory, *, workers=1, resume=False, stop_after=None, cance
                     reuse.put(job, result)
                 finish(job, result, "executed")
 
-            _dispatch(ready(), workers, publish)
+            with scheduler(workers, _execute) as dispatch:
+                dispatch(ready(), publish)
 
     return {"plan": plan, "complete": len(results) == len(jobs), "episodes": results}
 

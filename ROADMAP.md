@@ -334,9 +334,7 @@ design remains a valid experimental outcome when measured correctly.
    The run retains native outcomes, training rewards and optimization
    statistics separately.
 
-[Independent audit passed](docs/reviews/g12.md). Next, schedule
-bounded G13 groups while keeping the sampling policy fixed until
-all attempts have been verified.
+[Independent audit passed](docs/reviews/g12.md).
 
 Exit evidence: reproduce advantages, probability ratios, loss and a gradient
 step on a hand-checkable batch. Exercise equal rewards and a failed design.
@@ -345,13 +343,14 @@ changes cannot alter recorded optics or leak future information into calls.
 
 ## G13. Scale and evaluate the training loop
 
-1. Extend the G5 workers to schedule policy generation, optical tools and
-   learner updates with bounded queues, memory and CPU usage. Pin the
-   sampling policy for each group. Account for retries and incomplete groups.
-2. Checkpoint the learner, sampler and outstanding work. Interrupt and
-   resume mid-group. Compare against uninterrupted execution with declared
-   numerical tolerances. Measure throughput, tail latency, peak memory,
-   worker utilization and time spent on generation, tracing and learning.
+1. **Bounded workers. Done.** [Schedule native training groups](docs/scaling.md)
+   with the G5 workers, one frozen sampler per group, bounded CPU, memory
+   and queues, and a learner that accounts for retries and incomplete groups.
+2. **Restart verified.** [Resume mid-group](docs/scaling.md#compare-with-uninterrupted-training)
+   with the saved learner, streams and slots. Require exact equality to
+   uninterrupted execution on the pinned CPU stack. Next, measure throughput,
+   tail latency, peak memory, worker utilization and time spent on generation,
+   tracing and learning. Keep final families closed until the freeze.
 3. Freeze training choices before opening the G8 final evaluation split.
    Compare scripted, numerical, hybrid, SFT and GRPO policies on matched
    tasks, seeds and optical work limits. Report inference cost separately.

@@ -72,7 +72,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        suite: [language, groups]
+        suite: [language, groups, scaling]
     name: ${{ matrix.suite }}
     runs-on: ubuntu-24.04
     timeout-minutes: 10
