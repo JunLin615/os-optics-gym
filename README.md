@@ -80,6 +80,8 @@ transfer, then undo a Kit fit that worsens the full-aperture spot.
 on matched starting lenses and budgets.
 [Collect hybrid demonstrations](docs/hybrid-demonstrations.md) with separate
 labels for rollbacks and an explicit record of discarded actions.
+[Prepare supervised action targets](docs/language.md) with the complete
+preceding tool reply and masked prompt tokens.
 
 ## Run a focus episode
 
