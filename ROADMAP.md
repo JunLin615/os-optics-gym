@@ -1,10 +1,11 @@
 # Gym roadmap
 
-**Active stage G13.** G0 through [G6](docs/reviews/g6.md) and
-[G8](docs/reviews/g8.md) through [G12](docs/reviews/g12.md) passed
-independent audits.
-G7 is a separate integration checkpoint. No training stage requires G7,
-an Arena checkout or a competition release.
+**Independent stages complete.** G0 through [G6](docs/reviews/g6.md)
+and [G8](docs/reviews/g8.md) through [G13](docs/reviews/g13.md)
+passed independent audits. [G7](#g7-official-arena-adoption) remains
+pending. Review an audited immutable Arena A3 release at the next
+eligible quarterly integration review. Require independent Gym
+verification of the archived entry before changing the lock.
 
 | Stage | Deliverable | Acceptance evidence |
 | --- | --- | --- |
@@ -360,8 +361,9 @@ changes cannot alter recorded optics or leak future information into calls.
    GRPO each met 3/20. Only the symmetric lens qualified. All
    retrofocus witnesses missed the edge limit.
 
-Next, audit G13 independently from native training through recovery,
-the timing comparison and the final submissions. Keep G7 separate.
+[Independent audit passed](docs/reviews/g13.md). Preserve the frozen
+comparison and its exclusions. [Issue #64](https://github.com/JunLin615/os-optics-gym/issues/64)
+records the coverage gap for a future experiment on new families.
 
 Exit evidence: reproduce a bounded end-to-end run offline from native tasks
 to submitted Projects. Verify no duplicated updates or missing charges after

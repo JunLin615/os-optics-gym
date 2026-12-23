@@ -13,10 +13,11 @@ Independent audits verified the [lens curriculum](docs/reviews/g8.md),
 search](docs/reviews/g10.md). The [supervised training audit](docs/reviews/g11.md)
 reproduced the CPU update and its negative validation result.
 The [group training audit](docs/reviews/g12.md) checked the policy
-gradients and all 36 paired validation submissions. Parallel training
-and [held-out evaluation](docs/final-comparison.md) are ready for the
-[G13 checkpoint audit](ROADMAP.md#g13-scale-and-evaluate-the-training-loop).
-G7 tracks official score adoption separately and awaits an Arena release.
+gradients and all 36 paired validation submissions.
+The [G13 audit](docs/reviews/g13.md) reproduced parallel training,
+interruption recovery and all 100 [held-out submissions](docs/final-comparison.md).
+[Official adoption](ROADMAP.md#g7-official-arena-adoption) awaits
+an audited Arena A3 release and independent Gym verification.
 
 ## Edit a real lens
 
