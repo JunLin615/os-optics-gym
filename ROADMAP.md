@@ -1,7 +1,7 @@
 # Gym roadmap
 
-**Active stage G11.** G0 through [G6](docs/reviews/g6.md) and
-[G8](docs/reviews/g8.md) through [G10](docs/reviews/g10.md) passed
+**Active stage G12.** G0 through [G6](docs/reviews/g6.md) and
+[G8](docs/reviews/g8.md) through [G11](docs/reviews/g11.md) passed
 independent audits. Continue through G13.
 G7 is a separate integration checkpoint. No training stage requires G7,
 an Arena checkout or a competition release.
@@ -312,8 +312,8 @@ give an incomplete design decision. Report losses as well as wins.
    equal limits. Separate free-form parsing, model choices and host
    calls. Verify changes, work, constraints and spot radii.
 
-Next, independently audit the integrated G11 training and validation
-path before using the checkpoint for G12.
+[Independent audit passed](docs/reviews/g11.md). Next, sample
+independent training rollouts from one frozen G11 snapshot per group.
 
 Exit evidence: independently check masked loss and a parameter update,
 reproduce generation after reload and reject evaluation data at ingest.
