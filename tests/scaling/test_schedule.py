@@ -9,9 +9,14 @@ from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 
+from os_optics.local import EvaluationSession
+
 from optics_gym import checkpoint, scaling
 from optics_gym.checkpoint import read
+from optics_gym.dialogue.session import LessonAgent
 from optics_gym.groups import train
+from optics_gym.imaging import studies
+from optics_gym.imaging.engine import measure
 from optics_gym.language import sft
 from optics_gym.records import digest
 from optics_gym.scaling import benchmark
@@ -170,11 +175,56 @@ class ScheduledTraining(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "complete trial"):
             benchmark.summarize([reports[0] | {"timings": reports[0]["timings"][:-1]}])
 
+    def test_handled_submit_fault_preserves_charge_and_learning(self):
+        invoke = LessonAgent._invoke
+
+        def fail_submission(agent, tool, args):
+            if tool == "submit":
+                with patch.object(EvaluationSession, "evaluate", side_effect=ValueError("trace failed")):
+                    return invoke(agent, tool, args)
+            return invoke(agent, tool, args)
+
+        plans = (replace(self.plans[0], size=2),)
+        plain, measured = self.root / "fault", self.root / "timed-fault"
+        with patch.object(LessonAgent, "_invoke", fail_submission):
+            reference = scaling.run(self.start, plain, plans=plans)
+            trial = benchmark.measure(self.start, measured, 1, plans)
+        self.assertEqual(trial["result"], reference)
+        self.assertEqual(reference["updates"], 2)
+        self.assertEqual(reference["counts"]["upper_bound"], {"calls": 8, "work": 21})
+        self.assertEqual((plain / "group-0.json").read_bytes(), (measured / "group-0.json").read_bytes())
+        group = read(measured / "group-0.json")
+        for row, attempt in zip(trial["timings"][:-1], group["attempts"], strict=True):
+            self.assertEqual(attempt["record"]["session"]["terminal"], "unrecoverable_error")
+            self.assertEqual(attempt["result"]["usage"]["failed_work"], 1)
+            self.assertEqual(row["calls"]["aperture"], 1 + attempt["result"]["usage"]["aperture"])
+
+    def test_failed_post_fit_trace_and_following_submission_both_count(self):
+        def fail_trace(project):
+            with patch.object(EvaluationSession, "evaluate", side_effect=ValueError("post-fit trace")):
+                return measure(project)
+
+        directory, key = train.starting_point(self.start)
+        slot = scaling.Slot(0, 1, self.plans[0], directory, key)
+        self.addCleanup(scaling._sampler.cache_clear)
+        with patch.object(studies, "measure", fail_trace):
+            attempt, metrics = timed(scaling._execute, slot)
+        self.assertEqual(attempt["record"]["session"]["terminal"], "submission")
+        self.assertEqual(attempt["result"]["usage"]["failed_reservations"], 15)
+        # Task construction, initial measurement, failed fit check and submission.
+        self.assertEqual(metrics["calls"]["aperture"], 4)
+
     def test_monitor_cleanup_after_failure(self):
-        before = [monitoring.get_tool(i) for i in range(6)]
-        with self.assertRaises(ZeroDivisionError):
-            timed(lambda: 1 / 0)
-        self.assertEqual(before, [monitoring.get_tool(i) for i in range(6)])
+        def state():
+            return [(monitoring.get_tool(i), monitoring.get_events(i),
+                     monitoring.get_local_events(i, measure.__code__)) for i in range(6)]
+
+        before = state()
+        attempt = read(self.reference / "group-0.json")["attempts"][0]
+        with patch.object(EvaluationSession, "evaluate", side_effect=ValueError("unhandled")):
+            with self.assertRaisesRegex(ValueError, "unhandled"):
+                timed(measure, attempt["record"]["session"]["submitted"])
+        self.assertEqual(state(), before)
 
     def test_limits_plan_and_exclusive_ownership(self):
         path = self.root / "bounds"

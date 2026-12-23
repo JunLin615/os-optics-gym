@@ -32,21 +32,29 @@ def observe():
         starts[code] = perf_counter_ns()
 
     def leave(code, *_):
-        durations[names[code]] += perf_counter_ns() - starts.pop(code)
-        calls[names[code]] += 1
+        # Python 3.12 exposes unwinds only as a global event. A tool
+        # failure may be caught by the agent and still incur full cost.
+        if code in starts:
+            durations[names[code]] += perf_counter_ns() - starts.pop(code)
+            calls[names[code]] += 1
 
     tool = next((i for i in range(5, -1, -1) if monitoring.get_tool(i) is None), None)
     require(tool is not None, "No monitoring slot available")
     monitoring.use_tool_id(tool, "gym timing")
     start, end = monitoring.events.PY_START, monitoring.events.PY_RETURN
+    unwind = monitoring.events.PY_UNWIND
     try:
         monitoring.register_callback(tool, start, enter)
         monitoring.register_callback(tool, end, leave)
+        monitoring.register_callback(tool, unwind, leave)
+        monitoring.set_events(tool, unwind)
         for code in names:
             monitoring.set_local_events(tool, code, start | end)
         yield durations, calls
         require(not starts, "Incomplete timed call")
     finally:
+        monitoring.set_events(tool, 0)
+        monitoring.register_callback(tool, unwind, None)
         for code in names:
             monitoring.set_local_events(tool, code, 0)
         monitoring.register_callback(tool, start, None)

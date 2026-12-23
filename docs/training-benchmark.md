@@ -57,6 +57,22 @@ and group. Incomplete jobs produce no successful timing report.
   spans during replay. Avoid adding nested spans or interpreting
   summed worker seconds as elapsed seconds.
 
+### Failed measurements
+
+A traced call ends on return or exception. Python 3.12 reports
+exceptional exits through a process-wide event. The observer times
+only the selected functions and releases its event settings on exit.
+An unhandled exception still stops the run.
+
+The tests force a failed trace after Kit fitting on relay slot 1.
+The client can still submit. Four aperture calls cover construction,
+inspection of the initial design, the failed check and submission.
+The budget records three tool calls and 17 work, including the full
+15-unit reservation for the failed fit. The timing fields never
+adjust that charge. In a separate two-slot test, both submissions
+fail during measurement. The timed and untimed groups are identical
+and retain all eight calls and 21 work.
+
 ## Measurements on one host
 
 Three fresh trials per worker count ran on a 2.50 GHz Intel Core
@@ -70,8 +86,8 @@ reference](reviews/g12.md) exactly.
 
 | Workers | Wall s by trial | Mean s | Collection s | Attempts/s | Steps/s | p50 / p95 s |
 | ---: | --- | ---: | ---: | ---: | ---: | ---: |
-| 1 | 79.86, 78.85, 82.01 | 80.24 | 37.57 | 0.2243 | 0.0748 | 2.11 / 3.20 |
-| 2 | 77.65, 76.90, 77.55 | 77.37 | 32.37 | 0.2327 | 0.0776 | 2.61 / 11.84 |
+| 1 | 78.60, 116.69, 124.71 | 106.67 | 50.56 | 0.1687 | 0.0562 | 2.79 / 4.48 |
+| 2 | 86.07, 109.94, 103.38 | 99.80 | 40.76 | 0.1804 | 0.0601 | 3.25 / 14.51 |
 
 Each latency percentile uses 54 slots. Utilization is the fraction
 of worker capacity spent servicing attempts. Memory columns are
@@ -79,8 +95,8 @@ peaks in MiB over the three runs in each row.
 
 | Workers | Busy over run | Busy in collection | Sampler CPU s/run | Parent | Largest worker | RSS bound |
 | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| 1 | 46.6% | 99.5% | 36.05 | 580.5 | In parent | 580.5 |
-| 2 | 29.3% | 70.1% | 43.93 | 588.1 | 499.9 | 1587.6 |
+| 1 | 47.2% | 99.6% | 48.94 | 585.5 | In parent | 585.5 |
+| 2 | 29.2% | 71.6% | 56.07 | 592.7 | 498.5 | 1588.1 |
 
 The next table shows mean summed seconds per run. The four
 middle columns time 38 generation calls, 74 aperture measurements,
@@ -90,16 +106,18 @@ submissions. It includes all that work in its own elapsed time.
 
 | Workers | Generation | Aperture | First order | Kit | Verification | Learning |
 | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| 1 | 0.453 | 16.668 | 0.203 | 6.303 | 40.785 | 1.722 |
-| 2 | 0.513 | 21.391 | 0.231 | 7.736 | 42.331 | 1.772 |
+| 1 | 0.612 | 22.996 | 0.261 | 8.803 | 53.833 | 2.076 |
+| 2 | 0.659 | 27.861 | 0.272 | 10.057 | 55.530 | 2.144 |
 
-Two workers improved sampling throughput by 16.1% and end-to-end
-throughput by 3.7% on this host. The slowest two attempts in each
-parallel run were the first two dispatched. They included process
-startup, and p95 rose from 3.20 to 11.84 s. For a single short run
-one worker saves memory and reduces tail latency. Verification
-alone occupied 54.7% of elapsed time with two workers. The next
-experiment will test reusing those workers for verification while
-preserving a fresh decision history and an independent retrace
-for every submission. Three trials per setting show local variation
-only. Timing depends on host load.
+Two workers raised collection throughput by 24.0% and overall
+throughput by 6.9% in this sample. The wall-time ranges overlap.
+All three parallel trials saw their two highest latencies on the
+first two slots, which include starting the workers. The slowest
+slot took 17.78 seconds from admission to publication with 4.98
+seconds inside the sampling function. One worker used less memory
+and had a shorter tail.
+
+Serial verification occupied 55.6% of the two-worker run. The
+next experiment uses the same two workers for verification while
+retaining regeneration of every decision and a separate native
+retrace of each submitted design.
