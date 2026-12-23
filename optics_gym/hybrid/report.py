@@ -32,6 +32,13 @@ def usage(record):
             work["paraxial"] += units
         elif name == "edit":
             work["edits"] += units
+        elif name == "optimize" and units and reply["error"] == "tool_failure":
+            # A Kit commit can fail after the study refund. There is no
+            # breakdown in this reply. Use the remaining meter debit once.
+            require(reply["result"] is None and not reply["ok"]
+                    and reply["observation"]["terminal"] == "unrecoverable_error",
+                    "Unexpected optimization failure")
+            work["failed_reservations"] += units
         elif name == "optimize" and units:
             study = reply["result"]["study"]
             if study.get("charged_ceiling"):

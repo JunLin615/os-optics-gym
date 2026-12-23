@@ -20,7 +20,13 @@ cost from each applicable base value.
 The cost is `0.1 × work used / work limit + 0.1 × failed calls / call limit`.
 All Kit trials, including work on discarded branches, count according
 to the optical meter. Each dispatched refusal still costs a call and
-its recorded work. The free-form parsing diagnostic in G11 has no
+its recorded work. If the fit finishes but Kit cannot save its
+candidate, the terminal reply still records the actual debit. Count
+that amount once in `failed_reservations`. The trial breakdown is
+unknown. A transient failure that cannot be reproduced will still
+fail group verification.
+
+The free-form parsing diagnostic in G11 has no
 part in the update. An incomplete group fails ingestion.
 
 With these prices, any measured pass beats any miss. Assembly credit
