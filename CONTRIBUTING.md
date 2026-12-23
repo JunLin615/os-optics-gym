@@ -46,8 +46,9 @@ export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 NUMEXPR_NUM_TH
 uv run --no-build --no-project --python 3.12 --with-requirements tools/rl-requirements.txt python -m unittest discover -s tests/rl -v
 ```
 
-For [language training](docs/language.md), [group sampling](docs/groups.md)
-and [restart tests](docs/scaling.md),
+For [language training](docs/language.md), [group sampling](docs/groups.md),
+[restart tests](docs/scaling.md) and
+[comparison tests](docs/comparison-protocol.md),
 cache the pinned CPU requirements first. Run with a single numerical thread as above.
 
 ```sh
@@ -56,6 +57,7 @@ export HF_HUB_OFFLINE=1 HF_HUB_DISABLE_TELEMETRY=1
 uv run --offline --no-project --no-python-downloads --python 3.12 --with-requirements tools/lm-requirements.txt python -m unittest discover -s tests/language -v
 uv run --offline --no-project --no-python-downloads --python 3.12 --with-requirements tools/lm-requirements.txt python -m unittest discover -s tests/groups -v
 uv run --offline --no-project --no-python-downloads --python 3.12 --with-requirements tools/lm-requirements.txt python -m unittest discover -s tests/scaling -v
+uv run --offline --no-project --no-python-downloads --python 3.12 --with-requirements tools/lm-requirements.txt python -m unittest discover -s tests/evaluation -v
 ```
 
 Use the development PR template. Autonomous maintainers follow the

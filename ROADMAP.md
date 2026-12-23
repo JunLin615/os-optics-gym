@@ -352,12 +352,12 @@ changes cannot alter recorded optics or leak future information into calls.
    tail latency, memory and worker utilization](docs/training-benchmark.md)
    and time generation, tracing, verification and learning separately.
    Use the same bounded pool to regenerate each attempt and retrace
-   every submission before learning. Next, freeze the five policies,
-   task selection and analysis before generating any final designs.
-3. Freeze training choices before opening the G8 final evaluation split.
-   Compare scripted, numerical, hybrid, SFT and GRPO policies on matched
-   tasks, seeds and optical work limits. Report inference cost separately.
-   Include sample counts, uncertainty, failures and results by lens type.
+   every submission before learning.
+3. **Training and analysis frozen.** [Verify the comparison inputs](docs/comparison-protocol.md)
+   before opening the G8 final evaluation split. Next, compare scripted,
+   numerical, hybrid, SFT and GRPO policies on the fixed tasks, seeds and
+   optical work limits. Report inference cost separately. Include sample
+   counts, uncertainty, failures and results by lens type.
 
 Exit evidence: reproduce a bounded end-to-end run offline from native tasks
 to submitted Projects. Verify no duplicated updates or missing charges after
