@@ -13,8 +13,9 @@ Independent audits verified the [lens curriculum](docs/reviews/g8.md),
 search](docs/reviews/g10.md). The [supervised training audit](docs/reviews/g11.md)
 reproduced the CPU update and its negative validation result.
 The [group training audit](docs/reviews/g12.md) checked the policy
-gradients and all 36 paired validation submissions. The
-[roadmap](ROADMAP.md) continues with parallel training and held-out evaluation.
+gradients and all 36 paired validation submissions. Parallel training
+and [held-out evaluation](docs/final-comparison.md) are ready for the
+[G13 checkpoint audit](ROADMAP.md#g13-scale-and-evaluate-the-training-loop).
 G7 tracks official score adoption separately and awaits an Arena release.
 
 ## Edit a real lens
@@ -104,6 +105,9 @@ freshly loaded weights and independently retrace its submissions.
 on the same three groups before choosing a worker count.
 [Check the five-policy comparison protocol](docs/comparison-protocol.md)
 and the two fixed checkpoints without generating held-out designs.
+[Compare the submitted lenses](docs/final-comparison.md). The hybrid
+passed all 20 symmetric-lens attempts. SFT and GRPO passed the same
+three. No retrofocus witness qualified.
 
 ## Run a focus episode
 

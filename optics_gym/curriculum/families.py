@@ -1,5 +1,6 @@
 """Original, split-before-generation lens families on the MIT Gym imaging bench."""
 
+from contextvars import ContextVar
 from dataclasses import asdict, dataclass
 from decimal import localcontext
 import math
@@ -52,11 +53,17 @@ def check_partition(families):
                 "Same prescription assigned across splits")
 
 
+# Scoped to a single family by the frozen G13 runner. Ordinary lesson
+# construction, curriculum progression and training keep the split closed.
+_final_source = ContextVar("gym_final_source", default=None)
+
+
 def select(name, split):
     """Resolve a trusted root before constructing any Project."""
     check_partition(FAMILIES)
     require(type(name) is str and type(split) is str, "Invalid selection")
-    require(split in ("train", "validation"), "Final families reserved for G13")
+    require(split in ("train", "validation") or (split == "final" and _final_source.get() == name),
+            "Final families reserved for the frozen G13 comparison")
     roots = [f for f in FAMILIES if f.name == name and f.split == split]
     require(len(roots) == 1, "Source outside the selected split")
     return roots[0]

@@ -51,11 +51,13 @@ The G3 families remain available for regression.
 | Train | relay | Symmetric pair of positive lenses | z = −170 mm |
 | Train | objective | Positive, negative, positive camera triplet | Infinity |
 | Validation | telephoto | Positive front group and negative rear element | Infinity |
-| Final | retrofocus | Negative front group and positive rear element | Reserved |
-| Final | symmetric | Four-element copy lens | Reserved |
+| Final | retrofocus | Negative front group and positive rear element | Infinity |
+| Final | symmetric | Four-element copy lens | z = −240 mm |
 
-The last two roots are reserved before generation. No final tasks
-are opened or measured until the G13 training choices are frozen.
+The last two roots were reserved before generation. Only the
+[G13 comparison](final-comparison.md) opens them, after checking
+the [frozen protocol](comparison-protocol.md) and both checkpoints.
+They remain excluded from training and validation.
 `generate` requires an explicit matching split. `verify` rebuilds the
 authoring record from the caller's selection, replays the witness and
 returns a detached public brief. Source identities, nominal designs,

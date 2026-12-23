@@ -181,5 +181,6 @@ The host takes measurements, supplies the menu and closes mandatory
 submissions. The comparison tests constrained decisions only. No
 free-form generation test was run here. The lower mean error on
 one validation family offers no evidence of improved task completion.
-Keep the failing records. Final families remain reserved for G13.
+Keep the failing records. The [G13 comparison](final-comparison.md)
+uses the frozen endpoints on a separate split.
 All feedback is local to Gym and official integration remains pending.
