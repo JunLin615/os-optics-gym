@@ -133,4 +133,5 @@ All 15 initial ratios were one. On this training group a pilot
 step of 0.01 left every ratio inside the interval. The rate of 0.03
 exercises clipping on six positions and gives a new surrogate loss
 of approximately −0.093697. This is a gradient check on the sampled
-data. Optical performance after learning requires separate rollouts.
+data. [Compare optical performance after learning](grpo.md) on separate
+validation rollouts.

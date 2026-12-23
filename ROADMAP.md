@@ -329,9 +329,13 @@ design remains a valid experimental outcome when measured correctly.
    objective](docs/group-objective.md) on a binary example and real
    submissions. Use within-brief advantages and clipped ratios on
    sampled tokens. Keep the reward and optical evidence separate.
-3. Run a bounded CPU GRPO experiment from the G11 checkpoint. Compare the
-   starting and updated policies using fixed validation seeds. Retain raw
-   optical outcomes alongside reward and optimization statistics.
+3. **Bounded CPU GRPO. Done.** [Reload the three group checkpoints](docs/grpo.md)
+   and compare on fixed validation streams. Both endpoints met 0/18.
+   The run retains native outcomes, training rewards and optimization
+   statistics separately.
+
+Next, independently audit the integrated G12 implementation before
+scheduling worker and learner updates in G13.
 
 Exit evidence: reproduce advantages, probability ratios, loss and a gradient
 step on a hand-checkable batch. Exercise equal rewards and a failed design.

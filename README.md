@@ -92,6 +92,9 @@ The lower training loss came with fewer completed validation briefs.
 probabilities and work behind each native submission.
 [Check a clipped policy gradient](docs/group-objective.md) by hand and
 on the relay with only the sampled tokens active.
+[Train a tiny GRPO policy and replay its submissions](docs/grpo.md).
+It used less work and produced a smaller mean spot on validation.
+Both endpoints missed all 18 briefs.
 
 ## Run a focus episode
 
