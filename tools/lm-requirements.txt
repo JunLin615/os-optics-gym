@@ -1,0 +1,26 @@
+# Optional local Qwen2 training on Python 3.12, Linux x86-64 with CPU Torch.
+-r rl-requirements.txt
+annotated-doc==0.0.7
+anyio==4.16.0
+click==8.5.1
+h11==0.16.0
+hf-xet==1.8.0
+httpcore2==2.17.0
+httpx2==2.17.0
+huggingface-hub==2.5.0
+idna==3.20
+kernels==0.19.1
+markdown-it-py==4.3.0
+mdurl==0.1.2
+pygments==2.21.0
+pyyaml==6.0.4
+regex==2026.11.30
+rich==15.0.0
+safetensors @ https://files.pythonhosted.org/packages/28/50/f203ff3a3ddfe19308efc83c5a3a29ed02bf786732ec35e68bf9162f3365/safetensors-0.8.0-cp310-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl#sha256=fd6f3f93c9a0a7cc2788ee63fb763353d4bd2e89b0751bc78fcf7dda00bea774
+shellingham==1.5.4
+tokenizers @ https://files.pythonhosted.org/packages/3a/40/6706b82693715581457c6d5423eaa7faae576bb0526c5738a57085eb4449/tokenizers-0.23.3-cp310-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl#sha256=376851d22bcf9d650a5c3090bb83e6cf9e895fbf0595369fa4cd43c1f69b5f87
+tomlkit==0.15.3
+tqdm==4.70.1
+transformers @ https://files.pythonhosted.org/packages/dd/e3/4dcdf5799f37a81fc147cf12ff520321132abb4aa7b682d75151fcbe6e47/transformers-5.25.0-py3-none-any.whl#sha256=8ca7a96cc329e5a053c9e770711e73d7bd9d77240ff62049fca6d253965cda52
+truststore==0.10.5
+typer==0.29.3

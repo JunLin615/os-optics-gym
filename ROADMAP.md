@@ -300,9 +300,9 @@ give an incomplete design decision. Report losses as well as wins.
 
 ## G11. Fine-tune a tool-calling language model
 
-1. Build training batches from G9 and G10 with explicit action targets.
-   Mask prompts, tool outputs and padding. Preserve complete tool exchanges
-   at context limits. Test the token boundaries on a multi-turn example.
+1. **Supervised batches. Done.** [Build an action batch](docs/language.md).
+   Check G9 and G10 sources, trim whole exchanges and verify exact
+   labels through the turn terminator. Mask prompts, replies and padding.
 2. Provide a pinned, optional local training recipe for a Qwen-family causal
    model with user-supplied weights. Exercise the same training path on CPU
    with a tiny locally initialized model and offline tokenizer fixtures.
