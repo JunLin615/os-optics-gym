@@ -94,4 +94,4 @@ from scratch, compares the entire saved group exactly and retraces
 each submitted lens. It returns the fresh records. Verification
 work sits outside the policy budgets. Exact comparisons assume the
 same pinned CPU environment. No reward or official score is part
-of the group.
+of the group. [Compute separate feedback and take one gradient step](group-objective.md).

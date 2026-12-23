@@ -12,7 +12,9 @@ import torch
 from optics_gym.curriculum.tasks import Lesson
 from optics_gym.dialogue import replay
 from optics_gym.groups import Plan, assemble, frozen, member, sample, verify
-from optics_gym.language import rollout, sft
+from optics_gym.groups.objective import objective, prepare, reward
+from optics_gym.imaging.history import History
+from optics_gym.language import policy, rollout, sft
 from optics_gym.records import canonical, digest
 
 
@@ -65,6 +67,68 @@ class OpticalGroups(unittest.TestCase):
         self.assertIn(False, ends)
         self.assertGreater(len(set(terminals)), 1)
         self.assertNotIn("reward", self.group)
+
+    def test_causal_training_choices_and_repricing(self):
+        original = canonical(self.group)
+        torch.manual_seed(572)
+        saved_state = torch.get_rng_state()
+        batch = prepare(self.group, self.plan, self.directory, self.policy)
+        other = prepare(self.group, self.plan, self.directory, self.policy, work_price=0.)
+        self.assertTrue(torch.equal(torch.get_rng_state(), saved_state))
+        self.assertEqual(batch.group_sha256, digest(self.group))
+        self.assertEqual(other.paths, batch.paths)
+        self.assertNotEqual(batch.rewards, other.rewards)
+        # Slots 1 and 3 obtained the same good Kit fit. Only one submitted it.
+        self.assertLess(batch.rewards[1], batch.rewards[3])
+        self.assertAlmostEqual(batch.rewards[0], 1.5 + 7.5 / (15 + 5.28534465) - 0.4 / 26)
+        for attempt, path in zip(self.group["attempts"], batch.paths, strict=True):
+            self.assertEqual(len(path), attempt["result"]["sampled"])
+            observed = iter(path)
+            for event in attempt["decisions"]:
+                for branch in event["choices"]:
+                    choice = next(observed)
+                    j = branch["position"]
+                    self.assertEqual(list(choice.prefix), event["prompt"] + event["tokens"][:j])
+                    self.assertEqual(choice.target, event["tokens"][j])
+        model, _, _, _ = policy.restore(self.directory, self.policy)
+        loss, stats = objective(model, batch)
+        for path in stats["ratios"]:
+            for ratio in path:
+                self.assertAlmostEqual(ratio, 1., delta=2e-6)
+        self.assertAlmostEqual(loss.item(), 0., delta=2e-6)
+        loss.backward()
+        self.assertGreater(model.lm_head.weight.grad.norm().item(), 0.)
+        self.assertEqual(canonical(self.group), original)
+
+    def test_paid_fit_without_a_saved_candidate(self):
+        commit = History.commit
+
+        def fail_after_root(tree, project):
+            if tree.branches:
+                raise OSError("Cannot save candidate")
+            return commit(tree, project)
+
+        plan = replace(self.plan, size=2)
+        with patch.object(History, "commit", fail_after_root):
+            saved = sample(plan, self.directory, self.policy)
+            item = saved["attempts"][1]
+            record = item["record"]
+            self.assertEqual(record["session"]["terminal"], "unrecoverable_error")
+            self.assertIsNone(record["session"]["submitted"])
+            last = record["conversation"]["messages"][-1]
+            self.assertEqual(last["name"], "optimize")
+            self.assertIsNone(last["content"]["result"])
+            cost = item["result"]["usage"]
+            self.assertEqual((cost["calls"], cost["work"], cost["failed_calls"]), (2, 16, 1))
+            self.assertEqual((cost["aperture"], cost["failed_reservations"], cost["kit_trials"]),
+                             (1, 15, 0))
+            self.assertAlmostEqual(reward(record), -1. - 0.1 * 16 / 26 - 0.1 / 20)
+            batch = prepare(saved, plan, self.directory, self.policy)
+            self.assertEqual(batch.rewards[1], reward(record))
+            self.assertEqual(len(batch.paths[1]), 1)
+        # A transient failure that cannot be regenerated must not train.
+        with self.assertRaisesRegex(ValueError, "Regenerated"):
+            prepare(saved, plan, self.directory, self.policy)
 
     def test_independent_slot_and_model_free_rollback(self):
         decoder = frozen(self.directory, self.policy)

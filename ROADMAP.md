@@ -325,10 +325,10 @@ design remains a valid experimental outcome when measured correctly.
 1. **Training groups. Done.** [Verify six relay attempts](docs/groups.md).
    Freeze one snapshot per group. Keep independent Projects, streams
    and budgets, action probabilities, termination and optical evidence.
-2. Define the training reward, within-group normalization, clipping, token
-   masks and any reference-policy penalty. Specify how ties, invalid calls,
-   unavailable readings and exhausted budgets affect the update. Keep
-   measurements immutable and use no official score while G7 is pending.
+2. **Training feedback and loss. Done.** [Check the group-relative
+   objective](docs/group-objective.md) on a binary example and real
+   submissions. Use within-brief advantages and clipped ratios on
+   sampled tokens. Keep the reward and optical evidence separate.
 3. Run a bounded CPU GRPO experiment from the G11 checkpoint. Compare the
    starting and updated policies using fixed validation seeds. Retain raw
    optical outcomes alongside reward and optimization statistics.

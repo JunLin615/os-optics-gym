@@ -90,6 +90,8 @@ on 38 verified decisions with local CPU weights.
 The lower training loss came with fewer completed validation briefs.
 [Sample six attempts on one relay](docs/groups.md) and recover the
 probabilities and work behind each native submission.
+[Check a clipped policy gradient](docs/group-objective.md) by hand and
+on the relay with only the sampled tokens active.
 
 ## Run a focus episode
 
