@@ -346,11 +346,13 @@ changes cannot alter recorded optics or leak future information into calls.
 1. **Bounded workers. Done.** [Schedule native training groups](docs/scaling.md)
    with the G5 workers, one frozen sampler per group, bounded CPU, memory
    and queues, and a learner that accounts for retries and incomplete groups.
-2. **Restart verified.** [Resume mid-group](docs/scaling.md#compare-with-uninterrupted-training)
+2. **Restart and benchmark. Done.** [Resume mid-group](docs/scaling.md#compare-with-uninterrupted-training)
    with the saved learner, streams and slots. Require exact equality to
-   uninterrupted execution on the pinned CPU stack. Next, measure throughput,
-   tail latency, peak memory, worker utilization and time spent on generation,
-   tracing and learning. Keep final families closed until the freeze.
+   uninterrupted execution on the pinned CPU stack. [Compare throughput,
+   tail latency, memory and worker utilization](docs/training-benchmark.md)
+   and time generation, tracing, verification and learning separately.
+   Next, test parallel verification while preserving every independent
+   retrace. Keep final families closed until the freeze.
 3. Freeze training choices before opening the G8 final evaluation split.
    Compare scripted, numerical, hybrid, SFT and GRPO policies on matched
    tasks, seeds and optical work limits. Report inference cost separately.

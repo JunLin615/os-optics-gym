@@ -3,7 +3,7 @@
 from contextlib import contextmanager
 from dataclasses import asdict, dataclass
 from decimal import localcontext
-from functools import lru_cache
+from functools import lru_cache, partial
 from importlib.metadata import version
 from pathlib import Path
 import resource
@@ -107,7 +107,7 @@ def _step(root, index, plan, group, directory, key):
     return target, updated, row, restored
 
 
-def _collect(slots, log, dispatch, remaining, counts, notify):
+def _collect(slots, log, dispatch, remaining, counts, notify, timings):
     """One durable reservation per admission and one accepted result per logical slot."""
     attempts, starts = {}, {}
     missing = []
@@ -136,6 +136,9 @@ def _collect(slots, log, dispatch, remaining, counts, notify):
             yield job
 
     def finish(job, result):
+        if timings is not None:
+            result, metrics = result
+            timings.append(metrics | {"group": job.group, "slot": job.index})
         key = digest(job.ticket(starts[job] - 1))
         checkpoint.store(log / f"{job.name}.json", key, result)
         attempts[job] = result
@@ -153,7 +156,7 @@ def _collect(slots, log, dispatch, remaining, counts, notify):
 
 
 def run(experiment, output, *, workers=1, plans=train.PLANS, resume=False,
-        stop_after=None, on_event=None):
+        stop_after=None, on_event=None, timings=None):
     """Run in a dedicated Linux process. stop_after bounds new slots, even across groups."""
     require(integer(workers, minimum=1) and workers <= 2, "Choose 1 or 2 sampling workers")
     require(stop_after is None or integer(stop_after, minimum=0), "Invalid stop count")
@@ -176,15 +179,25 @@ def run(experiment, output, *, workers=1, plans=train.PLANS, resume=False,
         else:
             log.mkdir()
             save(root / "schedule.json", manifest)
-        with scheduler(workers, _execute) as dispatch:
+        worker = _execute
+        if timings is not None:
+            from .timing import timed
+            worker = partial(timed, _execute)
+        with scheduler(workers, worker) as dispatch:
             for i, plan in enumerate(plans):
                 slots = [Slot(i, j, plan, directory, key) for j in range(plan.size)]
-                attempts, used = _collect(slots, log, dispatch, remaining, counts, notify)
+                attempts, used = _collect(slots, log, dispatch, remaining, counts, notify, timings)
                 remaining -= used
                 if len(attempts) < plan.size:
                     break
                 group = assemble(plan, key, attempts)
-                directory, key, row, restored = _step(root, i, plan, group, directory, key)
+                args = (root, i, plan, group, directory, key)
+                if timings is None:
+                    result = _step(*args)
+                else:
+                    result, metrics = timed(_step, *args)
+                    timings.append(metrics | {"group": i, "slot": None})
+                directory, key, row, restored = result
                 report["groups"].append(row)
                 notify("restored" if restored else "committed", i, None)
         complete = len(report["groups"]) == len(plans)
