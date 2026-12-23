@@ -84,6 +84,8 @@ labels for rollbacks and an explicit record of discarded actions.
 preceding tool reply and masked prompt tokens.
 [Fine-tune and reload a tiny Qwen2](docs/language.md#train-and-reload-a-tiny-qwen2)
 on 38 verified decisions with local CPU weights.
+[Compare generated calls on telephoto tasks](docs/language-validation.md).
+The lower training loss came with fewer completed validation briefs.
 
 ## Run a focus episode
 
