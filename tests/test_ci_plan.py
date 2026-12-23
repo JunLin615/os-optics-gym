@@ -151,15 +151,46 @@ class ComparisonTests(unittest.TestCase):
         self.assertEqual(names, {"optics": "", "rl": "rl native/test_radius",
                                  "language": "scaling groups evaluation"})
 
-    def test_landing_keeps_the_smoke_and_unknown_bases_run_everything(self):
+    def github(self, sha, **changes):
+        """Answer the REST reads for a pull request whose head is this landed tree."""
+        data = {
+            f"commits/{sha}/pulls": [{"number": 7, "merged_at": "now", "merge_commit_sha": sha,
+                                      "head": {"sha": "f" * 40}}],
+            f"commits/{'f' * 40}": {"commit": {"tree": {"sha": self.git("rev-parse", "HEAD^{tree}")}}},
+            f"compare/{self.base}...{'f' * 40}": {"behind_by": 0},
+            f"commits/{'f' * 40}/check-runs": {"check_runs": [
+                {"app": {"slug": "github-actions"}, "status": "completed", "conclusion": "success"}]},
+        } | changes
+        return lambda path: data.get(path.partition("?")[0])
+
+    def test_landing_keeps_the_smoke_only_for_a_tree_its_pull_request_passed(self):
         self.write("optics_gym/groups/objective.py", "new")
-        self.save()
-        scope, names, _ = plan("push", before=self.base)
-        self.assertEqual((scope, names), ("landing", jobs("landing", set())))
+        sha = self.save()
+        scope, names, reason = plan("push", self.base, sha, self.github(sha))
+        self.assertEqual((scope, names), ("landing", jobs("landing", set())), reason)
         self.assertTrue(names["rl"])
+        affected = ("affected", jobs("affected", {"groups", "scaling", "evaluation"}))
+        pulls, head, compare = f"commits/{sha}/pulls", f"commits/{'f' * 40}", f"compare/{self.base}...{'f' * 40}"
+        failed = {"conclusion": "failure", "status": "completed", "app": {"slug": "github-actions"}}
+        for doubt in ({pulls: None}, {pulls: []}, {pulls: [{"merged_at": None, "merge_commit_sha": sha}]},
+                      {pulls: [{"merged_at": "now", "merge_commit_sha": "e" * 40, "head": {"sha": "f" * 40}}]},
+                      {head: {"commit": {"tree": {"sha": "0" * 40}}}}, {head: None},
+                      {compare: {"behind_by": 1}}, {compare: None},
+                      {f"{head}/check-runs": {"check_runs": []}},
+                      {f"{head}/check-runs": {"check_runs": [failed]}},
+                      {f"{head}/check-runs": {"check_runs": [{**failed, "conclusion": "success",
+                                                              "app": {"slug": "other"}}]}},
+                      {f"{head}/check-runs": {"check_runs": [
+                          {**failed, "conclusion": "success", "completed_at": "2026-01-01T00:00:00Z"},
+                          {**failed, "completed_at": "2026-01-02T00:00:00Z"}]}}):
+            with self.subTest(doubt=doubt):
+                self.assertEqual(plan("push", self.base, sha, self.github(sha, **doubt))[:2], affected)
+        # Without a token, or for a commit that is not the checkout, nothing is proven.
+        self.assertEqual(plan("push", self.base, sha)[:2], affected)
+        self.assertEqual(plan("push", self.base, self.base, self.github(self.base))[:2], affected)
         self.write("docs/a.md", "new")
-        self.save()
-        self.assertEqual(plan("push", before=self.git("rev-parse", "HEAD^"))[0], "docs")
+        docs = self.save()
+        self.assertEqual(plan("push", sha, docs, lambda path: None)[0], "docs")
         for event, before in (("push", ""), ("push", "0" * 40), ("push", "a" * 40),
                               ("workflow_dispatch", ""), ("", "")):
             with self.subTest(event=event, before=before):

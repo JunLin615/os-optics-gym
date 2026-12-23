@@ -10,6 +10,8 @@ import os
 from pathlib import Path
 import subprocess
 import sys
+from urllib.parse import quote
+from urllib.request import Request, urlopen
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -116,14 +118,71 @@ def changed(event, before, head):
     return [os.fsdecode(n) for n in names.split(b"\0") if n], base
 
 
-def plan(event, before="", head=""):
+def api(path):
+    """Read one GitHub REST resource of this repository, or None on any failure."""
+    url = os.environ.get("GITHUB_API_URL", "https://api.github.com")
+    repository, token = os.environ.get("GITHUB_REPOSITORY"), os.environ.get("GH_TOKEN")
+    if not repository or not token:
+        return None
+    request = Request(f"{url}/repos/{repository}/{path}", headers={
+        "Accept": "application/vnd.github+json", "Authorization": f"Bearer {token}",
+        "X-GitHub-Api-Version": "2022-11-28"})
+    try:
+        with urlopen(request, timeout=20) as response:
+            return json.load(response)
+    except (OSError, ValueError):
+        return None
+
+
+def tested(before, sha, read=api):
+    """Name the merged pull request whose passing required check covered this tree.
+
+    The pull request run tests a merge of its head into the base. When the head
+    already contains the previous main commit, that merge is the head itself, so
+    a landed tree equal to the head tree is the tree that passed. Anything else,
+    or any doubt, returns None and the landing runs the affected suites.
+    """
+    tree = git("rev-parse", "--verify", "--quiet", "HEAD^{tree}")
+    if not tree or not sha or commit("HEAD") != sha:
+        return None
+    pulls = read(f"commits/{sha}/pulls")
+    if not isinstance(pulls, list):
+        return None
+    for pull in pulls:
+        if not isinstance(pull, dict) or not pull.get("merged_at") or pull.get("merge_commit_sha") != sha:
+            continue
+        head = str((pull.get("head") or {}).get("sha", ""))
+        if len(head) != 40:
+            return None
+        tip, compare = read(f"commits/{quote(head)}"), read(f"compare/{before}...{quote(head)}")
+        checks = read(f"commits/{quote(head)}/check-runs?check_name=foundation&filter=all&per_page=100")
+        if not all(isinstance(data, dict) for data in (tip, compare, checks)):
+            return None
+        if ((tip.get("commit") or {}).get("tree") or {}).get("sha") != tree.decode().strip():
+            return None
+        if compare.get("behind_by") != 0:
+            return None
+        runs = sorted((str(run.get("completed_at") or ""), run.get("conclusion"))
+                      for run in checks.get("check_runs") or [] if isinstance(run, dict)
+                      and (run.get("app") or {}).get("slug") == "github-actions"
+                      and run.get("status") == "completed")
+        # The newest result on that head decides, so a later failure is not hidden.
+        return f"#{pull.get('number')}" if runs and runs[-1][1] == "success" else None
+    return None
+
+
+def plan(event, before="", head="", read=api):
     paths, base = changed(event, before, head)
     if paths is None:
         return "everything", jobs("everything", EVERYTHING), base
     scope, suites, reason = select(paths)
     if event == "push" and scope != "docs":
-        # The pull request ran the selected suites on this same tree.
-        scope, suites, reason = "landing", set(), "the pull request tested this tree"
+        pull = tested(base, head, read)
+        if pull:
+            # That pull request ran the selected suites on this same tree.
+            scope, suites, reason = "landing", set(), f"{pull} passed on this same tree"
+        else:
+            reason += "; no passing pull request tested this tree"
     return scope, jobs(scope, suites), f"{reason} ({len(paths)} paths since {base[:12]})"
 
 

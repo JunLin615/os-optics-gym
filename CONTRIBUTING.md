@@ -71,7 +71,7 @@ fails, is cancelled or goes missing never passes.
 | Documentation only | 2 minutes | Contract and link checks, the offline tests in `tests/*.py` and the focus episode |
 | Ordinary code | Median 5 minutes, P90 10 minutes, 10 runner minutes | The above, one native trace, one RL episode test and every suite that imports the changed code |
 | Shared or unknown | May exceed the target | Every suite |
-| Landing on `main` | 2 runner minutes | The offline checks, plus the native trace and RL episode test when code changed |
+| Landing on `main` | 2 runner minutes | The offline checks, plus the native trace and RL episode test when code changed. Unproven landings run the affected suites |
 | Manual run | May exceed the target | Every suite |
 
 These are initial targets for a whole revision. They are not timeouts or merge
@@ -86,8 +86,11 @@ an entry or a comparison base that cannot be read. Deleted files and both
 sides of a rename count. A test compares the table with the actual imports. When it
 fails, extend the entry it names. Add a new suite to `JOBS`.
 
-`main` accepts only an up-to-date pull request, so the landed tree is the one
-its PR tested. Landing therefore repeats only the smoke. The full suites
+A landing repeats only the smoke when the plan proves, through read-only REST
+calls, that its tree already passed: the commit is the merge of a pull request
+whose head contains the previous `main` commit, has the same tree, and has a
+successful `foundation` check. Any other push, or any failed or doubtful read,
+runs the suites the change selects, as a pull request would. The full suites
 run on the PR, on any shared change and on demand with
 `gh workflow run ci.yml --ref main`. Run them there after changing the table,
 and before a stage review if no recent change ran everything.
