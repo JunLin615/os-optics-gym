@@ -1,8 +1,8 @@
 # Gym roadmap
 
-**Active stage G12.** G0 through [G6](docs/reviews/g6.md) and
-[G8](docs/reviews/g8.md) through [G11](docs/reviews/g11.md) passed
-independent audits. Continue through G13.
+**Active stage G13.** G0 through [G6](docs/reviews/g6.md) and
+[G8](docs/reviews/g8.md) through [G12](docs/reviews/g12.md) passed
+independent audits.
 G7 is a separate integration checkpoint. No training stage requires G7,
 an Arena checkout or a competition release.
 
@@ -334,8 +334,9 @@ design remains a valid experimental outcome when measured correctly.
    The run retains native outcomes, training rewards and optimization
    statistics separately.
 
-Next, independently audit the integrated G12 implementation before
-scheduling worker and learner updates in G13.
+[Independent audit passed](docs/reviews/g12.md). Next, schedule
+bounded G13 groups while keeping the sampling policy fixed until
+all attempts have been verified.
 
 Exit evidence: reproduce advantages, probability ratios, loss and a gradient
 step on a hand-checkable batch. Exercise equal rewards and a failed design.
