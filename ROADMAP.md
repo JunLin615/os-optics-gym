@@ -307,9 +307,13 @@ give an incomplete design decision. Report losses as well as wins.
    The pinned CPU recipe accepts local weights and runs on a tiny
    offline fixture. Verify the masked loss and AdamW update. Keep
    the sources, template, seeds, optimizer and checkpoint digests.
-3. Reload the checkpoint, generate calls and execute them in Gym. Compare
-   initial and trained policies on validation tasks under equal budgets.
-   Report parsing, successful edits, brief completion and optical errors.
+3. **Generated validation calls. Done.** [Replay the comparison](docs/language-validation.md)
+   of initial and supervised policies on nine telephoto briefs under
+   equal limits. Separate free-form parsing, model choices and host
+   calls. Verify changes, work, constraints and spot radii.
+
+Next, independently audit the integrated G11 training and validation
+path before using the checkpoint for G12.
 
 Exit evidence: independently check masked loss and a parameter update,
 reproduce generation after reload and reject evaluation data at ingest.

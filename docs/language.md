@@ -170,3 +170,4 @@ parameter for float32 weights, gradients and two moments, plus activations,
 workspace and temporary storage. The two saved model copies need about
 eight bytes per parameter on disk. The supplied-weight test used a local
 tiny model. No published model weights were trained or benchmarked.
+[Compare the two snapshots on validation lenses](language-validation.md).
