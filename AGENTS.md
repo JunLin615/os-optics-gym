@@ -10,8 +10,10 @@ records in English.
 
 Start a dedicated branch or worktree from current `main`. Work on the assigned change.
 For an open-ended roadmap assignment, continue with the next useful item after each merge.
-Use relevant sibling sources from the start of the task for development. Keep reproducible
-fixtures, historical locks and official evaluation inputs distinct from source development.
+Use relevant sibling sources from the start of the task for development. Install them, including
+local checkouts, in an isolated development environment. Recorded runs, replays and audits keep
+their recorded inputs. Do not change fixtures, locks or official evaluation inputs to match a
+development source.
 An upstream gap can be reported here without holding unrelated work.
 
 ## Review and merge
@@ -24,6 +26,7 @@ External contributions retain maintainer review. Publication needs separate auth
 
 Independent review is optional unless the owner assigns it. An Inspector samples selected
 revisions on request and reports findings without changing code or blocking development.
+Record an assigned stage audit under `docs/reviews/`.
 A Publisher selects release inputs and can reuse relevant inspection evidence.
 Preserve measured results, limitations, and any unresolved scientific questions.
 
