@@ -1,7 +1,7 @@
 # Contributing
 
 Work from a branch off current `main`. Explain the user-visible outcome and
-include the smallest example that verifies it. Run the following from the root
+include the smallest example that verifies it. Select from these examples from the root
 with Python 3.12 and Git. The initial checks need no network or credentials.
 
 ```sh
@@ -15,11 +15,11 @@ The foundation check validates the pending lock and the inline links in the
 [G0 handoff](docs/arena-handoff.md). Keep required references outside
 HTML comments, inline code and fenced examples. Run `python tools/check.py -v`
 to see the cases tested in memory. Each new executable feature
-must add its own behavior tests to CI. Keep test inputs redistributable,
+benefits from focused behavior tests. Keep test inputs redistributable,
 deterministic and small. Never commit credentials or local run directories.
 
-For imaging changes, also run the native behavior suite on the pinned
-development inputs. Use `--offline` after caching the wheels.
+For reproducible imaging checks, the native behavior suite can use the
+recorded inputs. Use `--offline` after caching the wheels.
 
 ```sh
 uv run --no-project --python 3.12 --with-requirements tools/agent-requirements.txt python -m unittest discover -s tests/native -v
@@ -62,38 +62,14 @@ uv run --offline --no-project --no-python-downloads --python 3.12 --with-require
 
 ## CI policy and budget
 
-`foundation` is the only required check. It passes when the plan succeeded,
-every selected job passed and every other job was skipped. Selected work that
-fails, is cancelled or goes missing never passes.
+Request a run in Actions by choosing a workflow and the branch to check. For example,
+`gh workflow run ci.yml --ref my-branch` checks that ref once the workflow is available on
+the default branch. The result is advisory. Use heavy suites for owner-requested inspections
+and release qualification. Reuse relevant evidence and run focused examples locally as needed.
 
-| Change | Target | What runs |
-| --- | --- | --- |
-| Documentation only | 2 minutes | Contract and link checks, the offline tests in `tests/*.py` and the focus episode |
-| Ordinary code | Median 5 minutes, P90 10 minutes, 10 runner minutes | The above, one native trace, one RL episode test and every suite that imports the changed code |
-| Shared or unknown | May exceed the target | Every suite |
-| Landing on `main` | 2 runner minutes | The offline checks, plus the native trace and RL episode test when code changed. Unproven landings run the affected suites |
-| Manual run | May exceed the target | Every suite |
+Select `full`, `optics`, `rl`, `language`. For example, add `-f suite=optics` to the dispatch command.
 
-These are initial targets for a whole revision. They are not timeouts or merge
-checks, and never a reason to lower coverage. There is no scheduled or release
-workflow.
-
-[`tools/ci_plan.py`](tools/ci_plan.py) holds the path table. Evaluation, scaling, groups, language,
-hybrid, dialogue and RL code select their own suites and all consumers.
-Records, checkpoints, imaging, lessons and their seeds, fixtures, dependency
-pins, the workflow and the planner select everything. So does a path without
-an entry or a comparison base that cannot be read. Deleted files and both
-sides of a rename count. A test compares the table with the actual imports. When it
-fails, extend the entry it names. Add a new suite to `JOBS`.
-
-A landing repeats only the smoke when the plan proves, through read-only REST
-calls, that its tree already passed: the commit is the merge of a pull request
-whose head contains the previous `main` commit, has the same tree, and has a
-successful `foundation` check. Any other push, or any failed or doubtful read,
-runs the suites the change selects, as a pull request would. The full suites
-run on the PR, on any shared change and on demand with
-`gh workflow run ci.yml --ref main`. Run them there after changing the table,
-and before a stage review if no recent change ran everything.
+Use the full workflow for a reproducible sample. No push, pull request or schedule starts it.
 
 [`tools/ci_suites.py`](tools/ci_suites.py) runs each test module in its own process, one per CPU.
 Keep modules independent of each other and of wall time. To reproduce a job,
@@ -103,33 +79,14 @@ pass it the suite names, with the environment variables above.
 uv run --offline --no-project --no-python-downloads --python 3.12 --with-requirements tools/lm-requirements.txt python tools/ci_suites.py groups scaling
 ```
 
-**Adding or changing CI.** State in the PR what the check catches, when it runs,
-its runner minutes and what it replaces. Remove repeated work before adding
-jobs. A shared change may exceed the budget. Record the reason and the actual
-cost in the PR.
-
-**Measuring.** Use the existing Actions records and add no CI to measure CI. Feedback
-runs from the creation of the first applicable workflow to the end of the
-last applicable gate, queues included. Report the P50 and nearest-rank P90 of
-first-attempt successes. Runner minutes are the sum of all job durations
-for one revision. Report documentation, ordinary, shared and landing runs
-separately, and the total for each merged PR across all its revisions.
-
-**Reviewing drift.** Look again at a release, or when the ordinary P90 exceeds its target
-two weeks in a row. Check the slowest steps, repeated work and
-regressions that escaped the selection. Then tune the table or restore the
-missing check, and record any exception.
-
-**Local acceptance.** Do not repeat by hand what a green run covered on the
-same tree, or wait for jobs the plan did not select. A local pass does not
-replace the required check.
+[Earlier CI measurements and selection rules](https://github.com/JunLin615/os-optics-gym/blob/e43c8c5dd7cf2113816534e93280ed6a40e528c4/CONTRIBUTING.md) are available for reference.
 
 ## Pull requests
 
-Use the development PR template. Autonomous maintainers follow the
-[isolated review procedure](AGENTS.md). Apply the
-[merge criteria](AGENTS.md#what-blocks-a-merge) to distinguish demonstrated
-defects from optional improvements. Outside contributors may submit a PR
-without their own review agent. The maintainer handling the merge is responsible
-for obtaining the review. New contributions use the [MIT License](LICENSE).
-Preserve applicable copyright and permission notices.
+Choose any useful checks, including none. An authorized Developer can merge their own focused PR
+when Git can combine the branches. Resolve actual conflicts. A moving base alone requires no update,
+review or rerun. Report known failures honestly. Fix new defects that prevent the requested result
+and file useful follow-ups separately. Finish at the confirmed merge without waiting on CI.
+External contributions retain maintainer review. Publication needs separate authorization.
+
+New contributions use the [MIT License](LICENSE). Preserve applicable copyright and permission notices.

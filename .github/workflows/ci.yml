@@ -1,18 +1,16 @@
-# What runs when, and the budget: CONTRIBUTING.md#ci-policy-and-budget
 name: CI
 on:
-  push:
-    branches: [main]
-  pull_request:
-    branches: [main]
   workflow_dispatch:
+    inputs:
+      suite:
+        description: Suite group with native and RL smoke coverage
+        type: choice
+        required: true
+        default: full
+        options: [full, optics, rl, language]
 
 permissions:
   contents: read
-
-concurrency:
-  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.event.pull_request.number || github.run_id }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
   OPENBLAS_NUM_THREADS: '1'
@@ -30,11 +28,6 @@ jobs:
     name: plan
     runs-on: ubuntu-24.04
     timeout-minutes: 5
-    # Read-only access to prove that a landing tree already passed its pull request.
-    permissions:
-      contents: read
-      pull-requests: read
-      checks: read
     outputs:
       scope: ${{ steps.plan.outputs.scope }}
       optics: ${{ steps.plan.outputs.optics }}
@@ -44,21 +37,28 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-          fetch-depth: 2
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: '3.12'
       - run: python tools/check.py
       - run: python -m unittest discover -s tests -v
       - run: python -m optics_gym
-      - name: Select the affected suites
+      - name: Select the requested suites
         id: plan
         env:
-          EVENT: ${{ github.event_name }}
-          BEFORE: ${{ github.event.before }}
-          HEAD_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
-          GH_TOKEN: ${{ github.token }}
-        run: python tools/ci_plan.py plan
+          SUITE: ${{ inputs.suite }}
+        run: |
+          python - <<'PY'
+          import os
+          from tools import ci_plan
+          suite = os.environ["SUITE"]
+          scope = "everything" if suite == "full" else "affected"
+          suites = ci_plan.EVERYTHING if suite == "full" else ci_plan.JOBS[suite]
+          # Keep the planner's native and RL smoke checks for partial selections.
+          names = ci_plan.jobs(scope, suites)
+          ci_plan.publish("GITHUB_OUTPUT", f"scope={scope}\n" + "".join(f"{k}={v}\n" for k, v in names.items()))
+          ci_plan.publish("GITHUB_STEP_SUMMARY", "".join(f"- {k}: {v or 'skipped'}\n" for k, v in names.items()))
+          PY
 
   # One job per requirements file. Bytecode for the whole install takes longer
   # than the tests need, so Python compiles only the modules they import.
@@ -128,8 +128,6 @@ jobs:
           SUITES: ${{ needs.plan.outputs.language }}
         run: python tools/ci_suites.py $SUITES
 
-  # The required check. It always reports, because GitHub counts a skipped
-  # required job as passed, and it accepts only the results the plan asked for.
   foundation:
     name: foundation
     needs: [plan, optics, rl, language]

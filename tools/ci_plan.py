@@ -1,8 +1,9 @@
-"""Choose the CI suites for a change, then judge their results. See CONTRIBUTING.md.
+"""Name the CI suites for a selection or a change, then judge their results.
 
-`plan` compares the checked out commit with its base and writes one job input
-per requirements file. `gate` reads the results for the required check.
-Anything the table does not name, or a base that cannot be read, runs everything.
+The manual workflow passes its choice to `jobs` and its results to `gate`.
+To list the suites that the commits on a branch affect, run
+`EVENT=push BEFORE=origin/main python tools/ci_plan.py plan`.
+Anything the table does not name, or a base that cannot be read, selects everything.
 """
 
 import json
@@ -135,7 +136,7 @@ def api(path):
 
 
 def tested(before, sha, read=api):
-    """Name the merged pull request whose passing required check covered this tree.
+    """Name the merged pull request whose passing foundation check covered this tree.
 
     The pull request run tests a merge of its head into the base. When the head
     already contains the previous main commit, that merge is the head itself, so
@@ -187,7 +188,7 @@ def plan(event, before="", head="", read=api):
 
 
 def problems(needs):
-    """List every reason the required check must fail. An empty list is a pass."""
+    """List every reason the run must fail. An empty list is a pass."""
     planned = needs.get("plan", {})
     if planned.get("result") != "success":
         return [f"plan: {planned.get('result', 'missing')}"]

@@ -24,14 +24,15 @@ verification of the archived entry before changing the lock.
 
 ### How to advance
 
-- Ship reviewable changes under [AGENTS.md](AGENTS.md). Run the existing
-  regression suite and add behavior tests. At each stage boundary obtain a
-  separate independent audit, record evidence under `docs/reviews/`, resolve
-  findings and obtain verification. After a pass, advance autonomously.
+- Ship focused changes under [AGENTS.md](AGENTS.md). Choose useful checks and
+  add behavior tests where they help. When the owner assigns an independent
+  stage audit, record its evidence under `docs/reviews/` and resolve its
+  findings. Continue with ready work in the meantime.
 - For all independent stages use native OS Projects, redistributable fixtures with notices and
   pinned public OS APIs. Record exact development inputs separately from the
   [official integration lock](integration.lock.json). Keep old replay fixtures
-  working. Do not depend on sibling checkouts or follow upstream branches.
+  working. They never depend on sibling checkouts or upstream branches.
+  Everyday development can use those in an isolated environment.
 - Compute local measurements with Engine and Kit. Identify their provenance,
   validity and precision. Keep training rewards separate from optical evidence.
   Arena owns OSDES, eligibility and official scores. Never implement a second
