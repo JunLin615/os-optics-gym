@@ -1,0 +1,57 @@
+# Development sources
+
+The [recorded requirements](../tools/native-requirements.txt) name exact OS
+wheels. Every recorded run, replay and audit uses them, and several modules
+hash these files. Leave them unchanged. For everyday work on current sources,
+make a separate environment with Python 3.12.
+
+```sh
+python -m tools.dev_env --stack native --venv .venv/dev
+python -m tools.dev_env --stack agent --venv .venv/dev --source os-optics=../os-optics
+python -m tools.dev_env --stack imaging --venv .venv/dev --source os-optics-lens=recorded
+python -m tools.dev_env --stack rl --sources sources.json --print
+```
+
+The stacks are `native`, `imaging`, `agent`, `rl` and `lm`, as in `tools/`. The
+tool reads the matching requirements, keeps the third-party versions and
+replaces the OS packages.
+
+- The default for each OS package is the current `main` of its repository.
+- `--source NAME=PATH` takes a local checkout with its edits. `NAME=COMMIT` takes
+  a commit and `NAME=recorded` keeps the recorded wheel.
+- `--sources FILE` reads `commits` and, optionally, `builds` by package. A build
+  gives the `commit`, `version`, `sha256` and `path` of a wheel. A package that
+  the file does not name is an error.
+- Each run replaces the environment and writes what it holds to
+  `gym-dev-env.json` there. That file is a valid `--sources` file. Add
+  `--source NAME=recorded` for each package it lists under `recorded`.
+
+pip resolves the dependencies. A source that needs another third-party version,
+or a Kit whose range excludes the selected Engine, fails with pip's message.
+Select a Kit wheel built for that Engine under `builds`.
+
+## Run a task
+
+```sh
+.venv/dev/bin/python -m tools.verify_native --development --family green-focus
+.venv/dev/bin/python -m tools.dev_run optics_gym.imaging.session --save runs/dev-session.json
+```
+
+`verify_native --development` prints the difference from the recording, names
+the sources and never replaces the recording. Without the option it still
+accepts only the recorded wheel.
+
+Imaging, agent and conversation modules check for the recorded versions. Audited
+runs hash those modules, so the checks stay. `tools.dev_run` skips them for one
+process. Use one worker. Data checks still apply. The tasks need the recorded
+Lens index, so select `os-optics-lens=recorded` for them until a task change
+adopts a new index.
+
+## Keep the two apart
+
+Development results are for comparison only. Saved plans list the OS sources
+under `development`, so a recorded run cannot resume or replay on them.
+Measurements carry the Engine build identity and fail a recorded replay when
+the Engine differs. A Kit session names only the Kit version, so note the Kit
+commit from `gym-dev-env.json` beside it. Use the recorded requirements for
+anything you publish or audit.
