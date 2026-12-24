@@ -49,7 +49,9 @@ CODE = {
     "optics_gym/training.py": set(),
     "optics_gym/__main__.py": set(),
     "tools/check.py": set(),
-    "tools/verify_native.py": set(),
+    "tools/dev_env.py": set(),
+    "tools/dev_run.py": set(),
+    "tools/verify_native.py": {"native"},
     **{f"tests/{suite}/": {suite} for suite in EVERYTHING},
     "tests/test_": set(),
 }

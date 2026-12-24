@@ -41,20 +41,22 @@ Select a Kit wheel built for that Engine under `builds`.
 the sources and never replaces the recording. Without the option it still
 accepts only the recorded wheel.
 
-Imaging, agent and conversation modules check for the recorded versions. Audited
-runs hash those modules, so the checks stay. `tools.dev_run` skips them for one
-process and marks the sessions it saves. Use it even where the checks pass,
-because `main` keeps the version of the last release. Use one worker. Data
-checks still apply. The tasks need the recorded
-Lens index, so select `os-optics-lens=recorded` for them until a task change
-adopts a new index.
+Imaging, agent and conversation modules check for the recorded versions and
+refuse others. Audited runs hash those modules, so the checks stay.
+`tools.dev_run` skips them for one process and marks the sessions it saves. Use
+it even where the checks pass, because a commit can state the recorded version
+and still differ from that wheel. Use one worker. Data checks still apply. Tasks
+that read Lens records need the recorded index, so select
+`os-optics-lens=recorded` for them until a task change adopts a new index.
 
 ## Keep the two apart
 
 Development results are for comparison only. Saved plans list the OS sources
 under `development`, so a recorded run cannot resume or replay on them.
 Measurements carry the Engine build identity and fail a recorded replay when
-the Engine differs. Under `tools.dev_run` the requirements digests in a session
-also cover the development sources, so it fails a recorded replay even when every
-reading agrees. A session made without `tools.dev_run` names only the Kit
-version. Use the recorded requirements for anything you publish or audit.
+the Engine differs, so `tools.dev_run optics_gym.imaging` reports a changed
+setup. Under `tools.dev_run` the requirements digests in a session also cover
+the development sources, so it fails a recorded replay even when every reading
+agrees. A session made without `tools.dev_run`, on sources that state the
+recorded versions, names only the Kit version. Use the recorded requirements for
+anything you publish or audit.
