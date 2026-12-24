@@ -156,20 +156,34 @@ class DevelopmentTests(unittest.TestCase):
         with self.assertRaisesRegex(SystemExit, "os-optics checkout .* changed"):
             dev_env.verify(ENGINE, edited)
 
-    def test_a_development_run_skips_only_the_version_checks(self):
+    def test_a_development_run_skips_only_the_version_checks_and_is_marked(self):
         (self.root / "guarded.py").write_text(
+            "from hashlib import sha256\n"
             "from optics_gym.records import require\n"
             "require(False, 'Use the pinned OS Engine')\n"
-            "print('past the version')\n"
+            "from optics_gym.development import ROOT\n"
+            "for name in ('tools/native-requirements.txt', 'LICENSE'):\n"
+            "    print(sha256((ROOT / name).read_bytes()).hexdigest())\n"
             "require(False, 'Lens index changed')\n")
-        with (patch.object(records, "require", records.require), patch.object(sys, "argv", ["dev_run", "guarded"]),
+
+        def digests(note=b""):
+            return [sha256((ROOT / name).read_bytes() + extra).hexdigest()
+                    for name, extra in (("tools/native-requirements.txt", note), ("LICENSE", b""))]
+
+        exact = digests()
+        with (patch.object(records, "require", records.require), patch.object(Path, "read_bytes", Path.read_bytes),
+              patch.object(sys, "argv", ["dev_run", "guarded"]),
               patch.object(sys, "path", [str(self.root), *sys.path]), redirect_stderr(StringIO())):
             with patch.object(dev_run, "sources", dict), self.assertRaisesRegex(SystemExit, "recorded environment"):
                 dev_run.main()
             with (patch.object(dev_run, "sources", lambda: {ENGINE: {"commit": "a" * 40}}),
                   redirect_stdout(StringIO()) as out, self.assertRaisesRegex(ValueError, "Lens index changed")):
                 dev_run.main()
-        self.assertEqual(out.getvalue(), "past the version\n")
+        # A session states these digests as its environment, so they must not be the recorded ones.
+        note = records.canonical({"development": {ENGINE: {"commit": "a" * 40}}}).encode()
+        self.assertEqual(out.getvalue().split(), digests(note))
+        self.assertNotEqual(out.getvalue().split()[0], exact[0])
+        self.assertEqual(digests(), exact)
 
 
 if __name__ == "__main__":
