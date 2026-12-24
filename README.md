@@ -185,6 +185,17 @@ and training labels. Mixed and evaluation batches are refused. See
 [reading an example](docs/workloads.md#training-export) for the Python API.
 All commands run offline without training a model.
 
+## Develop against current OS sources
+
+The commands above use the recorded wheels. To try the current `main` of
+Engine, Kit and Lens, or your own checkout, make a
+[development environment](docs/development.md) beside them.
+
+```sh
+python -m tools.dev_env --stack native --venv .venv/dev --source os-optics=../os-optics
+.venv/dev/bin/python -m tools.verify_native --development
+```
+
 ## Start here
 
 - [Constitution](CONSTITUTION.md) defines the boundary between training and judging.

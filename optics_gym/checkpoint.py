@@ -11,6 +11,7 @@ from pathlib import Path
 import platform
 from tempfile import NamedTemporaryFile
 
+from .development import sources
 from .records import canonical, digest, require, unique_fields
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -28,7 +29,11 @@ def _hash(path):
 
 
 def inputs():
-    """Bind the generator, measurements, native fixtures and development runtime to a run."""
+    """Bind the generator, measurements, native fixtures and development runtime to a run.
+
+    Development sources of the OS packages are named, because main keeps the
+    version of the last release. A recorded environment adds nothing here.
+    """
     from .imaging.sources import INDEX_SHA256
 
     index = distribution("os-optics-lens").locate_file("os_optics_lens/_data/index.sqlite")
@@ -39,11 +44,12 @@ def inputs():
     paths.extend((ROOT / "optics_gym/records.py", ROOT / "LICENSE"))
     paths.extend((ROOT / "fixtures/singlet").glob("*.json"))
     paths.extend(ROOT / f"tools/{name}-requirements.txt" for name in ("native", "imaging", "agent"))
+    development = {"development": found} if (found := sources()) else {}
     return {"python": platform.python_version(), "machine": platform.machine(),
             "packages": {p: version(p) for p in ("os-optics", "os-optics-kit", "os-optics-lens",
                                                  "numpy", "scipy")},
             "lens_index_sha256": INDEX_SHA256,
-            "files": {p.relative_to(ROOT).as_posix(): _hash(p) for p in paths}}
+            "files": {p.relative_to(ROOT).as_posix(): _hash(p) for p in paths}, **development}
 
 
 @contextmanager
