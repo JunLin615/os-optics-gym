@@ -9,6 +9,7 @@ Anything the table does not name, or a base that cannot be read, selects everyth
 import json
 import os
 from pathlib import Path
+import re
 import subprocess
 import sys
 from urllib.parse import quote
@@ -137,13 +138,40 @@ def api(path):
         return None
 
 
+def passed_foundation(head, number, read):
+    """Check the latest completed foundation result and the triggering PR."""
+    path = f"commits/{quote(head)}/check-runs?check_name=foundation&filter=all&per_page=100"
+    runs = []
+    page = 1
+    while True:
+        data = read(f"{path}&page={page}")
+        items = data.get("check_runs") if isinstance(data, dict) else None
+        if not isinstance(items, list):
+            return False
+        runs.extend(run for run in items if isinstance(run, dict)
+                    and (run.get("app") or {}).get("slug") == "github-actions"
+                    and run.get("status") == "completed")
+        if len(items) < 100:
+            break
+        page += 1
+    latest = max(runs, key=lambda r: (r.get("completed_at") or "", r.get("id", 0)), default={})
+    if latest.get("conclusion") != "success":
+        return False
+    link = re.search(r"/actions/runs/(\d+)/job/\d+$", str(latest.get("details_url")))
+    workflow = read(f"actions/runs/{link[1]}") if link else None
+    return (isinstance(workflow, dict) and workflow.get("event") == "pull_request"
+            and workflow.get("head_sha") == head
+            and any(p.get("number") == number and (p.get("base") or {}).get("ref") == "main"
+                    for p in workflow.get("pull_requests") or [] if isinstance(p, dict)))
+
+
 def tested(before, sha, read=api):
     """Name the merged pull request whose passing foundation check covered this tree.
 
     The pull request run tests a merge of its head into the base. When the head
     already contains the previous main commit, that merge is the head itself, so
     a landed tree equal to the head tree is the tree that passed. Anything else,
-    or any doubt, returns None and the landing runs the affected suites.
+    or any doubt, returns None. This local report never triggers a workflow.
     """
     tree = git("rev-parse", "--verify", "--quiet", "HEAD^{tree}")
     if not tree or not sha or commit("HEAD") != sha:
@@ -158,19 +186,14 @@ def tested(before, sha, read=api):
         if len(head) != 40:
             return None
         tip, compare = read(f"commits/{quote(head)}"), read(f"compare/{before}...{quote(head)}")
-        checks = read(f"commits/{quote(head)}/check-runs?check_name=foundation&filter=all&per_page=100")
-        if not all(isinstance(data, dict) for data in (tip, compare, checks)):
+        if not all(isinstance(data, dict) for data in (tip, compare)):
             return None
         if ((tip.get("commit") or {}).get("tree") or {}).get("sha") != tree.decode().strip():
             return None
         if compare.get("behind_by") != 0:
             return None
-        runs = sorted((str(run.get("completed_at") or ""), run.get("conclusion"))
-                      for run in checks.get("check_runs") or [] if isinstance(run, dict)
-                      and (run.get("app") or {}).get("slug") == "github-actions"
-                      and run.get("status") == "completed")
-        # The newest result on that head decides, so a later failure is not hidden.
-        return f"#{pull.get('number')}" if runs and runs[-1][1] == "success" else None
+        if passed_foundation(head, pull.get("number"), read):
+            return f"#{pull.get('number')}"
     return None
 
 
@@ -183,9 +206,9 @@ def plan(event, before="", head="", read=api):
         pull = tested(base, head, read)
         if pull:
             # That pull request ran the selected suites on this same tree.
-            scope, suites, reason = "landing", set(), f"{pull} passed on this same tree"
+            scope, suites, reason = "landing", set(), f"foundation passed on this tree for pull_request {pull} into main"
         else:
-            reason += "; no passing pull request tested this tree"
+            reason += "; no verified foundation pass for a pull_request into main on this tree"
     return scope, jobs(scope, suites), f"{reason} ({len(paths)} paths since {base[:12]})"
 
 

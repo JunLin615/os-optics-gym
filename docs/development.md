@@ -8,7 +8,7 @@ make a separate environment with Python 3.12.
 ```sh
 python -m tools.dev_env --stack native --venv .venv/dev
 python -m tools.dev_env --stack agent --venv .venv/dev --source os-optics=../os-optics
-python -m tools.dev_env --stack imaging --venv .venv/dev --source os-optics-lens=recorded
+python -m tools.dev_env --stack imaging --venv .venv/dev
 python -m tools.dev_env --stack rl --sources sources.json --print
 ```
 
@@ -16,7 +16,8 @@ The stacks are `native`, `imaging`, `agent`, `rl` and `lm`, as in `tools/`. The
 tool reads the matching requirements, keeps the third-party versions and
 replaces the OS packages.
 
-- The default for each OS package is the current `main` of its repository.
+- Engine and Kit default to their current `main`. Lens defaults to the recorded
+  wheel because the tasks depend on a fixed index and specific record revisions.
 - `--source NAME=PATH` takes a local checkout with its edits. `NAME=COMMIT` takes
   a commit and `NAME=recorded` keeps the recorded wheel.
 - `--sources FILE` reads `commits` and, optionally, `builds` by package. A build
@@ -45,9 +46,11 @@ Imaging, agent and conversation modules check for the recorded versions and
 refuse others. Audited runs hash those modules, so the checks stay.
 `tools.dev_run` skips them for one process and marks the sessions it saves. Use
 it even where the checks pass, because a commit can state the recorded version
-and still differ from that wheel. Use one worker. Data checks still apply. Tasks
-that read Lens records need the recorded index, so select
-`os-optics-lens=recorded` for them until a task change adopts a new index.
+and still differ from that wheel. Use one worker. Data checks still apply.
+Explicit Lens sources can be used to inspect development packages. Tasks that
+read Lens records or save plans reject a different index. If a sources file
+selects another Lens, add `--source os-optics-lens=recorded` when building
+the environment for those tasks.
 
 ## Keep the two apart
 

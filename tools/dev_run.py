@@ -32,6 +32,8 @@ def main():
     strict = records.require
 
     def require(condition, message):
+        if message == "Lens index changed" and not condition:
+            message += ". Rebuild the development environment with --source os-optics-lens=recorded"
         if message not in VERSION_CHECKS:
             strict(condition, message)
 

@@ -72,7 +72,9 @@ Select `full`, `optics`, `rl`, `language`. For example, add `-f suite=optics` to
 Use the full workflow for a reproducible sample. No push, pull request or schedule starts it.
 
 [`tools/ci_suites.py`](tools/ci_suites.py) runs each test module in its own process, one per CPU.
-Keep modules independent of each other and of wall time. To reproduce a job,
+It finds `test*.py` in each suite and its importable subpackages. A path such
+as `native/test_radius` selects just that module. Keep modules independent
+of each other and of wall time. To reproduce a job,
 pass it the suite names, with the environment variables above.
 
 ```sh

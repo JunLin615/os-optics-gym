@@ -5,8 +5,9 @@
     python -m tools.dev_env --stack imaging --venv .venv/dev --source os-optics-lens=recorded
     python -m tools.dev_env --stack rl --sources sources.json --print
 
-Each OS package comes from the current main of its repository unless --source or
---sources selects something else. The recorded requirements files are only read.
+Engine and Kit default to current main. Lens defaults to the recorded wheel
+because the imaging tasks require that index. Use --source or --sources to
+select other inputs. The recorded requirements files are only read.
 See docs/development.md.
 """
 
@@ -233,6 +234,8 @@ def main(argv=None):
             parser.error(f"Expected NAME=PATH, NAME=COMMIT or NAME=recorded once for {', '.join(first)}: {item}")
         chosen[name] = ({"recorded": first[name]} if value == "recorded"
                         else {"commit": value} if is_commit(value) else checkout(value))
+    if not args.sources and "os-optics-lens" in first:
+        chosen.setdefault("os-optics-lens", {"recorded": first["os-optics-lens"]})
     rest = [name for name in first if name not in chosen]
     chosen |= read_sources(args.sources, rest) if args.sources else {name: resolve(name) for name in rest}
     selected = {name: chosen[name] for name in first}

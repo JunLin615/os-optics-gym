@@ -188,8 +188,9 @@ All commands run offline without training a model.
 ## Develop against current OS sources
 
 The commands above use the recorded wheels. To try the current `main` of
-Engine, Kit and Lens, or your own checkout, make a
-[development environment](docs/development.md) beside them.
+Engine and Kit, or your own checkout, make a
+[development environment](docs/development.md) beside them. By default it
+keeps the recorded Lens wheel for the fixed imaging tasks.
 
 ```sh
 python -m tools.dev_env --stack native --venv .venv/dev --source os-optics=../os-optics
