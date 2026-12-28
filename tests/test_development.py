@@ -156,6 +156,20 @@ class DevelopmentTests(unittest.TestCase):
         with self.assertRaisesRegex(SystemExit, "os-optics checkout .* changed"):
             dev_env.verify(ENGINE, edited)
 
+    def test_default_lens_is_recorded_unless_explicitly_selected(self):
+        lens = "os-optics-lens"
+        file = self.root / "sources.json"
+        file.write_text(json.dumps({"commits": COMMITS}))
+        pin = dev_env.requirements(ROOT / "tools/imaging-requirements.txt")[0][lens]
+        for args, expected in (([], pin), (["--source", f"{lens}={COMMITS[lens]}"], COMMITS[lens]),
+                               (["--sources", str(file)], COMMITS[lens]),
+                               (["--sources", str(file), "--source", f"{lens}=recorded"], pin)):
+            with (self.subTest(args=args), redirect_stdout(StringIO()) as out,
+                  patch.object(dev_env, "resolve", lambda name: {"commit": COMMITS[name]})):
+                dev_env.main(["--stack", "imaging", "--print", *args])
+                self.assertIn(expected, out.getvalue())
+                self.assertIn(COMMITS[ENGINE], out.getvalue())
+
     def test_a_development_run_skips_only_the_version_checks_and_is_marked(self):
         (self.root / "guarded.py").write_text(
             "from hashlib import sha256\n"
@@ -177,7 +191,8 @@ class DevelopmentTests(unittest.TestCase):
             with patch.object(dev_run, "sources", dict), self.assertRaisesRegex(SystemExit, "recorded environment"):
                 dev_run.main()
             with (patch.object(dev_run, "sources", lambda: {ENGINE: {"commit": "a" * 40}}),
-                  redirect_stdout(StringIO()) as out, self.assertRaisesRegex(ValueError, "Lens index changed")):
+                  redirect_stdout(StringIO()) as out,
+                  self.assertRaisesRegex(ValueError, "Lens index changed.*--source os-optics-lens=recorded")):
                 dev_run.main()
         # A session states these digests as its environment, so they must not be the recorded ones.
         note = records.canonical({"development": {ENGINE: {"commit": "a" * 40}}}).encode()
