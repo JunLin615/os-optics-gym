@@ -15,7 +15,7 @@ LANGUAGE = {"language", "groups", "scaling", "evaluation"}
 def imports():
     """Map each test suite to the package files it imports, directly or not."""
     files = {}
-    for path in ROOT.glob("optics_gym/**/*.py"):
+    for path in [*ROOT.glob("optics_gym/**/*.py"), *ROOT.glob("tools/**/*.py")]:
         parts = path.relative_to(ROOT).with_suffix("").parts
         files[".".join(parts).removesuffix(".__init__")] = path
 
@@ -32,6 +32,8 @@ def imports():
             else:
                 continue
             for name in names:
+                if name.split(".")[0] == "tests" or name.split(".")[0].startswith("test_"):
+                    raise AssertionError(f"Suite imports another test through {name} in {path}")
                 while name:  # Importing a module also runs its parent packages.
                     if name in files:
                         found.add(files[name])
@@ -40,7 +42,7 @@ def imports():
 
     suites = {}
     for suite in EVERYTHING:
-        seen, queue = set(), list((ROOT / "tests" / suite).glob("*.py"))
+        seen, queue = set(), list((ROOT / "tests" / suite).rglob("*.py"))
         while queue:
             for path in direct(queue.pop()) - seen:
                 seen.add(path)
@@ -159,9 +161,29 @@ class ComparisonTests(unittest.TestCase):
             f"commits/{'f' * 40}": {"commit": {"tree": {"sha": self.git("rev-parse", "HEAD^{tree}")}}},
             f"compare/{self.base}...{'f' * 40}": {"behind_by": 0},
             f"commits/{'f' * 40}/check-runs": {"check_runs": [
-                {"app": {"slug": "github-actions"}, "status": "completed", "conclusion": "success"}]},
+                {"app": {"slug": "github-actions"}, "status": "completed", "conclusion": "success",
+                 "details_url": "https://github.com/org/repo/actions/runs/555/job/1"}]},
+            "actions/runs/555": {"event": "pull_request", "head_sha": "f" * 40,
+                                 "pull_requests": [{"number": 7, "base": {"ref": "main"}}]},
         } | changes
         return lambda path: data.get(path.partition("?")[0])
+
+    def test_all_pages_and_trigger_are_needed_for_landing_evidence(self):
+        read = self.github(self.base)
+        head = "f" * 40
+
+        def pages(path):
+            if path.endswith("&page=1"):
+                return {"check_runs": [{}] * 100}
+            return read(path)
+
+        self.assertTrue(ci_plan.passed_foundation(head, 7, pages))
+        self.assertFalse(ci_plan.passed_foundation(head, 8, pages))
+        for change in ({"event": "workflow_dispatch"}, {"head_sha": "0" * 40},
+                       {"pull_requests": [{"number": 7, "base": {"ref": "topic"}}]}):
+            def other(path):
+                return pages(path) | change if path.startswith("actions/") else pages(path)
+            self.assertFalse(ci_plan.passed_foundation(head, 7, other))
 
     def test_landing_keeps_the_smoke_only_for_a_tree_its_pull_request_passed(self):
         self.write("optics_gym/groups/objective.py", "new")
@@ -226,6 +248,25 @@ class GateTests(unittest.TestCase):
 
 
 class RunnerTests(unittest.TestCase):
+    def test_nested_test_modules_get_their_own_process_and_package(self):
+        with TemporaryDirectory() as directory, patch.object(ci_suites, "ROOT", Path(directory)):
+            tests = Path(directory) / "tests"
+            suite = tests / "native"
+            nested = suite / "child"
+            nested.mkdir(parents=True)
+            (nested / "__init__.py").write_text("VALUE = True")
+            child = nested / "testMore.py"
+            child.write_text("from . import VALUE\nimport unittest\nclass T(unittest.TestCase):\n"
+                             "    def test(self): self.assertTrue(VALUE)\n")
+            parent = suite / child.name
+            parent.write_text("raise RuntimeError('wrong module')")
+            self.assertEqual(ci_suites.modules(["native"], tests), [child, parent])
+            self.assertEqual(ci_suites.modules(["native/child/testMore"], tests), [child])
+            result, _ = ci_suites.run(child)
+            self.assertEqual(result.returncode, 0, result.stdout)
+            (nested / "__init__.py").unlink()
+            self.assertEqual(ci_suites.modules(["native"], tests), [parent])
+
     def test_refuse_a_selection_without_tests(self):
         for names in ([], [""], ["unknown"], ["../native"], ["native/test_missing"],
                       ["native", "native/test_radius"]):
