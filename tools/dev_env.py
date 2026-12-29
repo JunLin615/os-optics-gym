@@ -181,7 +181,8 @@ def new_environment(path):
         raise SystemExit(f"{path} is the running environment. Start this tool from another Python")
     subprocess.run([sys.executable, "-m", "venv", "--clear", str(path)], check=True)
     (path / RECORD).write_text("{}\n", encoding="utf-8")
-    return str(path.absolute() / "bin" / "python")
+    executable = "Scripts/python.exe" if os.name == "nt" else "bin/python"
+    return str(path.absolute() / executable)
 
 
 def install(path, stack, selected, third):
@@ -213,6 +214,7 @@ def install(path, stack, selected, third):
         raise SystemExit("\n".join(wrong))
     print(json.dumps(found, indent=1))
     print(f"Development environment ready: {python}")
+    return python
 
 
 def main(argv=None):

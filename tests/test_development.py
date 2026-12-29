@@ -88,15 +88,17 @@ class DevelopmentTests(unittest.TestCase):
             file.write_text(json.dumps({"commits": COMMITS, "builds": builds}))
             selected = dev_env.read_sources(file, builds)
             with patch.dict(os.environ, PIP_NO_INDEX="1", PIP_QUIET="1"), redirect_stdout(StringIO()):
-                dev_env.install(venv, "agent", selected, [])
-            return builds
+                python = dev_env.install(venv, "agent", selected, [])
+            return builds, python
 
         venv = self.root / "venv"
         frozen = [*ROOT.glob("tools/*-requirements.txt"), ROOT / "integration.lock.json"]
         frozen = {path: path.read_bytes() for path in frozen}
         for version in ("0.18.0+git.aaaaaaa", "0.18.0+git.aaaaaaa.d1234567"):
-            builds = install(version, venv)
-            probe = subprocess.run([venv / "bin/python", "-c", dev_env.INSTALLED], cwd=ROOT,
+            builds, python = install(version, venv)
+            prefix = subprocess.check_output([python, "-c", "import sys; print(sys.prefix)"], text=True)
+            self.assertTrue(Path(prefix.strip()).samefile(venv))
+            probe = subprocess.run([python, "-c", dev_env.INSTALLED], cwd=ROOT,
                                    check=True, capture_output=True, text=True)
             self.assertEqual(json.loads(probe.stdout)[1], {
                 name: {k: build[k] for k in ("version", "sha256", "commit")} for name, build in builds.items()})
